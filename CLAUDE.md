@@ -1,0 +1,46 @@
+# App Lilac&Co
+
+Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteração.
+
+## Quem usa e para quê
+- Loja **Lilac&Co** (maquiagem e acessórios) da **Laís**, em Valença do Piauí. Uma loja só.
+- Quem cuida do projeto é o **Romeu**. Responda sempre em português do Brasil, de forma simples e direta (ele não é programador).
+- O app é para a equipe: consultar produto e preço, montar a sacola da cliente e mandar pelo WhatsApp, fichas de clientes, encomendas ao fornecedor, metas e caixa.
+- Modelo: app da Farmácia Mais Popular (repositório `Farmaciapopularpi/consulta-preco`).
+
+## Como o projeto funciona
+- **Site estático (PWA)** em `index.html` (HTML + CSS + JavaScript juntos), publicado pelo GitHub Pages. Sem build, sem framework, sem dependências locais.
+- `manifest.webmanifest` + `sw.js` + `icons/` = instalação no celular (iPhone pelo Safari; Android pelo Chrome, APK com Capacitor na Fase 4).
+- `sw.js` busca sempre a versão nova na rede e só usa a cópia salva sem internet. Ao mudar a lista `BASE` ou a estratégia, troque o nome do `CACHE`.
+- **Banco: Supabase**, projeto `lilac-app` (ref `jvblgajairmfnkcoeidp`, São Paulo, plano Free), na organização **Lilac&Co**.
+  - Essa organização fica na conta do Supabase que entra **pelo GitHub**, que não é a mesma conta da farmácia. O conector do Supabase do Claude só enxerga a conta da farmácia, então o SQL da Lilac roda pelo painel (SQL Editor) no navegador: https://supabase.com/dashboard/project/jvblgajairmfnkcoeidp
+  - Endereço e chave pública ficam em `SUPA_URL` / `SUPA_KEY` no `index.html`. Se ficarem vazios, o app entra em **modo demonstração** (dados só no aparelho).
+  - `supabase/001_login_equipe.sql` e `002_produtos.sql` já foram aplicados em 14/12/2026. A lista do Softcom de 11/12/2026 (2.426 produtos) já está publicada.
+  - Produtos: a base inteira vai para o aparelho (`get_base`, guardada no IndexedDB) e só é baixada de novo quando `baseAt` muda. Fotos ficam em `produto_fotos` (JPEG reduzido, ~800 px) e chegam uma a uma (`get_foto`). Promoção = `promo` + `promo_ini`/`promo_fim` (vale só dentro das datas, fuso America/Fortaleza).
+  - A importação (Menu › Produtos e preços) lê .xlsx/.csv/.md e procura as colunas pelo nome. Produto que some da lista fica `ativo = false` (guarda foto e promoção).
+  - SQL em `supabase/` (um arquivo por etapa, na ordem). Tabelas com RLS ligado e sem políticas; o app só chama funções `security definer` que conferem o token (`_sessao`). **Nunca** desligue o RLS nem dê acesso direto às tabelas.
+  - Perfis: `admin` (administradora) e `vendedora`. Login por usuário e senha (bcrypt), sessão de 30 dias.
+
+## Regras dos produtos (decididas pelo Romeu)
+- Fonte: relatório "Exibir Estoque" do Softcom (`BANCO DE DADOS - PRODUTOS/` na pasta acima).
+- O app usa a coluna **Código** (é o que aparece na tela).
+- **Referência**: fica ligada ao código para a busca e o leitor acharem o produto, mas **nunca aparece na tela**. As referências de 12 dígitos que começam com 789/790 são o código de barras EAN-13 sem o último dígito: a busca precisa aceitar os 13 dígitos lidos pela câmera.
+- **Mercadoria** = descrição. **Preço venda** entra no banco.
+- **Preço compra NÃO vai para o banco. Estoque NÃO é usado** (nada de telas ou alertas de estoque).
+
+## Fases
+1. Base: login da equipe, tema claro/escuro, barra de atalhos, instalação no celular. **(feita)**
+2. Produtos e consulta (importar a lista, código/referência/nome, leitor, fotos, promoções). **(feita)**
+3. Vendas e clientes (sacola, WhatsApp, fichas, encomendas com aviso de chegada).
+4. Gestão e extras (início com vendas e metas, caixa do dia, novidades, vitrine pública, APK).
+
+## Visual
+- Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
+- Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
+- Prévia das telas: https://claude.ai/artifact/B38J6c1LjRJCnV2LuvWPHv
+
+## Regras de trabalho com o Romeu
+- **Antes de mudar o visual ou o funcionamento, mostre uma prévia/explicação e espere ele aprovar.**
+- Teste a lógica antes de entregar.
+- Não coloque senhas, chaves secretas ou dados de clientes no código (a chave pública do Supabase pode).
+- Commit e push só quando ele pedir.
