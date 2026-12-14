@@ -31,7 +31,11 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
 ## Fases
 1. Base: login da equipe, tema claro/escuro, barra de atalhos, instalação no celular. **(feita)**
 2. Produtos e consulta (importar a lista, código/referência/nome, leitor, fotos, promoções). **(feita)**
-3. Vendas e clientes (sacola, WhatsApp, fichas, encomendas com aviso de chegada).
+3. Vendas e clientes (sacola, WhatsApp, fichas, encomendas com aviso de chegada). **(feita; SQL `003_clientes_vendas.sql` aplicado em 14/12/2026)**
+   - Sacola fica no aparelho (`lilac_sacola_v1`); "Registrar venda" grava em `pedidos` (status `venda`, com pagamento PIX/cartão/dinheiro); "Guardar como orçamento" grava status `orcamento`. O total é recalculado no banco.
+   - WhatsApp: texto pelo link wa.me (com o número da cliente, se tiver) e "Imagem do pedido" (PNG com logo, fotos e total, para compartilhar).
+   - Clientes: WhatsApp guardado só com números e 55 na frente; aniversário em dia/mês (+ ano opcional). Só a administradora remove cliente (fica `ativo = false`).
+   - Encomendas: uma linha por produto, agrupadas por fornecedor; situações pedido → chegou → entregue (ou cancelada); "avisar" abre o WhatsApp da cliente e marca `avisado_em`.
 4. Gestão e extras (início com vendas e metas, caixa do dia, novidades, vitrine pública, APK).
 
 ## Visual

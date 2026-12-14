@@ -2,7 +2,7 @@
    Rede primeiro: quando há internet, sempre pega a versão nova do site
    (as atualizações chegam sozinhas). Sem internet, abre a última cópia salva.
    As chamadas ao Supabase nunca passam pelo cache. */
-const CACHE = "lilac-v3";
+const CACHE = "lilac-v4";
 const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-180.png",
   "img/logo.png", "img/logo-branco.png", "img/flor-branca.png"];
 

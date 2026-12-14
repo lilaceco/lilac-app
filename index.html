@@ -215,6 +215,21 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 @keyframes laser{0%,100%{transform:translateY(-36px)}50%{transform:translateY(36px)}}
 #scanner .dica{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;right:20px;color:#fff;text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scanner .barra{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 16px}
+/* sacola, clientes, encomendas */
+.tabbar .count{position:absolute;top:4px;right:2px;min-width:19px;height:19px;border-radius:10px;background:var(--gold);color:#241A36;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bar)}
+.side .count{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#241A36;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
+.qtd{display:flex;align-items:center;gap:6px}
+.qtd button{width:32px;height:32px;border-radius:16px;border:0;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.qtd b{min-width:18px;text-align:center}
+.linha-tot{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--dark-muted)}
+.mini-av{width:52px;height:52px;border-radius:26px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex-shrink:0;background:var(--soft);color:var(--soft-ink)}
+.aniv{display:flex;flex-direction:column;align-items:center;gap:5px;width:78px;flex-shrink:0;background:none;border:0;cursor:pointer;color:var(--ink);padding:0}
+.aniv .mini-av{border:2px solid var(--gold)}
+.anel{position:relative;width:54px;height:54px;flex-shrink:0}
+.anel b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px}
+textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:inherit;font-size:16px}
+.sug{display:flex;gap:6px;flex-wrap:wrap}
+.sug button{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:var(--input);font-size:13px;font-weight:600;cursor:pointer;color:var(--ink)}
 .btn-glass{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 
 /* aviso flutuante e janela */
@@ -323,7 +338,15 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
           </div>
           <span class="chip gold">Em breve</span>
         </div>
-        <p style="margin:12px 0 0;font-size:14px;color:var(--dark-muted)">Aqui vão aparecer as vendas do dia, o anel da meta e as aniversariantes da semana.</p>
+        <p style="margin:12px 0 0;font-size:14px;color:var(--dark-muted)">Aqui vão aparecer as vendas do dia e o anel da meta do mês.</p>
+      </div>
+
+      <div class="g card hidden" id="ini-aniv">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="h3">Aniversariantes da semana</div>
+          <button class="link" type="button" data-go="clientes" style="padding:4px">Ver clientes</button>
+        </div>
+        <div id="ini-aniv-lista" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
       </div>
 
       <div class="grid2">
@@ -333,15 +356,15 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
         </button>
         <button class="tile g" type="button" data-go="sacola">
           <span class="ic" style="background:var(--nude);color:var(--nude-ink)" data-icon="bag"></span>
-          <b>Sacola</b><span>Pedido pelo WhatsApp · Fase 3</span>
+          <b>Sacola</b><span id="ini-sacola">Vazia</span>
         </button>
         <button class="tile g" type="button" data-go="clientes">
           <span class="ic" style="background:var(--nude);color:var(--nude-ink)" data-icon="users"></span>
-          <b>Clientes</b><span>Fichas e recompra · Fase 3</span>
+          <b>Clientes</b><span>Fichas, aniversário e histórico</span>
         </button>
-        <button class="tile g" type="button" data-go="menu">
-          <span class="ic" style="background:var(--soft);color:var(--soft-ink)" data-icon="menu"></span>
-          <b>Menu</b><span>Tema, senha e equipe</span>
+        <button class="tile g" type="button" data-go="encomendas">
+          <span class="ic" style="background:var(--soft);color:var(--soft-ink)" data-icon="box"></span>
+          <b>Encomendas</b><span id="ini-enc">Pedidos ao fornecedor</span>
         </button>
       </div>
     </div>
@@ -388,13 +411,73 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
       <input type="file" id="arqLista" accept=".xlsx,.xls,.csv,.txt,.md" class="sr" tabindex="-1">
       <div id="impBox"></div>
     </div>
+    <!-- Sacola -->
     <div class="view hidden" id="v-sacola">
-      <h1 class="title">Sacola</h1>
-      <div class="empty g"><div class="ic" data-icon="bag"></div><b style="font-size:18px">Chega na Fase 3</b><p>Monte a sacola da cliente e envie o pedido pelo WhatsApp com o total.</p></div>
+      <div class="top">
+        <h1 class="title" style="flex:1">Sacola</h1>
+        <button class="link hidden" type="button" id="sqLimpar">Esvaziar</button>
+      </div>
+      <button class="g card" type="button" id="sqCliente" style="display:flex;align-items:center;gap:12px;border-radius:22px;padding:10px 14px;cursor:pointer;text-align:left;color:var(--ink)"></button>
+      <div id="sqItens"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sec btn-sm" type="button" data-go="consultar" style="flex:1"><span data-icon="search"></span>Produto</button>
+        <button class="btn btn-sec btn-sm" type="button" id="sqAvulso" style="flex:1"><span data-icon="plus"></span>Item avulso</button>
+      </div>
+      <div id="sqFim" class="hidden" style="display:flex;flex-direction:column;gap:14px">
+        <div class="dark-card" id="sqResumo"></div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="h3" style="margin-left:4px">Pagamento</div>
+          <div class="seg" role="radiogroup" aria-label="Forma de pagamento" id="sqPag">
+            <button type="button" role="radio" data-pag="pix">PIX</button>
+            <button type="button" role="radio" data-pag="cartao">Cartão</button>
+            <button type="button" role="radio" data-pag="dinheiro">Dinheiro</button>
+          </div>
+        </div>
+        <button class="btn btn-pri btn-block" type="button" id="sqWhats"><span data-icon="whats"></span>Enviar pelo WhatsApp</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-sec" type="button" id="sqImagem" style="flex:1;min-width:150px"><span data-icon="image"></span>Imagem do pedido</button>
+          <button class="btn btn-sec" type="button" id="sqVenda" style="flex:1;min-width:150px"><span data-icon="check"></span>Registrar venda</button>
+        </div>
+      </div>
     </div>
+
+    <!-- Clientes -->
     <div class="view hidden" id="v-clientes">
-      <h1 class="title">Clientes</h1>
-      <div class="empty g"><div class="ic" data-icon="users"></div><b style="font-size:18px">Chega na Fase 3</b><p>Ficha de cada cliente com WhatsApp, aniversário, tom de pele e histórico.</p></div>
+      <div class="top">
+        <h1 class="title" style="flex:1">Clientes</h1>
+        <button class="btn btn-pri btn-sm" type="button" id="clNova"><span data-icon="plus"></span>Nova</button>
+      </div>
+      <div class="search">
+        <label class="g"><span data-icon="search"></span><span class="sr">Buscar cliente</span><input id="clQ" type="search" placeholder="Nome ou WhatsApp" autocomplete="off" enterkeyhint="search"></label>
+      </div>
+      <div id="clInfo" class="muted" style="font-size:13px;margin:0 4px"></div>
+      <div id="clLista"></div>
+    </div>
+
+    <!-- Ficha da cliente -->
+    <div class="view hidden" id="v-cliente">
+      <div class="top">
+        <button class="icon-btn g" type="button" id="cfVoltar" aria-label="Voltar"><span data-icon="back"></span></button>
+        <div style="flex:1"></div>
+        <button class="icon-btn g" type="button" id="cfEditar" aria-label="Editar ficha"><span data-icon="edit"></span></button>
+      </div>
+      <div id="cfBox" style="display:flex;flex-direction:column;gap:16px"></div>
+    </div>
+
+    <!-- Encomendas -->
+    <div class="view hidden" id="v-encomendas">
+      <div class="top">
+        <h1 class="title" style="flex:1">Encomendas</h1>
+        <button class="btn btn-pri btn-sm" type="button" id="enNova"><span data-icon="plus"></span>Nova</button>
+      </div>
+      <div class="chips" id="enFiltro" role="group" aria-label="Filtrar encomendas">
+        <button type="button" data-f="abertas" class="on" aria-pressed="true">Em aberto</button>
+        <button type="button" data-f="pedido" aria-pressed="false">Pedido</button>
+        <button type="button" data-f="chegou" aria-pressed="false">Chegou</button>
+        <button type="button" data-f="entregue" aria-pressed="false">Entregue</button>
+        <button type="button" data-f="todas" aria-pressed="false">Todas</button>
+      </div>
+      <div id="enLista"></div>
     </div>
 
     <!-- Menu -->
@@ -416,6 +499,7 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
       </div>
 
       <div class="g list">
+        <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-produtos" data-go="produtos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Produtos e preços</span><span class="s">Importar a lista do Softcom</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-equipe"><span class="ic" data-icon="users"></span><span class="grow"><span class="t" style="display:block">Equipe</span><span class="s" id="mn-equipe-s">Cadastrar, aprovar e desativar</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-senha"><span class="ic" data-icon="key"></span><span class="grow"><span class="t" style="display:block">Alterar minha senha</span></span><span data-icon="chev"></span></button>
@@ -463,7 +547,7 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 2 · v1";
+const VERSAO = "Fase 3 · v1";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -490,6 +574,13 @@ const ICONS = {
   plus:'<path d="M12 5v14M5 12h14"/>',
   check:'<path d="M5 12l5 5 9-10"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+  box:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+  whats:'<path d="M3.5 20.5l1.3-4A8.5 8.5 0 1 1 8 19.5z"/><path d="M9 9.5c.3 2.5 2.5 4.7 5 5l1.3-1.3 2 1-.5 1.8c-4 .4-8.6-4.2-8.2-8.2l1.8-.5 1 2z"/>',
+  image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  minus:'<path d="M5 12h14"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-7 8-7s7 2.5 8 7"/>',
+  cake:'<path d="M4 11h16v9H4zM4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 11V7M12 4.5v.01"/>',
   tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
   upload:'<path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 1 1 1h14a1 1 0 0 1 1-1v-3"/>',
@@ -540,7 +631,11 @@ const ERROS = {
   NOME_INVALIDO:"Digite o nome.", SEM_ADMIN:"O app ainda não foi configurado pela administradora.",
   MUITOS_PEDIDOS:"Há muitos pedidos de acesso pendentes. Fale com a administradora.", SENHA_ATUAL_ERRADA:"A senha atual está errada.",
   PRODUTO_NAO_ENCONTRADO:"Esse produto não está mais na lista.", FOTO_INVALIDA:"Não consegui usar essa foto. Tente outra.",
-  LISTA_VAZIA:"A lista está vazia.", PROMO_INVALIDA:"Confira o preço e as datas da promoção."
+  LISTA_VAZIA:"A lista está vazia.", PROMO_INVALIDA:"Confira o preço e as datas da promoção.",
+  SACOLA_VAZIA:"A sacola está vazia.", WHATSAPP_INVALIDO:"WhatsApp inválido: use DDD + número, ex.: (89) 9 9999-9999.",
+  WHATSAPP_EXISTE:"Já existe uma cliente com esse WhatsApp.", ANIVERSARIO_INVALIDO:"Confira o dia e o mês do aniversário.",
+  CLIENTE_NAO_ENCONTRADA:"Cliente não encontrada.", ENCOMENDA_NAO_ENCONTRADA:"Encomenda não encontrada.",
+  PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida."
 };
 function msgErro(e){ const m = String(e && e.message || e); for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
@@ -690,14 +785,19 @@ function ir(aba, semHistorico){
   if (!document.getElementById("v-" + aba)) aba = "inicio";
   if ((aba === "equipe" || aba === "produtos") && !(SESSAO && SESSAO.admin)) aba = "menu";
   if (aba === "produto" && !PROD) aba = "consultar";
+  if (aba === "cliente" && !CLIENTE) aba = "clientes";
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
   if (aba === "produtos") renderProdutosAdmin();
+  if (aba === "sacola") renderSacola();
+  if (aba === "clientes") carregaClientes();
+  if (aba === "encomendas") carregaEncomendas();
+  if (aba === "inicio") carregaResumo();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
 }
@@ -940,7 +1040,12 @@ function renderBaseInfo(){
   $("ini-base").textContent = n ? `${n.toLocaleString("pt-BR")} produtos · código, leitor ou nome` : "Preço pelo código, leitor ou nome";
 }
 $("btnAtualizaBase").onclick = () => sincronizaBase(true);
-async function apagaDadosLocais(){ BASE = { baseAt:null, itens:[] }; indexa(); PROD = null; await idbLimpa(); }
+async function apagaDadosLocais(){
+  BASE = { baseAt:null, itens:[] }; indexa(); PROD = null;
+  CLIENTES = []; CLIENTE = null; ENC = []; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
+  atualizaBadgeSacola();
+  await idbLimpa();
+}
 
 /* ---------- busca ---------- */
 function montaCats(){
@@ -1004,12 +1109,14 @@ function abreProduto(it, soAtualiza){
       : `<div class="muted">Sem preço cadastrado.</div>`}
     </div>
     ${cores.length > 1 ? `<div style="display:flex;flex-direction:column;gap:10px"><div class="h3">Outras cores</div><div class="var" id="pdCores">${cores.map(x => `<button type="button" data-cod="${esc(x.c)}" class="${x === it ? "on" : ""}" aria-pressed="${x === it}">${esc(x.vl)}</button>`).join("")}</div></div>` : ""}
+    ${precoDe(it) != null ? `<button class="btn btn-pri btn-block" type="button" id="pdSacola">${ic("bag", 20)}Pôr na sacola</button>` : ""}
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label class="btn btn-sec" style="flex:1;min-width:150px" for="fotoInp" tabindex="0" role="button" id="pdFotoBtn">${ic("camera", 20)}${it.f ? "Trocar foto" : "Adicionar foto"}</label>
       ${adm ? `<button class="btn btn-sec" style="flex:1;min-width:150px" type="button" id="pdPromo">${ic("tag", 20)}Promoção</button>` : ""}
     </div>`;
   if ($("pdCores")) $("pdCores").onclick = e => { const b = e.target.closest("[data-cod]"); if (b){ const x = IDX.cod.get(normCod(b.dataset.cod)); if (x) abreProduto(x, true); } };
   if ($("pdPromo")) $("pdPromo").onclick = () => editarPromo(it);
+  if ($("pdSacola")) $("pdSacola").onclick = () => poeNaSacola(it);
   $("pdFotoBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("fotoInp").click(); } };
   if (!soAtualiza || ABA !== "produto") ir("produto");
   if (it.f) carregaFoto(it);
@@ -1297,11 +1404,516 @@ $("scLuz").onclick = async () => { const tr = stream && stream.getVideoTracks()[
 document.addEventListener("visibilitychange", () => { if (document.hidden && lendo) stopScan(); });
 
 /* =========================================================
+   FASE 3 — SACOLA, CLIENTES E ENCOMENDAS
+   ========================================================= */
+const LS_SACOLA = "lilac_sacola_v1";
+const sacolaNova = () => ({ itens:[], cliente:null, desconto:{ tipo:"pct", v:0 }, pagamento:null });
+let SACOLA = (() => { const s = lsGet(LS_SACOLA); return s && Array.isArray(s.itens) ? s : sacolaNova(); })();
+let CLIENTES = [], CLIENTE = null, ENC = [], ENC_FILTRO = "abertas", CLIENTE_VOLTAR = "clientes";
+const salvaSacola = () => { lsSet(LS_SACOLA, SACOLA); atualizaBadgeSacola(); };
+const primeiroNome = n => String(n || "").trim().split(/\s+/)[0] || "";
+const soDigitos = s => String(s || "").replace(/\D/g, "");
+function fmtWhats(w){
+  let d = soDigitos(w); if (d.startsWith("55") && d.length >= 12) d = d.slice(2);
+  if (d.length === 11) return `(${d.slice(0,2)}) ${d[2]} ${d.slice(3,7)}-${d.slice(7)}`;
+  if (d.length === 10) return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;
+  return d;
+}
+const linkWhats = (w, txt) => `https://wa.me/${soDigitos(w)}${txt ? "?text=" + encodeURIComponent(txt) : ""}`;
+function abreWhats(w, txt){ window.open(w ? linkWhats(w, txt) : "https://wa.me/?text=" + encodeURIComponent(txt || ""), "_blank", "noopener"); }
+const dataCurta = s => s ? new Date(s).toLocaleDateString("pt-BR", { day:"2-digit", month:"2-digit", year:"2-digit", timeZone:"America/Fortaleza" }) : "";
+
+/* ---------- sacola ---------- */
+function calcSacola(){
+  const sub = Math.round(SACOLA.itens.reduce((s, i) => s + i.q * i.p, 0) * 100) / 100;
+  const d = SACOLA.desconto || { v:0 };
+  let des = d.tipo === "pct" ? sub * (Number(d.v) || 0) / 100 : Number(d.v) || 0;
+  des = Math.min(Math.max(0, Math.round(des * 100) / 100), sub);
+  return { sub, des, total:Math.round((sub - des) * 100) / 100, qtd:SACOLA.itens.reduce((s, i) => s + i.q, 0) };
+}
+function atualizaBadgeSacola(){
+  const n = SACOLA.itens.reduce((s, i) => s + i.q, 0);
+  document.querySelectorAll('[data-aba="sacola"]').forEach(b => {
+    let s = b.querySelector(".count");
+    if (n && !s){ s = document.createElement("span"); s.className = "count"; b.appendChild(s); }
+    if (s){ if (n) s.textContent = n > 99 ? "99+" : n; else s.remove(); }
+  });
+  const t = $("ini-sacola"); if (t) t.textContent = n ? `${n} ${n > 1 ? "itens" : "item"} · ${fmt(calcSacola().total)}` : "Vazia · pedido pelo WhatsApp";
+}
+function poeNaSacola(it, q){
+  const p = precoDe(it); if (p == null) return toast("Esse produto está sem preço.");
+  const ja = SACOLA.itens.find(x => x.c === it.c);
+  if (ja){ ja.q += q || 1; ja.p = p; } else SACOLA.itens.push({ c:it.c, d:it.d, p, q:q || 1 });
+  salvaSacola();
+  toast(`Na sacola: ${nomeBonito(it.d)}`);
+}
+function renderSacola(){
+  const c = SACOLA.cliente;
+  $("sqCliente").innerHTML = c
+    ? `<span class="mini-av" style="width:42px;height:42px">${esc(iniciais(c.nome))}</span><span style="flex:1;min-width:0"><span class="muted" style="display:block;font-size:12px">Cliente</span><b style="font-size:15px">${esc(c.nome)}</b></span><span class="link" style="padding:0">Trocar</span>`
+    : `<span class="mini-av" style="width:42px;height:42px">${ic("users", 20)}</span><span style="flex:1"><b style="font-size:15px">Escolher cliente</b><span class="muted" style="display:block;font-size:12px">Opcional · para enviar direto no WhatsApp dela</span></span>${ic("chev", 18)}`;
+  const its = SACOLA.itens;
+  $("sqLimpar").classList.toggle("hidden", !its.length && !c);
+  $("sqFim").classList.toggle("hidden", !its.length);
+  if (!its.length){
+    $("sqItens").innerHTML = `<div class="empty g"><div class="ic" data-icon="bag"></div><b style="font-size:18px">Sacola vazia</b><p>Abra um produto em Consultar e toque em “Pôr na sacola”.</p></div>`;
+    pintaIcones($("sqItens")); atualizaBadgeSacola(); return;
+  }
+  $("sqItens").innerHTML = `<div class="g list">${its.map((i, k) => `
+    <div class="row">
+      <div class="grow"><div class="t" style="font-size:14px;line-height:1.25">${esc(nomeBonito(i.d))}</div><div class="s">${i.c ? `Cód. ${esc(i.c)} · ` : "Avulso · "}${fmt(i.p)}${i.q > 1 ? ` · total ${fmt(i.q * i.p)}` : ""}</div></div>
+      <div class="qtd"><button type="button" data-menos="${k}" aria-label="${i.q > 1 ? "Diminuir" : "Tirar da sacola"}">${ic(i.q > 1 ? "minus" : "trash", 16)}</button><b>${i.q}</b><button type="button" data-mais="${k}" aria-label="Aumentar">${ic("plus", 16)}</button></div>
+    </div>`).join("")}</div>`;
+  const t = calcSacola(), d = SACOLA.desconto;
+  $("sqResumo").innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="linha-tot"><span>Subtotal (${t.qtd} ${t.qtd > 1 ? "itens" : "item"})</span><span>${fmt(t.sub)}</span></div>
+      <div class="linha-tot" style="color:#E8C77E"><button class="link" type="button" id="sqDesc" style="color:#E8C77E;padding:0;font-size:14px">${t.des ? `Desconto${d.tipo === "pct" ? ` (${d.v}%)` : ""}` : "+ Dar desconto"}</button><span>${t.des ? "− " + fmt(t.des) : ""}</span></div>
+      <div style="height:1px;background:rgba(255,255,255,.14)"></div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px">Total</span><span style="font-size:28px;font-weight:700">${fmt(t.total)}</span></div>
+    </div>`;
+  $("sqDesc").onclick = editarDesconto;
+  document.querySelectorAll("#sqPag button").forEach(b => { const on = b.dataset.pag === SACOLA.pagamento; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  atualizaBadgeSacola();
+}
+$("sqItens").addEventListener("click", e => {
+  const m = e.target.closest("[data-mais]"), n = e.target.closest("[data-menos]");
+  if (m) SACOLA.itens[+m.dataset.mais].q++;
+  if (n){ const k = +n.dataset.menos; if (SACOLA.itens[k].q > 1) SACOLA.itens[k].q--; else SACOLA.itens.splice(k, 1); }
+  if (m || n){ salvaSacola(); renderSacola(); }
+});
+document.querySelectorAll("#sqPag button").forEach(b => b.onclick = () => { SACOLA.pagamento = SACOLA.pagamento === b.dataset.pag ? null : b.dataset.pag; salvaSacola(); renderSacola(); });
+$("sqCliente").onclick = () => escolheCliente(c => { SACOLA.cliente = c ? { id:c.id, nome:c.nome, whatsapp:c.whatsapp } : null; salvaSacola(); renderSacola(); }, true);
+$("sqLimpar").onclick = () => { abrirModal(`<b style="font-size:18px">Esvaziar a sacola?</b><p class="muted" style="margin:0">Os itens e a cliente escolhida saem da sacola.</p><div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="okLimpa">Esvaziar</button></div>`); $("okLimpa").onclick = () => { SACOLA = sacolaNova(); salvaSacola(); fecharModal(); renderSacola(); }; };
+$("sqAvulso").onclick = () => {
+  abrirModal(`<b style="font-size:18px">Item avulso</b><div class="muted" style="font-size:14px;margin-top:-6px">Para algo que não está na lista de produtos.</div><div id="avMsg"></div>
+    <label class="f">Descrição<input class="inp" id="avD"></label>
+    <div class="grid2"><label class="f">Preço<input class="inp" id="avP" inputmode="decimal" placeholder="0,00"></label><label class="f">Quantidade<input class="inp" id="avQ" inputmode="numeric" value="1"></label></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="avOk">Pôr na sacola</button></div>`);
+  $("avOk").onclick = () => {
+    const d = $("avD").value.trim(), p = parseMoney($("avP").value), q = Math.max(1, parseInt($("avQ").value) || 1);
+    if (d.length < 2 || p == null || p < 0) return $("avMsg").innerHTML = '<div class="msg err">Digite a descrição e o preço.</div>';
+    SACOLA.itens.push({ c:"", d, p, q }); salvaSacola(); fecharModal(); renderSacola();
+  };
+};
+function editarDesconto(){
+  const d = SACOLA.desconto || { tipo:"pct", v:0 }; let tipo = d.tipo;
+  abrirModal(`<b style="font-size:18px">Desconto</b><div id="dsMsg"></div>
+    <div class="seg" role="radiogroup" aria-label="Tipo de desconto" id="dsTipo"><button type="button" role="radio" data-t="pct">Porcentagem</button><button type="button" role="radio" data-t="rs">Valor em R$</button></div>
+    <label class="f" id="dsLbl">Desconto<input class="inp" id="dsV" inputmode="decimal" value="${d.v ? String(d.v).replace(".", ",") : ""}"></label>
+    <div class="sug" id="dsSug"></div>
+    <div style="display:flex;gap:10px">${d.v ? '<button class="btn btn-sec" style="flex:1" id="dsTira">Tirar desconto</button>' : '<button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button>'}<button class="btn btn-pri" style="flex:1" id="dsOk">Aplicar</button></div>`);
+  const pinta = () => {
+    $("dsTipo").querySelectorAll("button").forEach(b => { const on = b.dataset.t === tipo; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+    $("dsLbl").firstChild.textContent = tipo === "pct" ? "Desconto (%)" : "Desconto (R$)";
+    $("dsSug").innerHTML = (tipo === "pct" ? [5, 10, 15, 20] : [5, 10, 20]).map(v => `<button type="button" data-v="${v}">${tipo === "pct" ? v + "%" : "R$ " + v}</button>`).join("");
+  };
+  $("dsTipo").onclick = e => { const b = e.target.closest("[data-t]"); if (b){ tipo = b.dataset.t; pinta(); } };
+  $("dsSug").onclick = e => { const b = e.target.closest("[data-v]"); if (b) $("dsV").value = b.dataset.v; };
+  pinta();
+  $("dsOk").onclick = () => {
+    const v = parseMoney($("dsV").value) || 0, sub = calcSacola().sub;
+    if (v < 0 || (tipo === "pct" && v > 100) || (tipo === "rs" && v > sub)) return $("dsMsg").innerHTML = '<div class="msg err">Desconto maior que o valor da sacola.</div>';
+    SACOLA.desconto = { tipo, v }; salvaSacola(); fecharModal(); renderSacola();
+  };
+  if ($("dsTira")) $("dsTira").onclick = () => { SACOLA.desconto = { tipo:"pct", v:0 }; salvaSacola(); fecharModal(); renderSacola(); };
+}
+const NOME_PAG = { pix:"PIX", cartao:"Cartão", dinheiro:"Dinheiro" };
+function textoPedido(){
+  const t = calcSacola(), c = SACOLA.cliente;
+  const linhas = SACOLA.itens.map(i => `• ${i.q}x ${nomeBonito(i.d)} — ${fmt(i.q * i.p)}`);
+  return [
+    c ? `Olá, ${primeiroNome(c.nome)}! 💜` : "Olá! 💜",
+    "Segue o seu pedido na Lilac&Co:", "",
+    ...linhas, "",
+    t.des ? `Subtotal: ${fmt(t.sub)}` : null,
+    t.des ? `Desconto: − ${fmt(t.des)}` : null,
+    `*Total: ${fmt(t.total)}*`,
+    SACOLA.pagamento ? `Pagamento: ${NOME_PAG[SACOLA.pagamento]}` : null,
+    "", "Qualquer dúvida é só chamar!"
+  ].filter(x => x != null).join("\n");
+}
+async function gravaPedido(status){
+  const t = calcSacola();
+  return rpc("pedido_salvar", { p_token:SESSAO.token, p_cliente_id: SACOLA.cliente ? SACOLA.cliente.id : null,
+    p_itens: SACOLA.itens.map(i => ({ c:i.c, d:i.d, q:i.q, p:i.p })), p_desconto:t.des, p_pagamento:SACOLA.pagamento, p_status:status });
+}
+$("sqWhats").onclick = () => {
+  const c = SACOLA.cliente;
+  abreWhats(c && c.whatsapp, textoPedido());
+  setTimeout(() => {
+    abrirModal(`<b style="font-size:18px">Pedido enviado?</b><p class="muted" style="margin:0">Se a cliente já fechou a compra, registre como venda. Se ainda vai pensar, guarde como orçamento${c ? " na ficha dela" : ""}.</p><div id="pvMsg"></div>
+      <button class="btn btn-pri" id="pvVenda">Registrar venda</button>
+      <button class="btn btn-sec" id="pvOrc">Guardar como orçamento</button>
+      <button class="btn btn-sec" data-fechar>Continuar editando</button>`);
+    $("pvVenda").onclick = () => { fecharModal(); registraVenda(); };
+    $("pvOrc").onclick = async () => { try{ await gravaPedido("orcamento"); fecharModal(); SACOLA = sacolaNova(); salvaSacola(); renderSacola(); toast("Orçamento guardado."); }catch(e){ $("pvMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; } };
+  }, 600);
+};
+function registraVenda(){
+  if (!SACOLA.itens.length) return;
+  const t = calcSacola();
+  abrirModal(`<b style="font-size:18px">Registrar venda</b><div class="muted" style="margin-top:-6px">${SACOLA.cliente ? esc(SACOLA.cliente.nome) + " · " : ""}${fmt(t.total)}</div><div id="rvMsg"></div>
+    <div class="f" style="font-size:13px;font-weight:600;color:var(--muted)">Pagamento<div class="seg" role="radiogroup" aria-label="Forma de pagamento" id="rvPag">${Object.entries(NOME_PAG).map(([k, v]) => `<button type="button" role="radio" data-pag="${k}">${v}</button>`).join("")}</div></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="rvOk">Registrar</button></div>`);
+  const pinta = () => $("rvPag").querySelectorAll("button").forEach(b => { const on = b.dataset.pag === SACOLA.pagamento; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
+  $("rvPag").onclick = e => { const b = e.target.closest("[data-pag]"); if (b){ SACOLA.pagamento = b.dataset.pag; salvaSacola(); pinta(); } };
+  pinta();
+  $("rvOk").onclick = async () => {
+    if (!SACOLA.pagamento) return $("rvMsg").innerHTML = '<div class="msg err">Escolha a forma de pagamento.</div>';
+    $("rvOk").disabled = true;
+    try{ await gravaPedido("venda"); fecharModal(); SACOLA = sacolaNova(); salvaSacola(); renderSacola(); toast("Venda registrada. Sacola pronta para a próxima cliente."); }
+    catch(e){ $("rvOk").disabled = false; $("rvMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+$("sqVenda").onclick = registraVenda;
+
+/* imagem do pedido (para mandar com as fotos dos produtos) */
+function carregaImg(src){ return new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+async function fotoDe(c){
+  if (!c) return null;
+  const it = IDX.cod.get(normCod(c)); if (!it || !it.f) return null;
+  const cache = await idbGet("foto:" + c); if (cache && cache.img) return cache.img;
+  try{ const img = await rpc("get_foto", { p_token:SESSAO.token, p_codigo:c }); if (img){ await idbSet("foto:" + c, { img, baseAt:BASE.baseAt }); return img; } }catch(e){}
+  return null;
+}
+function quebra(cx, txt, larg, max){
+  const pal = String(txt).split(" "), out = []; let l = "";
+  for (const p of pal){ const t = l ? l + " " + p : p; if (cx.measureText(t).width > larg && l){ out.push(l); l = p; } else l = t; }
+  if (l) out.push(l);
+  if (out.length > max){ out.length = max; out[max - 1] = out[max - 1].replace(/\s*\S*$/, "") + "…"; }
+  return out;
+}
+async function geraImagemPedido(){
+  try{ await document.fonts.ready; }catch(e){}
+  const W = 1080, P = 64, LH = 150, t = calcSacola(), c = SACOLA.cliente;
+  const H = 330 + (c ? 70 : 20) + SACOLA.itens.length * LH + 60 + (t.des ? 120 : 40) + 110 + 110;
+  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+  const cx = cv.getContext("2d");
+  cx.fillStyle = "#F7F2FB"; cx.fillRect(0, 0, W, H);
+  const gr = cx.createLinearGradient(0, 0, W, 300); gr.addColorStop(0, "#7B6CD2"); gr.addColorStop(1, "#5A4AAD");
+  cx.fillStyle = gr; cx.fillRect(0, 0, W, 300);
+  const logo = await carregaImg("img/logo-branco.png");
+  if (logo){ const lw = 460, lh = lw * logo.height / logo.width; cx.drawImage(logo, (W - lw) / 2, (300 - lh) / 2, lw, lh); }
+  let y = 330;
+  cx.fillStyle = "#241A36"; cx.font = "400 46px 'DM Serif Display', Georgia, serif";
+  if (c){ cx.fillText(`Pedido de ${primeiroNome(c.nome)}`, P, y + 40); y += 70; } else y += 20;
+  cx.font = "500 26px 'DM Sans', sans-serif"; cx.fillStyle = "#6B607E";
+  cx.fillText(new Date().toLocaleDateString("pt-BR", { day:"2-digit", month:"long", year:"numeric", timeZone:"America/Fortaleza" }), P, y + 10);
+  y += 40;
+  for (const i of SACOLA.itens){
+    const ft = await fotoDe(i.c), im = ft ? await carregaImg(ft) : null, TS = 116, ty = y + (LH - TS) / 2;
+    cx.save(); cx.beginPath(); cx.roundRect ? cx.roundRect(P, ty, TS, TS, 22) : cx.rect(P, ty, TS, TS); cx.clip();
+    cx.fillStyle = "#EFE6F8"; cx.fillRect(P, ty, TS, TS);
+    if (im){ const s = Math.max(TS / im.width, TS / im.height); cx.fillStyle = "#fff"; cx.fillRect(P, ty, TS, TS); cx.drawImage(im, P + (TS - im.width * s) / 2, ty + (TS - im.height * s) / 2, im.width * s, im.height * s); }
+    else { cx.fillStyle = "#7B4AA6"; cx.font = "700 34px 'DM Sans', sans-serif"; cx.textAlign = "center"; cx.fillText(iniciais(nomeBonito(i.d)), P + TS / 2, ty + TS / 2 + 12); cx.textAlign = "left"; }
+    cx.restore();
+    const xt = P + TS + 28, largT = W - xt - P - 200;
+    cx.fillStyle = "#241A36"; cx.font = "600 30px 'DM Sans', sans-serif";
+    const ls = quebra(cx, nomeBonito(i.d), largT, 2);
+    ls.forEach((l, k) => cx.fillText(l, xt, y + 58 + k * 36 - (ls.length - 1) * 10));
+    cx.fillStyle = "#6B607E"; cx.font = "500 24px 'DM Sans', sans-serif";
+    cx.fillText(`${i.q} × ${fmt(i.p)}`, xt, y + 58 + ls.length * 36 - (ls.length - 1) * 10);
+    cx.fillStyle = "#241A36"; cx.font = "700 32px 'DM Sans', sans-serif"; cx.textAlign = "right";
+    cx.fillText(fmt(i.q * i.p), W - P, y + LH / 2 + 12); cx.textAlign = "left";
+    cx.fillStyle = "rgba(91,63,176,.12)"; cx.fillRect(P, y + LH - 1, W - 2 * P, 2);
+    y += LH;
+  }
+  y += 40;
+  cx.fillStyle = "#241A36"; const bx = P, bw = W - 2 * P, bh = (t.des ? 220 : 140);
+  cx.beginPath(); cx.roundRect ? cx.roundRect(bx, y, bw, bh, 36) : cx.rect(bx, y, bw, bh); cx.fill();
+  let yy = y + 60; cx.font = "500 28px 'DM Sans', sans-serif";
+  if (t.des){
+    cx.fillStyle = "#D9CFEA"; cx.fillText("Subtotal", bx + 40, yy); cx.textAlign = "right"; cx.fillText(fmt(t.sub), bx + bw - 40, yy); cx.textAlign = "left"; yy += 44;
+    cx.fillStyle = "#E8C77E"; cx.fillText("Desconto", bx + 40, yy); cx.textAlign = "right"; cx.fillText("− " + fmt(t.des), bx + bw - 40, yy); cx.textAlign = "left"; yy += 64;
+  } else yy += 26;
+  cx.fillStyle = "#fff"; cx.font = "500 32px 'DM Sans', sans-serif"; cx.fillText("Total", bx + 40, yy);
+  cx.font = "700 52px 'DM Sans', sans-serif"; cx.textAlign = "right"; cx.fillText(fmt(t.total), bx + bw - 40, yy + 4); cx.textAlign = "left";
+  y += bh + 70;
+  cx.fillStyle = "#6B607E"; cx.font = "500 26px 'DM Sans', sans-serif"; cx.textAlign = "center";
+  cx.fillText(SACOLA.pagamento ? `Pagamento: ${NOME_PAG[SACOLA.pagamento]}  ·  Lilac&Co` : "Lilac&Co · maquiagem e acessórios", W / 2, y); cx.textAlign = "left";
+  return new Promise(res => cv.toBlob(b => res(b), "image/png"));
+}
+$("sqImagem").onclick = async () => {
+  if (!SACOLA.itens.length) return;
+  toast("Montando a imagem…");
+  const blob = await geraImagemPedido(); if (!blob) return toast("Não consegui montar a imagem.");
+  const nome = "pedido-lilac" + (SACOLA.cliente ? "-" + strip(primeiroNome(SACOLA.cliente.nome)) : "") + ".png";
+  const file = new File([blob], nome, { type:"image/png" }), url = URL.createObjectURL(blob);
+  const podeCompartilhar = navigator.canShare && navigator.canShare({ files:[file] });
+  abrirModal(`<b style="font-size:18px">Imagem do pedido</b>
+    <img id="imPrev" alt="Imagem do pedido" style="width:100%;border-radius:16px;border:1px solid var(--line)">
+    ${podeCompartilhar ? '<button class="btn btn-pri" id="imShare">Compartilhar (WhatsApp)</button>' : ""}
+    <a class="btn btn-sec" id="imBaixar" download="${esc(nome)}">Baixar imagem</a>
+    <button class="btn btn-sec" data-fechar>Fechar</button>`);
+  $("imPrev").src = url; $("imBaixar").href = url;
+  if ($("imShare")) $("imShare").onclick = async () => { try{ await navigator.share({ files:[file], text:SACOLA.cliente ? `Pedido de ${primeiroNome(SACOLA.cliente.nome)}` : "Pedido Lilac&Co" }); }catch(e){} };
+};
+
+/* ---------- clientes ---------- */
+async function carregaClientes(){
+  if (!CLIENTES.length) $("clLista").innerHTML = '<div class="msg">Carregando…</div>';
+  try{ CLIENTES = await rpc("clientes_listar", { p_token:SESSAO.token }); renderClientes(); }
+  catch(e){ $("clLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function proxAniv(c){
+  if (!c.dia || !c.mes) return null;
+  const h = new Date(hojeISO() + "T12:00:00");
+  let d = new Date(h.getFullYear(), c.mes - 1, c.dia, 12);
+  if (d < new Date(h.getTime() - 864e5 / 2)) d = new Date(h.getFullYear() + 1, c.mes - 1, c.dia, 12);
+  return Math.round((d - h) / 864e5);
+}
+const anivTexto = c => { const n = proxAniv(c); return n == null ? "" : n === 0 ? "Aniversário hoje" : n === 1 ? "Aniversário amanhã" : n <= 6 ? `Aniversário em ${n} dias` : ""; };
+function renderClientes(){
+  const q = strip($("clQ").value), dq = soDigitos($("clQ").value);
+  const lista = CLIENTES.filter(c => !q || strip(c.nome).includes(q) || (dq.length >= 3 && soDigitos(c.whatsapp).includes(dq)));
+  $("clInfo").textContent = CLIENTES.length ? `${lista.length} de ${CLIENTES.length} cliente${CLIENTES.length > 1 ? "s" : ""}` : "";
+  if (!CLIENTES.length){ $("clLista").innerHTML = `<div class="empty g"><div class="ic" data-icon="users"></div><b style="font-size:18px">Nenhuma cliente ainda</b><p>Toque em “Nova” para criar a primeira ficha.</p></div>`; pintaIcones($("clLista")); return; }
+  if (!lista.length){ $("clLista").innerHTML = `<div class="msg">Nenhuma cliente com “${esc($("clQ").value)}”.</div>`; return; }
+  $("clLista").innerHTML = `<div class="g list">${lista.map(c => { const an = anivTexto(c); return `
+    <button class="row" type="button" data-cli="${c.id}">
+      <span class="mini-av" style="width:44px;height:44px;font-size:14px${an ? ";border:2px solid var(--gold)" : ""}">${esc(iniciais(c.nome))}</span>
+      <span class="grow"><span class="t" style="display:block">${esc(c.nome)}</span><span class="s">${c.whatsapp ? esc(fmtWhats(c.whatsapp)) : "Sem WhatsApp"}${c.compras ? ` · ${c.compras} compra${c.compras > 1 ? "s" : ""}` : ""}</span></span>
+      ${an ? `<span class="chip gold">${an.replace("Aniversário ", "")}</span>` : ""}${ic("chev", 18)}
+    </button>`; }).join("")}</div>`;
+}
+$("clQ").addEventListener("input", renderClientes);
+$("clLista").addEventListener("click", e => { const b = e.target.closest("[data-cli]"); if (b) abreCliente(+b.dataset.cli); });
+$("clNova").onclick = () => editarCliente(null, c => abreCliente(c.id));
+
+async function abreCliente(id, deOnde){
+  if (deOnde) CLIENTE_VOLTAR = deOnde; else if (ABA !== "cliente") CLIENTE_VOLTAR = ABA;
+  $("cfBox").innerHTML = '<div class="msg">Carregando…</div>';
+  CLIENTE = { id }; ir("cliente");
+  try{ CLIENTE = await rpc("cliente_detalhe", { p_token:SESSAO.token, p_id:id }); renderFicha(); }
+  catch(e){ $("cfBox").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function renderFicha(){
+  const c = CLIENTE, an = anivTexto(c);
+  const ped = c.pedidos || [], enc = c.encomendas || [];
+  $("cfBox").innerHTML = `
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center">
+      <div class="mini-av" style="width:84px;height:84px;font-size:26px;${an ? "border:3px solid var(--gold)" : ""}">${esc(iniciais(c.nome))}</div>
+      <h2 class="serif" style="margin:8px 0 0;font-size:27px">${esc(c.nome)}</h2>
+      ${an ? `<span class="chip gold">${ic("cake", 14)} ${an}</span>` : ""}
+    </div>
+    <div class="stat">
+      <div class="g"><b>${c.compras || 0}</b><span>compras</span></div>
+      <div class="g"><b style="font-size:17px;white-space:nowrap">${fmt(c.gasto || 0)}</b><span>gasto total</span></div>
+      <div class="g"><b>${c.ultima ? Math.max(0, Math.round((Date.now() - new Date(c.ultima)) / 864e5)) + " d" : "—"}</b><span>última compra</span></div>
+    </div>
+    <div class="g list">
+      ${c.whatsapp ? `<a class="row" href="${esc(linkWhats(c.whatsapp))}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)"><span class="ic">${ic("whats", 18)}</span><span class="grow"><span class="s" style="display:block">WhatsApp</span><span class="t">${esc(fmtWhats(c.whatsapp))}</span></span>${ic("chev", 18)}</a>` : ""}
+      <div class="row"><span class="ic">${ic("cake", 18)}</span><span class="grow"><span class="s" style="display:block">Aniversário</span><span class="t">${c.dia ? `${String(c.dia).padStart(2, "0")}/${String(c.mes).padStart(2, "0")}${c.ano ? "/" + c.ano : ""}` : "Não informado"}</span></span></div>
+      <div class="row"><span class="ic" style="background:var(--nude);color:var(--nude-ink)">${ic("user", 18)}</span><span class="grow"><span class="s" style="display:block">Tom de pele</span><span class="t">${c.tom ? esc(c.tom) : "Não informado"}</span></span></div>
+      ${c.obs ? `<div class="row"><span class="ic">${ic("edit", 18)}</span><span class="grow"><span class="s" style="display:block">Observações</span><span class="t" style="font-weight:500;white-space:pre-line">${esc(c.obs)}</span></span></div>` : ""}
+    </div>
+    ${an && c.whatsapp ? `<button class="btn btn-sec btn-block" type="button" id="cfParabens">${ic("cake", 20)}Mandar parabéns no WhatsApp</button>` : ""}
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-pri" type="button" id="cfSacola" style="flex:1;min-width:140px">${ic("bag", 20)}Sacola</button>
+      <button class="btn btn-sec" type="button" id="cfEnc" style="flex:1;min-width:150px">${ic("box", 20)}Encomenda</button>
+    </div>
+    <div class="h3" style="margin:4px 4px -6px">Compras e orçamentos</div>
+    ${ped.length ? `<div class="g list">${ped.map(p => `
+      <div class="row" style="align-items:flex-start">
+        <span class="grow"><span class="t" style="display:block">${dataCurta(p.em)} · ${fmt(p.total)}</span>
+        <span class="s" style="display:block">${esc((p.itens || []).map(i => `${i.q}x ${nomeBonito(i.d)}`).join(", "))}</span>
+        ${p.vendedora ? `<span class="s">por ${esc(primeiroNome(p.vendedora))}${p.pagamento ? " · " + NOME_PAG[p.pagamento] : ""}</span>` : ""}</span>
+        <span class="chip ${p.status === "venda" ? "ok" : "lil"}">${p.status === "venda" ? "Venda" : "Orçamento"}</span>
+      </div>`).join("")}</div>` : '<div class="muted" style="font-size:14px;margin:0 4px">Nenhuma compra registrada ainda.</div>'}
+    ${enc.length ? `<div class="h3" style="margin:4px 4px -6px">Encomendas</div><div class="g list">${enc.map(e => `
+      <div class="row"><span class="grow"><span class="t" style="display:block">${e.qtd > 1 ? e.qtd + "x " : ""}${esc(e.produto)}</span><span class="s">${dataCurta(e.em)}${e.fornecedor ? " · " + esc(e.fornecedor) : ""}</span></span>${chipStatus(e.status)}</div>`).join("")}</div>` : ""}`;
+  $("cfSacola").onclick = () => { SACOLA.cliente = { id:c.id, nome:c.nome, whatsapp:c.whatsapp }; salvaSacola(); ir("sacola"); };
+  $("cfEnc").onclick = () => editarEncomenda(null, { id:c.id, nome:c.nome, whatsapp:c.whatsapp });
+  if ($("cfParabens")) $("cfParabens").onclick = () => abreWhats(c.whatsapp, `Feliz aniversário, ${primeiroNome(c.nome)}! 💜\nA Lilac&Co deseja um dia lindo e cheio de carinho. Passa aqui na loja, temos um mimo esperando por você!`);
+}
+$("cfVoltar").onclick = () => ir(CLIENTE_VOLTAR && CLIENTE_VOLTAR !== "cliente" ? CLIENTE_VOLTAR : "clientes");
+$("cfEditar").onclick = () => { if (CLIENTE && CLIENTE.nome) editarCliente(CLIENTE, () => abreCliente(CLIENTE.id, CLIENTE_VOLTAR)); };
+
+const TONS = ["Clara", "Média clara", "Média", "Morena", "Negra"], SUBTONS = ["frio", "neutro", "quente"];
+function editarCliente(c, depois){
+  const novo = !c;
+  abrirModal(`<b style="font-size:18px">${novo ? "Nova cliente" : "Editar ficha"}</b><div id="ecMsg"></div>
+    <label class="f">Nome<input class="inp" id="ecNome" value="${novo ? "" : esc(c.nome)}" autocomplete="off"></label>
+    <label class="f">WhatsApp<input class="inp" id="ecWhats" type="tel" inputmode="tel" placeholder="(89) 9 9999-9999" value="${!novo && c.whatsapp ? esc(fmtWhats(c.whatsapp)) : ""}"></label>
+    <div class="f" style="font-size:13px;font-weight:600;color:var(--muted)">Aniversário
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <input class="inp" id="ecDia" inputmode="numeric" placeholder="Dia" aria-label="Dia" value="${!novo && c.dia ? c.dia : ""}">
+        <input class="inp" id="ecMes" inputmode="numeric" placeholder="Mês" aria-label="Mês" value="${!novo && c.mes ? c.mes : ""}">
+        <input class="inp" id="ecAno" inputmode="numeric" placeholder="Ano (opcional)" aria-label="Ano" value="${!novo && c.ano ? c.ano : ""}">
+      </div></div>
+    <label class="f">Tom de pele<input class="inp" id="ecTom" value="${!novo && c.tom ? esc(c.tom) : ""}" placeholder="ex.: Média · subtom quente" autocomplete="off"></label>
+    <div class="sug" id="ecSugTom">${TONS.map(t => `<button type="button" data-tom="${t}">${t}</button>`).join("")}</div>
+    <div class="sug" id="ecSugSub">${SUBTONS.map(t => `<button type="button" data-sub="${t}">subtom ${t}</button>`).join("")}</div>
+    <label class="f">Observações<textarea class="inp" id="ecObs" placeholder="Preferências, marcas que gosta, alergias…">${!novo && c.obs ? esc(c.obs) : ""}</textarea></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ecOk">Salvar</button></div>
+    ${!novo && SESSAO.admin ? '<button class="link" id="ecExcluir" style="color:var(--err)">Remover cliente da lista</button>' : ""}`);
+  const tomAtual = () => $("ecTom").value.split("·").map(s => s.trim());
+  $("ecSugTom").onclick = e => { const b = e.target.closest("[data-tom]"); if (b){ const [, sub] = tomAtual(); $("ecTom").value = b.dataset.tom + (sub ? " · " + sub : ""); } };
+  $("ecSugSub").onclick = e => { const b = e.target.closest("[data-sub]"); if (b){ const [t] = tomAtual(); $("ecTom").value = (t && !/^subtom/.test(t) ? t + " · " : "") + "subtom " + b.dataset.sub; } };
+  $("ecOk").onclick = async () => {
+    const dia = parseInt($("ecDia").value) || null, mes = parseInt($("ecMes").value) || null, ano = parseInt($("ecAno").value) || null;
+    $("ecOk").disabled = true;
+    try{
+      const r = await rpc("cliente_salvar", { p_token:SESSAO.token, p_id: novo ? null : c.id, p_nome:$("ecNome").value, p_whatsapp:$("ecWhats").value,
+        p_dia:dia, p_mes:mes, p_ano: ano && ano > 1900 ? ano : null, p_tom:$("ecTom").value, p_obs:$("ecObs").value });
+      fecharModal(); toast(novo ? "Cliente cadastrada." : "Ficha salva.");
+      const i = CLIENTES.findIndex(x => x.id === r.id); if (i >= 0) CLIENTES[i] = r; else CLIENTES.push(r);
+      if (SACOLA.cliente && SACOLA.cliente.id === r.id){ SACOLA.cliente = { id:r.id, nome:r.nome, whatsapp:r.whatsapp }; salvaSacola(); }
+      if (depois) depois(r);
+    }catch(e){ $("ecOk").disabled = false; $("ecMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  if ($("ecExcluir")) $("ecExcluir").onclick = async () => {
+    if (!confirm(`Remover ${c.nome} da lista de clientes? O histórico de compras continua guardado.`)) return;
+    try{ await rpc("cliente_excluir", { p_token:SESSAO.token, p_id:c.id }); fecharModal(); CLIENTES = CLIENTES.filter(x => x.id !== c.id); CLIENTE = null; toast("Cliente removida."); ir("clientes"); }
+    catch(e){ $("ecMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+/* escolher cliente (sacola e encomenda) */
+async function escolheCliente(cb, permiteNenhuma){
+  abrirModal(`<b style="font-size:18px">Escolher cliente</b>
+    <label class="f"><span class="sr">Buscar</span><input class="inp" id="esQ" placeholder="Nome ou WhatsApp" autocomplete="off"></label>
+    <div id="esLista" style="max-height:46vh;overflow:auto"><div class="msg">Carregando…</div></div>
+    <button class="btn btn-sec" id="esNova">${ic("plus", 18)}Nova cliente</button>
+    ${permiteNenhuma ? '<button class="btn btn-sec" id="esNenhuma">Sem cliente</button>' : ""}`);
+  try{ if (!CLIENTES.length) CLIENTES = await rpc("clientes_listar", { p_token:SESSAO.token }); }catch(e){}
+  const pinta = () => {
+    if (!$("esLista")) return;
+    const q = strip($("esQ").value), dq = soDigitos($("esQ").value);
+    const l = CLIENTES.filter(c => !q || strip(c.nome).includes(q) || (dq.length >= 3 && soDigitos(c.whatsapp).includes(dq))).slice(0, 40);
+    $("esLista").innerHTML = l.length ? `<div class="list" style="padding:0">${l.map(c => `<button class="row" type="button" data-es="${c.id}"><span class="mini-av" style="width:38px;height:38px;font-size:13px">${esc(iniciais(c.nome))}</span><span class="grow"><span class="t" style="display:block">${esc(c.nome)}</span><span class="s">${c.whatsapp ? esc(fmtWhats(c.whatsapp)) : "Sem WhatsApp"}</span></span></button>`).join("")}</div>` : '<div class="muted" style="font-size:14px">Nenhuma cliente encontrada.</div>';
+  };
+  pinta();
+  $("esQ").oninput = pinta;
+  $("esLista").onclick = e => { const b = e.target.closest("[data-es]"); if (b){ const c = CLIENTES.find(x => x.id === +b.dataset.es); fecharModal(); cb(c); } };
+  $("esNova").onclick = () => editarCliente(null, c => cb(c));
+  if ($("esNenhuma")) $("esNenhuma").onclick = () => { fecharModal(); cb(null); };
+}
+
+/* ---------- encomendas ---------- */
+const NOME_ST = { pedido:"Pedido", chegou:"Chegou", entregue:"Entregue", cancelada:"Cancelada" };
+const chipStatus = s => `<span class="chip ${s === "chegou" ? "ok" : s === "entregue" ? "lil" : s === "cancelada" ? "err" : "gold"}">${NOME_ST[s] || s}</span>`;
+async function carregaEncomendas(){
+  if (!ENC.length) $("enLista").innerHTML = '<div class="msg">Carregando…</div>';
+  try{ ENC = await rpc("encomendas_listar", { p_token:SESSAO.token }); renderEncomendas(); }
+  catch(e){ $("enLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+$("enFiltro").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return; ENC_FILTRO = b.dataset.f; $("enFiltro").querySelectorAll("button").forEach(x => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on); }); renderEncomendas(); };
+function anel(feitos, total){
+  const r = 22, C = 2 * Math.PI * r, p = total ? feitos / total : 0;
+  return `<div class="anel" aria-label="${feitos} de ${total} chegaram"><svg width="54" height="54" viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="${r}" fill="none" stroke="var(--soft)" stroke-width="6"/><circle cx="27" cy="27" r="${r}" fill="none" stroke="${p >= 1 ? "var(--gold)" : "var(--brand)"}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 27 27)"/></svg><b>${feitos}/${total}</b></div>`;
+}
+function renderEncomendas(){
+  const f = ENC_FILTRO;
+  const l = ENC.filter(e => f === "todas" ? true : f === "abertas" ? (e.status === "pedido" || e.status === "chegou") : e.status === f);
+  if (!l.length){ $("enLista").innerHTML = `<div class="empty g"><div class="ic" data-icon="box"></div><b style="font-size:18px">${ENC.length ? "Nada por aqui" : "Nenhuma encomenda"}</b><p>${ENC.length ? "Nenhuma encomenda nessa situação." : "Quando uma cliente pedir algo que não tem na loja, toque em “Nova”."}</p></div>`; pintaIcones($("enLista")); return; }
+  const grupos = {};
+  l.forEach(e => { const k = e.fornecedor || "Sem fornecedor"; (grupos[k] = grupos[k] || []).push(e); });
+  $("enLista").innerHTML = Object.entries(grupos).map(([forn, es]) => {
+    const vivas = es.filter(e => e.status !== "cancelada"), feitos = vivas.filter(e => e.status !== "pedido").length;
+    const avisar = es.filter(e => e.status === "chegou" && !e.avisado_em && e.whatsapp).length;
+    return `<div class="g card" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:12px"><div style="flex:1;min-width:0"><div class="h3" style="font-size:17px">${esc(forn)}</div><div class="muted" style="font-size:12.5px">${vivas.length} ${vivas.length > 1 ? "itens" : "item"}${avisar ? ` · ${avisar} para avisar` : ""}</div></div>${anel(feitos, vivas.length)}</div>
+      <div class="list" style="padding:0">${es.map(e => `
+        <button class="row" type="button" data-enc="${e.id}">
+          <span class="grow"><span class="t" style="display:block;font-size:14px">${e.cliente ? `<b>${esc(primeiroNome(e.cliente))}</b> · ` : ""}${e.qtd > 1 ? e.qtd + "x " : ""}${esc(e.produto)}</span>
+          <span class="s">${dataCurta(e.em)}${e.status === "chegou" ? (e.avisado_em ? " · cliente avisada" : e.whatsapp ? " · falta avisar" : " · sem WhatsApp") : ""}</span></span>
+          ${chipStatus(e.status)}
+        </button>`).join("")}</div></div>`;
+  }).join("");
+}
+$("enLista").addEventListener("click", e => { const b = e.target.closest("[data-enc]"); if (b) acoesEncomenda(ENC.find(x => x.id === +b.dataset.enc)); });
+$("enNova").onclick = () => editarEncomenda(null, null);
+
+function msgChegou(e){ return `Oi, ${primeiroNome(e.cliente)}! 💜\nSua encomenda chegou na Lilac&Co: ${e.qtd > 1 ? e.qtd + "x " : ""}${e.produto}.\nPode passar para buscar quando quiser!`; }
+function acoesEncomenda(e){
+  if (!e) return;
+  const st = async s => { try{ await rpc("encomenda_status", { p_token:SESSAO.token, p_id:e.id, p_status:s }); fecharModal(); toast(s === "chegou" ? "Marcada como chegou." : s === "entregue" ? "Marcada como entregue." : s === "cancelada" ? "Encomenda cancelada." : "Situação atualizada."); carregaEncomendas(); carregaResumo(); }catch(err){ $("acMsg").innerHTML = `<div class="msg err">${esc(msgErro(err))}</div>`; } };
+  abrirModal(`<b style="font-size:18px">${e.qtd > 1 ? e.qtd + "x " : ""}${esc(e.produto)}</b>
+    <div class="muted" style="font-size:14px;margin-top:-6px">${e.cliente ? esc(e.cliente) + " · " : ""}${e.fornecedor ? esc(e.fornecedor) + " · " : ""}pedido em ${dataCurta(e.em)}${e.por ? " por " + esc(primeiroNome(e.por)) : ""}</div>
+    ${e.obs ? `<div class="msg">${esc(e.obs)}</div>` : ""}<div id="acMsg"></div>
+    <div>${chipStatus(e.status)}</div>
+    ${e.status === "pedido" ? '<button class="btn btn-pri" id="acChegou">Chegou na loja</button>' : ""}
+    ${e.status === "chegou" && e.whatsapp ? `<button class="btn btn-pri" id="acAvisar">${ic("whats", 20)}${e.avisado_em ? "Avisar de novo" : "Avisar a cliente no WhatsApp"}</button>` : ""}
+    ${e.status === "chegou" ? '<button class="btn btn-sec" id="acEntregue">Entregue à cliente</button>' : ""}
+    ${e.status !== "pedido" && e.status !== "cancelada" ? '<button class="btn btn-sec" id="acVolta">Voltar para “Pedido”</button>' : ""}
+    ${e.cliente_id ? '<button class="btn btn-sec" id="acFicha">Abrir ficha da cliente</button>' : ""}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" id="acEditar">Editar</button>${e.status === "pedido" ? '<button class="btn btn-sec" style="flex:1;color:var(--err)" id="acCancela">Cancelar</button>' : '<button class="btn btn-sec" style="flex:1" data-fechar>Fechar</button>'}</div>`);
+  if ($("acChegou")) $("acChegou").onclick = () => st("chegou");
+  if ($("acEntregue")) $("acEntregue").onclick = () => st("entregue");
+  if ($("acVolta")) $("acVolta").onclick = () => st("pedido");
+  if ($("acCancela")) $("acCancela").onclick = () => st("cancelada");
+  if ($("acAvisar")) $("acAvisar").onclick = () => { abreWhats(e.whatsapp, msgChegou(e)); st("avisada"); };
+  if ($("acFicha")) $("acFicha").onclick = () => { fecharModal(); abreCliente(e.cliente_id); };
+  $("acEditar").onclick = () => editarEncomenda(e, e.cliente_id ? { id:e.cliente_id, nome:e.cliente, whatsapp:e.whatsapp } : null);
+}
+function editarEncomenda(e, cliente, rasc){
+  const novo = !e; let cli = cliente;
+  if (rasc) e = e ? { ...e, ...rasc } : null;
+  const v = rasc || e || {};
+  let codigo = v.codigo || null;
+  const forns = [...new Set(ENC.map(x => x.fornecedor).filter(Boolean))].sort();
+  abrirModal(`<b style="font-size:18px">${novo ? "Nova encomenda" : "Editar encomenda"}</b><div id="enMsg"></div>
+    <button class="g card" type="button" id="enCli" style="display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 14px;cursor:pointer;text-align:left;color:var(--ink)"></button>
+    <label class="f">Produto<input class="inp" id="enProd" value="${esc(v.produto || "")}" placeholder="Nome ou código do produto" autocomplete="off"></label>
+    <div id="enSug" class="list hidden" style="padding:0 4px;max-height:200px;overflow:auto;border-radius:16px;border:1px solid var(--line)"></div>
+    <div class="grid2">
+      <label class="f">Quantidade<input class="inp" id="enQtd" inputmode="numeric" value="${esc(v.qtd || 1)}"></label>
+      <label class="f">Fornecedor<input class="inp" id="enForn" list="enForns" value="${esc(v.fornecedor || "")}" autocomplete="off"></label>
+    </div>
+    <datalist id="enForns">${forns.map(f => `<option value="${esc(f)}">`).join("")}</datalist>
+    <label class="f">Observação<input class="inp" id="enObs" value="${esc(v.obs || "")}" placeholder="ex.: cor 03, pagou sinal de R$ 20"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="enOk">Salvar</button></div>`);
+  const pintaCli = () => { $("enCli").innerHTML = cli ? `<span class="mini-av" style="width:36px;height:36px;font-size:13px">${esc(iniciais(cli.nome))}</span><span style="flex:1"><span class="muted" style="display:block;font-size:12px">Cliente</span><b>${esc(cli.nome)}</b></span><span class="link" style="padding:0">Trocar</span>` : `<span class="mini-av" style="width:36px;height:36px">${ic("users", 18)}</span><span style="flex:1"><b>Escolher cliente</b><span class="muted" style="display:block;font-size:12px">Para avisar quando chegar</span></span>`; };
+  pintaCli();
+  const original = novo ? null : e;
+  $("enCli").onclick = () => {
+    const r = { produto:$("enProd").value, qtd:$("enQtd").value, fornecedor:$("enForn").value, obs:$("enObs").value, codigo };
+    escolheCliente(c => editarEncomenda(original, c, r), true);
+  };
+  $("enProd").oninput = () => {
+    codigo = null;
+    const q = $("enProd").value.trim(); if (q.length < 2){ $("enSug").classList.add("hidden"); return; }
+    const ex = achaCodigo(q), tk = strip(q).split(/\s+/);
+    const l = (ex ? [ex] : []).concat(BASE.itens.filter(i => i !== ex && tk.every(t => i.s.includes(t))).slice(0, 8));
+    $("enSug").classList.toggle("hidden", !l.length);
+    $("enSug").innerHTML = l.map(i => `<button class="row" type="button" data-cod="${esc(i.c)}" style="min-height:44px;padding:8px 0"><span class="grow"><span class="t" style="font-size:13.5px;display:block">${esc(nomeBonito(i.d))}</span><span class="s">Cód. ${esc(i.c)}</span></span></button>`).join("");
+  };
+  $("enSug").onclick = ev => { const b = ev.target.closest("[data-cod]"); if (!b) return; const it = IDX.cod.get(normCod(b.dataset.cod)); if (it){ $("enProd").value = nomeBonito(it.d); codigo = it.c; } $("enSug").classList.add("hidden"); };
+  $("enOk").onclick = async () => {
+    $("enOk").disabled = true;
+    try{
+      await rpc("encomenda_salvar", { p_token:SESSAO.token, p_id: novo ? null : e.id, p_cliente_id: cli ? cli.id : null, p_codigo:codigo,
+        p_produto:$("enProd").value, p_qtd: Math.max(1, parseInt($("enQtd").value) || 1), p_fornecedor:$("enForn").value, p_obs:$("enObs").value });
+      fecharModal(); toast(novo ? "Encomenda anotada." : "Encomenda salva.");
+      if (ABA === "cliente" && CLIENTE && CLIENTE.id) abreCliente(CLIENTE.id, CLIENTE_VOLTAR);
+      else { if (ABA !== "encomendas") ir("encomendas"); else carregaEncomendas(); }
+      carregaResumo();
+    }catch(err){ $("enOk").disabled = false; $("enMsg").innerHTML = `<div class="msg err">${esc(msgErro(err))}</div>`; }
+  };
+}
+
+/* ---------- Início: aniversariantes e encomendas ---------- */
+async function carregaResumo(){
+  if (!SESSAO || DEMO) return;
+  try{
+    const r = await rpc("resumo_inicio", { p_token:SESSAO.token });
+    const an = r.aniversariantes || [];
+    $("ini-aniv").classList.toggle("hidden", !an.length);
+    const hoje = hojeISO();
+    $("ini-aniv-lista").innerHTML = an.map(a => `<button class="aniv" type="button" data-cli="${a.id}"><span class="mini-av">${esc(iniciais(a.nome))}</span><span style="font-size:12px;font-weight:600;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(primeiroNome(a.nome))}</span><span class="muted" style="font-size:11px">${a.em === hoje ? "Hoje" : new Date(a.em + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short", day:"numeric" }).replace(".", "")}</span></button>`).join("");
+    $("ini-enc").textContent = r.chegaram ? `${r.chegaram} ${r.chegaram > 1 ? "chegaram" : "chegou"} · avisar cliente` : r.aguardando ? `${r.aguardando} aguardando fornecedor` : "Pedidos ao fornecedor";
+  }catch(e){}
+}
+$("ini-aniv-lista").addEventListener("click", e => { const b = e.target.closest("[data-cli]"); if (b) abreCliente(+b.dataset.cli, "inicio"); });
+
+/* =========================================================
    INÍCIO DO APP
    ========================================================= */
 async function entrarNoApp(){
   $("viewLogin").classList.add("hidden"); $("appShell").classList.remove("hidden");
   preencheUsuario();
+  atualizaBadgeSacola();
   await carregaBaseLocal();
   ir(location.hash.slice(1) || "inicio", true);
   confereSessao();
