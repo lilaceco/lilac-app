@@ -513,9 +513,16 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div class="top">
         <h1 class="title" style="flex:1">Metas e caixa</h1>
       </div>
+      <div class="g card" style="display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px">
+        <span class="ic" style="width:40px;height:40px;border-radius:20px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0" data-icon="upload"></span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Vendas do Softcom</b><span class="muted" style="font-size:12.5px" id="gsFonte">Ainda não importado</span></span>
+        <label class="btn btn-pri btn-sm hidden" for="arqVendas" id="gsImportar" tabindex="0" role="button">Importar</label>
+      </div>
+      <input type="file" id="arqVendas" accept=".pdf,application/pdf" class="sr" tabindex="-1">
       <div class="g card" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="h3">Vendas da semana</div><div class="muted" style="font-size:13px" id="gsSemana"></div></div>
         <div class="barras" id="gsBarras"></div>
+        <div class="muted hidden" id="gsSemanaNota" style="font-size:12.5px">As vendas de cada dia aparecem a partir da segunda importação do Softcom (o app compara um dia com o anterior).</div>
       </div>
       <div class="g card" style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
@@ -652,7 +659,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 4 · v3";
+const VERSAO = "Fase 4 · v4";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -2106,12 +2113,18 @@ function renderPainel(){
   renderTurno();
   const meta = P.meta ? Number(P.meta) : null, mes = Number(P.mes.total), pct = meta ? mes / meta : null;
   // Início
-  $("ini-hoje").innerHTML = esc(fmt(P.hoje.total)) + (P.hoje.qtd ? `<span style="display:block;font-size:12.5px;font-weight:500;color:var(--dark-muted)">${P.hoje.qtd} venda${P.hoje.qtd > 1 ? "s" : ""}</span>` : "");
-  $("ini-mes").innerHTML = esc(fmt(mes)) + (meta ? ` <span style="color:var(--dark-muted);font-weight:400">de ${esc(fmt(meta))}</span>` : "");
+  const sc = P.fonte === "softcom" && P.softcom, scTxt = sc ? `Softcom até ${dataBR(sc.data).slice(0, 5)}${sc.emitido_em ? " " + String(sc.emitido_em).slice(11, 16) : ""}` : "";
+  $("ini-hoje").innerHTML = (P.hoje.total == null ? "—" : esc(fmt(P.hoje.total))) + (P.hoje.qtd ? `<span style="display:block;font-size:12.5px;font-weight:500;color:var(--dark-muted)">${P.hoje.qtd} venda${P.hoje.qtd > 1 ? "s" : ""}</span>` : "")
+    + (sc && P.hoje.total == null ? `<span style="display:block;font-size:12px;font-weight:500;color:var(--dark-muted)">aparece com a importação de amanhã</span>` : "");
+  $("ini-mes").innerHTML = esc(fmt(mes)) + (meta ? ` <span style="color:var(--dark-muted);font-weight:400">de ${esc(fmt(meta))}</span>` : "") + (sc ? `<span style="display:block;font-size:11.5px;font-weight:500;color:var(--dark-muted)">${esc(scTxt)}</span>` : "");
+  $("gsFonte").textContent = sc ? `Atualizado: ${dataBR(sc.data)}${sc.emitido_em ? " às " + String(sc.emitido_em).slice(11, 16) : ""}. Importe no fim de cada dia.` : "Ainda não importado. Enquanto isso, valem as vendas registradas no app.";
+  $("gsImportar").classList.toggle("hidden", !SESSAO.admin);
   $("ini-anel").innerHTML = anelMeta(pct || 0, 112) + `<b>${meta ? Math.round(pct * 100) + "%" : "—"}<small>${meta ? "da meta" : "sem meta"}</small></b>`;
   // Semana
   const dias = P.dias || [], max = Math.max(1, ...dias.map(d => Number(d.total))), hoje = hojeISO();
-  $("gsSemana").textContent = fmt(dias.reduce((s, d) => s + Number(d.total), 0));
+  const temDia = dias.some(d => d.total != null);
+  $("gsSemana").textContent = temDia ? fmt(dias.reduce((s, d) => s + Number(d.total || 0), 0)) : "—";
+  $("gsSemanaNota").classList.toggle("hidden", temDia || P.fonte !== "softcom");
   $("gsBarras").innerHTML = dias.map(d => {
     const v = Number(d.total), eh = d.dia === hoje;
     const nome = new Date(d.dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short" }).replace(".", "");
@@ -2127,14 +2140,14 @@ function renderPainel(){
       <div style="flex:1"><div class="muted" style="font-size:13px">Vendido no mês</div><div style="font-size:22px;font-weight:700">${fmt(mes)}</div>
       <div class="muted" style="font-size:13px">${meta ? (mes >= meta ? "Meta batida!" : "Faltam " + fmt(meta - mes)) : (SESSAO.admin ? "Defina a meta do mês" : "Meta ainda não definida")}</div></div>
     </div>
-    ${P.semana ? (() => { const s = P.semana, mm = Number(s.meta), vv = Number(s.vendido); return `
+    ${P.semana ? (() => { const s = P.semana, mm = Number(s.meta), sem = s.vendido == null, vv = Number(s.vendido || 0); return `
       <div style="background:var(--soft);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
-        <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b>Semana ${dataBR(s.ini).slice(0, 5)} a ${dataBR(s.fim).slice(0, 5)}</b><span class="muted">${fmt(vv)} de ${fmt(mm)} · ${mm ? Math.round(vv / mm * 100) : 0}%</span></div>
-        <div class="prog" style="background:var(--bg)"><i style="width:${mm ? Math.min(100, Math.round(vv / mm * 100)) : 0}%"></i></div>
-        ${s.minha_meta ? `<div class="muted" style="font-size:13px">Sua meta da semana: ${fmt(s.minha_meta)} · você vendeu ${fmt(s.meu_vendido)} (${Math.round(Number(s.meu_vendido) / Number(s.minha_meta) * 100)}%)</div>` : ""}
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b>Semana ${dataBR(s.ini).slice(0, 5)} a ${dataBR(s.fim).slice(0, 5)} · meta ${fmt(mm)}</b><span class="muted">${sem ? "" : `${fmt(vv)} · ${mm ? Math.round(vv / mm * 100) : 0}%`}</span></div>
+        ${sem ? '<div class="muted" style="font-size:13px">O vendido da semana aparece quando houver a importação do Softcom do dia anterior ao início da semana.</div>' : `<div class="prog" style="background:var(--bg)"><i style="width:${mm ? Math.min(100, Math.round(vv / mm * 100)) : 0}%"></i></div>`}
+        ${s.minha_meta ? `<div class="muted" style="font-size:13px">Sua meta da semana: ${fmt(s.minha_meta)}${s.meu_vendido == null ? "" : ` · você vendeu ${fmt(s.meu_vendido)} (${Math.round(Number(s.meu_vendido) / Number(s.minha_meta) * 100)}%)`}</div>` : ""}
       </div>`; })() : ""}
-    ${vs.length ? `<div style="display:flex;flex-direction:column;gap:12px">${vs.map(v => { const m = v.meta ? Number(v.meta) : null, p = m ? Math.min(1, v.total / m) : null; return `
-      <div><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px"><b>${esc(primeiroNome(v.nome))}${v.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</b><span class="muted">${fmt(v.total)}${m ? ` · ${Math.round(v.total / m * 100)}%` : ` · ${v.qtd} venda${v.qtd === 1 ? "" : "s"}`}</span></div>
+    ${vs.length ? `<div style="display:flex;flex-direction:column;gap:12px">${vs.map(v => { const m = v.meta ? Number(v.meta) : null, p = m ? Math.min(1, v.total / m) : null, eu = v.id === SESSAO.id || (v.pessoa_id && v.pessoa_id === SESSAO.pessoa_id); return `
+      <div><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px"><b>${esc(primeiroNome(v.nome))}${eu ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</b><span class="muted">${fmt(v.total)}${m ? ` de ${fmt(m)} · ${Math.round(v.total / m * 100)}%` : (P.fonte === "softcom" ? "" : ` · ${v.qtd} venda${v.qtd === 1 ? "" : "s"}`)}</span></div>
       <div class="prog"><i style="width:${m ? Math.round(p * 100) : (mes ? Math.round(v.total / mes * 100) : 0)}%;${m ? "" : "background:var(--brand-2)"}"></i></div></div>`; }).join("")}</div>` : ""}`;
 }
 $("gsMetaEditar").onclick = () => {
@@ -2271,6 +2284,73 @@ function mostraNovidades(){
 $("mn-novidades").onclick = mostraNovidades;
 
 /* =========================================================
+   VENDAS DO SOFTCOM — PDF "Gerente Vendas - Vendedor" (lido no aparelho com o pdf.js)
+   ========================================================= */
+const PDFJS_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js";
+const PDFJS_WORKER = "https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js";
+async function linhasDoPdf(file){
+  if (!window.pdfjsLib) await carregaScript(PDFJS_URL);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+  const pdf = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise, linhas = [];
+  for (let n = 1; n <= pdf.numPages; n++){
+    const itens = (await (await pdf.getPage(n)).getTextContent()).items.filter(i => i.str.trim());
+    const grupos = [];
+    for (const i of itens){ const y = i.transform[5], g = grupos.find(g => Math.abs(g.y - y) < 3); if (g) g.itens.push(i); else grupos.push({ y, itens:[i] }); }
+    grupos.sort((a, b) => b.y - a.y).forEach(g => linhas.push(g.itens.sort((a, b) => a.transform[4] - b.transform[4]).map(i => i.str.trim()).join(" ").replace(/\s+/g, " ")));
+  }
+  return linhas;
+}
+const brNum = s => Number(String(s).replace(/\./g, "").replace(",", "."));
+function lerRelatorioVendas(linhas){
+  const txt = linhas.join("\n");
+  if (!/Vendas\s*-\s*Vendedor/i.test(txt)) throw new Error("Esse PDF não é o relatório “Gerente Vendas - Vendedor” do Softcom.");
+  const em = txt.match(/Emiss[aã]o:?\s*(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}:\d{2}(?::\d{2})?))?/), di = txt.match(/Data Inicial:?\s*(\d{2})\/(\d{2})\/(\d{4})/), df = txt.match(/Data Final:?\s*(\d{2})\/(\d{2})\/(\d{4})/);
+  if (!em || !di) throw new Error("Não achei a data de emissão e o período no relatório.");
+  const iso = m => `${m[3]}-${m[2]}-${m[1]}`, emissao = iso(em), periodo = `${di[3]}-${di[2]}`;
+  if (di[1] !== "01") throw new Error("Gere o relatório com a Data Inicial no dia 01 do mês.");
+  const fimMes = new Date(+di[3], +di[2], 0), fimISO = `${di[3]}-${di[2]}-${String(fimMes.getDate()).padStart(2, "0")}`;
+  let data = emissao < fimISO ? emissao : fimISO; if (df && iso(df) < data) data = iso(df);
+  const itens = [];
+  for (const l of linhas){
+    if (/:/.test(l)) continue;
+    const m = l.match(/^(.*?[A-Za-zÀ-ú&].*?)\s+(\d+)\s+([\d.]+,\d{2})$/) || l.match(/^(.*?[A-Za-zÀ-ú&].*?)\s+([\d.]+,\d{2})\s+(\d+)$/);
+    if (!m) continue;
+    const dinheiroPrimeiro = /,\d{2}$/.test(m[2]);
+    itens.push({ nome:m[1].trim().toUpperCase(), qtd: +(dinheiroPrimeiro ? m[3] : m[2]), valor: brNum(dinheiroPrimeiro ? m[2] : m[3]) });
+  }
+  const tot = txt.match(/Total Valor Vendas:?\s*([\d.]+,\d{2})/), soma = Math.round(itens.reduce((s, i) => s + i.valor, 0) * 100) / 100;
+  if (!itens.length) throw new Error("Não achei as vendedoras no relatório.");
+  if (tot && Math.abs(brNum(tot[1]) - soma) > 0.01) throw new Error(`A soma das linhas (${fmt(soma)}) não bate com o total do relatório (${fmt(brNum(tot[1]))}).`);
+  return { periodo, data, emitido: em[4] ? `${emissao} ${em[4].length === 5 ? em[4] + ":00" : em[4]}` : null, itens, total:soma };
+}
+$("arqVendas").onchange = async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  toast("Lendo o relatório…");
+  try{
+    const [rel, nomes] = await Promise.all([linhasDoPdf(f).then(lerRelatorioVendas), rpc("softcom_nomes", { p_token:SESSAO.token })]);
+    const ps = nomes.pessoas || [];
+    const sugestao = nome => { const p = ps.find(p => p.softcom && p.softcom.toUpperCase() === nome) || sugerePessoa(nome, ps.filter(p => !p.softcom)); return /LILAC/.test(nome) ? "" : p ? p.id : ""; };
+    abrirModal(`<b style="font-size:18px">Importar vendas do Softcom</b>
+      <div class="muted" style="font-size:14px;margin-top:-6px">Mês ${esc(NOME_MES(rel.periodo))} · vendas até ${dataBR(rel.data)}${rel.emitido ? " (emitido às " + rel.emitido.slice(11, 16) + ")" : ""}</div><div id="ivMsg"></div>
+      <div class="list" style="padding:0">${rel.itens.map((i, k) => `<div class="row" style="flex-wrap:wrap;gap:8px">
+        <span class="grow"><span class="t" style="display:block;font-size:14px">${esc(i.nome)}</span><span class="s">${fmt(i.valor)} · ${i.qtd} peças</span></span>
+        <select class="inp" data-iv="${k}" style="width:auto;min-width:150px;height:40px" aria-label="Quem é ${esc(i.nome)}"><option value="">Loja / sem vendedora</option>${ps.map(p => `<option value="${p.id}" ${p.id === sugestao(i.nome) ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></div>`).join("")}</div>
+      <div class="msg ok">Total: <b>${fmt(rel.total)}</b> · confere com o total do relatório.</div>
+      <div class="muted" style="font-size:12.5px">Se já houver importação do dia ${dataBR(rel.data).slice(0, 5)}, ela é substituída por esta.</div>
+      <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ivOk">Importar</button></div>`);
+    $("ivOk").onclick = async () => {
+      $("ivOk").disabled = true;
+      try{
+        const itens = rel.itens.map((i, k) => ({ nome:i.nome, qtd:i.qtd, valor:i.valor, pessoa_id: +document.querySelector(`[data-iv="${k}"]`).value || null }));
+        await rpc("admin_importar_vendas", { p_token:SESSAO.token, p_periodo:rel.periodo, p_data:rel.data, p_emitido:rel.emitido, p_itens:itens });
+        fecharModal(); toast(`Vendas importadas: ${fmt(rel.total)}.`); carregaPainel();
+      }catch(err){ $("ivOk").disabled = false; $("ivMsg").innerHTML = `<div class="msg err">${esc(msgErro(err))}</div>`; }
+    };
+  }catch(err){ toast(msgErro(err)); }
+};
+$("gsImportar").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("arqVendas").click(); } };
+
+/* =========================================================
    ESCALA, FOLGAS E SAUDAÇÃO DO TURNO
    O nome da conta fica ligado ao nome usado nos relatórios (pessoas.nome).
    ========================================================= */
@@ -2315,7 +2395,7 @@ function renderTurno(){
   $("tn-prog").classList.toggle("hidden", prog == null); if (prog != null) $("tn-prog").firstElementChild.style.width = Math.round(prog * 100) + "%";
   const sm = PAINEL && PAINEL.semana;
   if (sm && sm.minha_meta){ const pc = Math.round(Number(sm.meu_vendido) / Number(sm.minha_meta) * 100);
-    $("tn-meta").innerHTML = `Sua meta da semana (${dataBR(sm.ini).slice(0, 5)} a ${dataBR(sm.fim).slice(0, 5)}): <b>${fmt(sm.minha_meta)}</b> · vendido ${fmt(sm.meu_vendido)} (${pc}%)`; }
+    $("tn-meta").innerHTML = `Sua meta da semana (${dataBR(sm.ini).slice(0, 5)} a ${dataBR(sm.fim).slice(0, 5)}): <b>${fmt(sm.minha_meta)}</b>` + (sm.meu_vendido == null ? "" : ` · vendido ${fmt(sm.meu_vendido)} (${pc}%)`); }
   $("tn-meta").classList.toggle("hidden", !(sm && sm.minha_meta));
 }
 function saudacao(){ const h = Math.floor(agoraMin() / 60); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }

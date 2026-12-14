@@ -60,6 +60,11 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Início: cartão "Seu dia" (folga, horário, quanto falta para o intervalo/saída, meta da semana). Menu › Escala e folgas mostra quem trabalha em cada dia; a administradora edita.
    - Para um mês novo: receber os documentos e gerar o SQL igual ao de dezembro (ou ajustar dia a dia pela tela).
 
+7. Vendas do Softcom e tabloide. **(SQL `007_vendas_softcom.sql` aplicado em 14/12/2026; dados em `supabase/privado/007_dados_softcom_promo.sql`)**
+   - As vendas de verdade estão no Softcom. A administradora importa no fim do dia o PDF "Gerente Vendas - Vendedor" (Data Inicial = dia 01 do mês) em Metas e caixa › Importar. O app lê o PDF no aparelho (pdf.js pela CDN), confere a soma com o "Total Valor Vendas" e guarda um retrato do mês por dia em `vendas_softcom` (o do mesmo dia é substituído).
+   - Nome do Softcom → `pessoas.nome_softcom` (a linha "LILAC&CO" = loja, sem vendedora). Mês = último retrato; semana e dia = diferença entre retratos (precisa do retrato do dia anterior ao início da semana; dia 01 parte do zero). Sem retrato no mês, o painel volta a usar as vendas registradas no app.
+   - Tabloide de 14/12: 51 produtos em promoção até 31/12/2026 (o cód. 5211 não estava na lista de produtos). Feito por SQL; um próximo tabloide pode virar tela de importação.
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
