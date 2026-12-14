@@ -215,6 +215,13 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 @keyframes laser{0%,100%{transform:translateY(-36px)}50%{transform:translateY(36px)}}
 #scanner .dica{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;right:20px;color:#fff;text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scanner .barra{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 16px}
+/* escala e saudação do turno */
+.tn-ic{width:46px;height:46px;border-radius:23px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.tn-ic.folga{background:var(--nude);color:var(--nude-ink)}
+.tn-meta{display:block;border-top:1px solid var(--line);padding-top:10px;font-size:13.5px}
+.es-row .av{width:40px;height:40px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;background:var(--soft);color:var(--soft-ink);flex-shrink:0}
+.es-row.folga .av{background:var(--nude);color:var(--nude-ink)}
+.es-row.fora{opacity:.6}
 /* validades */
 .vl-ic{width:44px;height:44px;border-radius:22px;background:var(--err-soft);color:var(--err);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .fx{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:700;white-space:nowrap}
@@ -351,6 +358,16 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <span style="width:44px;height:44px;border-radius:22px;background:rgba(201,162,77,.22);color:#E8C77E;display:flex;align-items:center;justify-content:center;flex-shrink:0" data-icon="users"></span>
         <span style="flex:1"><b style="display:block;font-size:16px" id="ini-pend-t"></b><span style="font-size:13px;color:var(--dark-muted)">Toque para aprovar na Equipe</span></span>
         <span data-icon="chev"></span>
+      </button>
+
+      <button class="g card hidden" type="button" id="ini-turno" data-go="escala" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%;color:var(--ink)">
+        <span style="display:flex;align-items:center;gap:12px">
+          <span class="tn-ic" id="tn-ic" aria-hidden="true"></span>
+          <span style="flex:1;min-width:0"><span class="muted" style="display:block;font-size:12.5px" id="tn-quando"></span><b style="display:block;font-size:16.5px;line-height:1.3" id="tn-t"></b></span>
+        </span>
+        <span class="muted" style="font-size:13.5px" id="tn-s"></span>
+        <span class="prog hidden" id="tn-prog"><i></i></span>
+        <span class="tn-meta hidden" id="tn-meta"></span>
       </button>
 
       <button class="dark-card" type="button" id="ini-hero" data-go="gestao" style="border:0;text-align:left;cursor:pointer;display:flex;gap:18px;align-items:center;width:100%">
@@ -531,6 +548,19 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div id="enLista"></div>
     </div>
 
+    <!-- Escala e folgas -->
+    <div class="view hidden" id="v-escala">
+      <h1 class="title">Escala</h1>
+      <div class="g card" style="display:flex;align-items:center;gap:10px;padding:10px">
+        <button class="icon-btn" type="button" id="esAnt" aria-label="Dia anterior"><span data-icon="back"></span></button>
+        <div style="flex:1;text-align:center"><b style="display:block;font-size:17px" id="esDia"></b><span class="muted" style="font-size:13px" id="esDiaSub"></span></div>
+        <button class="icon-btn" type="button" id="esProx" aria-label="Próximo dia" style="transform:scaleX(-1)"><span data-icon="back"></span></button>
+      </div>
+      <button class="link hidden" type="button" id="esHoje" style="align-self:center;padding:4px">Voltar para hoje</button>
+      <div id="esLista"></div>
+      <div class="muted" style="font-size:12.5px;margin:0 4px" id="esNota"></div>
+    </div>
+
     <!-- Validades (pré-vencidos) -->
     <div class="view hidden" id="v-validades">
       <div class="top">
@@ -572,6 +602,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block">Metas e caixa</span><span class="s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-vitrine"><span class="ic" data-icon="store"></span><span class="grow"><span class="t" style="display:block">Vitrine para clientes</span><span class="s">Link do catálogo para mandar às clientes</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" data-go="escala"><span class="ic" data-icon="calendar"></span><span class="grow"><span class="t" style="display:block">Escala e folgas</span><span class="s">Quem trabalha em cada dia e os horários</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="validades"><span class="ic" data-icon="clock"></span><span class="grow"><span class="t" style="display:block">Validades</span><span class="s">Produtos perto de vencer, baixas e relatório</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-produtos" data-go="produtos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Produtos e preços</span><span class="s">Importar a lista do Softcom</span></span><span data-icon="chev"></span></button>
@@ -621,7 +652,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 4 · v2";
+const VERSAO = "Fase 4 · v3";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -654,6 +685,9 @@ const ICONS = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   minus:'<path d="M5 12h14"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-7 8-7s7 2.5 8 7"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  coffee:'<path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   store:'<path d="M4 10v10h16V10M3 4h18l-1 6a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/>',
@@ -718,7 +752,8 @@ const ERROS = {
   PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida.",
   PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos.",
   QTD_INVALIDA:"Confira a quantidade.", VALIDADE_INVALIDA:"Confira a validade (mês/ano, ex.: 03/2027).", VALIDADE_NAO_ENCONTRADA:"Lançamento não encontrado.",
-  MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado."
+  MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado.",
+  HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída."
 };
 function msgErro(e){ const m = String(e && e.message || e); if (ERROS[m.trim()]) return ERROS[m.trim()]; const cod = (m.match(/\b[A-Z][A-Z_]{3,}\b/) || [])[0]; if (cod && ERROS[cod]) return ERROS[cod]; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
@@ -872,7 +907,7 @@ function ir(aba, semHistorico){
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -883,6 +918,8 @@ function ir(aba, semHistorico){
   if (aba === "inicio"){ carregaResumo(); carregaPainel(); }
   if (aba === "gestao"){ carregaPainel(); carregaCaixa(); }
   if (aba === "validades") carregaValidades();
+  if (aba === "escala") carregaEscala();
+  if (aba === "inicio") carregaTurno();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
 }
@@ -955,14 +992,14 @@ let EQUIPE = [];
 async function carregaEquipe(){
   const box = $("eq-lista");
   try{
-    EQUIPE = await rpc("admin_listar_equipe", { p_token:SESSAO.token });
+    [EQUIPE, PESSOAS] = await Promise.all([rpc("admin_listar_equipe", { p_token:SESSAO.token }), rpc("pessoas_listar", { p_token:SESSAO.token }).catch(() => [])]);
     const pend = EQUIPE.filter(c => !c.aprovado), ok = EQUIPE.filter(c => c.aprovado);
     SESSAO.pendentes = pend.length; salvaSessao(); preencheUsuario();
     let h = "";
     if (pend.length){
       h += `<div class="h3" style="margin:4px 4px 8px">Pedidos de acesso</div><div class="g list" style="margin-bottom:16px">` + pend.map(c => `
         <div class="row"><div class="avatar" style="width:40px;height:40px;font-size:14px;background:var(--gold-soft);color:var(--gold-ink)">${esc(iniciais(c.nome))}</div>
-          <div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">@${esc(c.usuario)}</div></div>
+          <div class="grow"><div class="t">${esc(c.nome)}</div><div class="s">@${esc(c.usuario)}${c.pessoa ? " · escala: " + esc(c.pessoa) : ""}</div></div>
           <button class="icon-btn" style="background:var(--err-soft);color:var(--err);border:0" data-recusar="${c.id}" aria-label="Recusar ${esc(c.nome)}">${ic("x",20)}</button>
           <button class="icon-btn" style="background:var(--ok-soft);color:var(--ok);border:0" data-aprovar="${c.id}" aria-label="Aprovar ${esc(c.nome)}">${ic("check",20)}</button>
         </div>`).join("") + `</div>`;
@@ -970,7 +1007,7 @@ async function carregaEquipe(){
     h += `<div class="h3" style="margin:4px 4px 8px">Na equipe (${ok.length})</div><div class="g list">` + ok.map(c => `
       <button class="row" type="button" data-editar="${c.id}">
         <div class="avatar" style="width:40px;height:40px;font-size:14px;${c.ativo ? "" : "background:var(--line);color:var(--muted)"}">${esc(iniciais(c.nome))}</div>
-        <span class="grow"><span class="t" style="display:block">${esc(c.nome)}${c.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</span><span class="s">@${esc(c.usuario)} · ${c.admin ? "administradora" : "vendedora"}</span></span>
+        <span class="grow"><span class="t" style="display:block">${esc(c.nome)}${c.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</span><span class="s">@${esc(c.usuario)} · ${c.admin ? "administradora" : "vendedora"} · ${c.pessoa ? "escala: " + esc(c.pessoa) : "sem nome da escala"}</span></span>
         ${c.ativo ? "" : '<span class="chip err">Desativada</span>'}
         ${ic("chev",18)}
       </button>`).join("") + `</div>`;
@@ -980,12 +1017,35 @@ async function carregaEquipe(){
 $("eq-lista").addEventListener("click", async e => {
   const a = e.target.closest("[data-aprovar]"), r = e.target.closest("[data-recusar]"), ed = e.target.closest("[data-editar]");
   try{
-    if (a){ a.disabled = true; await rpc("admin_aprovar", { p_token:SESSAO.token, p_id:+a.dataset.aprovar, p_aprovar:true }); toast("Acesso aprovado."); carregaEquipe(); }
+    if (a) aprovarComVinculo(EQUIPE.find(c => c.id === +a.dataset.aprovar));
     if (r){ r.disabled = true; await rpc("admin_aprovar", { p_token:SESSAO.token, p_id:+r.dataset.recusar, p_aprovar:false }); toast("Pedido recusado."); carregaEquipe(); }
     if (ed) editarColab(EQUIPE.find(c => c.id === +ed.dataset.editar));
   }catch(err){ toast(msgErro(err)); carregaEquipe(); }
 });
 $("eq-novo").onclick = () => editarColab(null);
+
+/* nome da escala: liga a conta ao nome usado na meta, na escala e nas folgas */
+function seletorPessoa(c){
+  const livres = PESSOAS.filter(p => !p.colab_id || (c && p.colab_id === c.id));
+  const atual = c && c.pessoa_id ? c.pessoa_id : ((sugerePessoa(c ? c.nome : "", livres) || {}).id || "");
+  return `<label class="f">Nome na escala e nas metas<select class="inp" id="cPessoa"><option value="">Nenhum (não está na escala)</option>${livres.map(p => `<option value="${p.id}" ${p.id === atual ? "selected" : ""}>${esc(p.nome)}${p.funcao ? " · " + esc(p.funcao) : ""}</option>`).join("")}</select></label>
+    ${c && !c.pessoa_id && atual ? '<div class="muted" style="font-size:12.5px;margin-top:-6px">Sugestão pelo nome da conta. Confira antes de salvar.</div>' : ""}`;
+}
+function aprovarComVinculo(c){
+  if (!c) return;
+  abrirModal(`<b style="font-size:18px">Aprovar acesso</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(c.nome)} · @${esc(c.usuario)}</div><div id="apMsg"></div>
+    ${seletorPessoa(c)}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="apOk">Aprovar</button></div>`);
+  $("apOk").onclick = async () => {
+    $("apOk").disabled = true;
+    try{
+      await rpc("admin_aprovar", { p_token:SESSAO.token, p_id:c.id, p_aprovar:true });
+      const pid = +$("cPessoa").value || null;
+      if (pid) await rpc("admin_vincular", { p_token:SESSAO.token, p_colab_id:c.id, p_pessoa_id:pid });
+      fecharModal(); toast("Acesso aprovado."); carregaEquipe();
+    }catch(e){ $("apOk").disabled = false; $("apMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
 
 function editarColab(c){
   const novo = !c, eu = c && c.id === SESSAO.id;
@@ -999,6 +1059,7 @@ function editarColab(c){
         <button type="button" role="radio" data-p="vendedora" ${eu ? "disabled" : ""}>Vendedora</button>
         <button type="button" role="radio" data-p="admin" ${eu ? "disabled" : ""}>Administradora</button>
       </div></div>
+    ${PESSOAS.length ? seletorPessoa(c) : ""}
     ${novo || eu ? "" : `<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><span style="font-weight:600">Acesso ativo</span><button type="button" class="switch" role="switch" id="cAtivo" aria-checked="${c.ativo}" aria-label="Acesso ativo"></button></div>`}
     <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="cOk">Salvar</button></div>`);
   let perfil = novo ? "vendedora" : c.perfil;
@@ -1009,11 +1070,15 @@ function editarColab(c){
   $("cOk").onclick = async () => {
     $("cOk").disabled = true;
     try{
-      await rpc("admin_salvar_colaborador", {
+      const pid = $("cPessoa") ? (+$("cPessoa").value || null) : undefined;
+      const salvo = await rpc("admin_salvar_colaborador", {
         p_token:SESSAO.token, p_id: novo ? null : c.id, p_nome:$("cNome").value,
         p_usuario: novo ? $("cUser").value : null, p_senha:$("cSenha").value || null,
         p_perfil: eu ? null : perfil, p_ativo: $("cAtivo") ? $("cAtivo").getAttribute("aria-checked") === "true" : (novo ? true : null)
       });
+      const cid = novo ? (salvo && salvo.id) : c.id;
+      if (pid !== undefined && cid && pid !== ((c && c.pessoa_id) || null)) await rpc("admin_vincular", { p_token:SESSAO.token, p_colab_id:cid, p_pessoa_id:pid });
+      if (eu && pid !== undefined){ SESSAO.pessoa_id = pid; salvaSessao(); }
       fecharModal(); toast(novo ? "Colaboradora cadastrada." : "Alterações salvas."); carregaEquipe();
     }catch(e){ $("cMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; $("cOk").disabled = false; }
   };
@@ -2038,6 +2103,7 @@ async function carregaPainel(){
 }
 function renderPainel(){
   const P = PAINEL; if (!P) return;
+  renderTurno();
   const meta = P.meta ? Number(P.meta) : null, mes = Number(P.mes.total), pct = meta ? mes / meta : null;
   // Início
   $("ini-hoje").innerHTML = esc(fmt(P.hoje.total)) + (P.hoje.qtd ? `<span style="display:block;font-size:12.5px;font-weight:500;color:var(--dark-muted)">${P.hoje.qtd} venda${P.hoje.qtd > 1 ? "s" : ""}</span>` : "");
@@ -2061,6 +2127,12 @@ function renderPainel(){
       <div style="flex:1"><div class="muted" style="font-size:13px">Vendido no mês</div><div style="font-size:22px;font-weight:700">${fmt(mes)}</div>
       <div class="muted" style="font-size:13px">${meta ? (mes >= meta ? "Meta batida!" : "Faltam " + fmt(meta - mes)) : (SESSAO.admin ? "Defina a meta do mês" : "Meta ainda não definida")}</div></div>
     </div>
+    ${P.semana ? (() => { const s = P.semana, mm = Number(s.meta), vv = Number(s.vendido); return `
+      <div style="background:var(--soft);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b>Semana ${dataBR(s.ini).slice(0, 5)} a ${dataBR(s.fim).slice(0, 5)}</b><span class="muted">${fmt(vv)} de ${fmt(mm)} · ${mm ? Math.round(vv / mm * 100) : 0}%</span></div>
+        <div class="prog" style="background:var(--bg)"><i style="width:${mm ? Math.min(100, Math.round(vv / mm * 100)) : 0}%"></i></div>
+        ${s.minha_meta ? `<div class="muted" style="font-size:13px">Sua meta da semana: ${fmt(s.minha_meta)} · você vendeu ${fmt(s.meu_vendido)} (${Math.round(Number(s.meu_vendido) / Number(s.minha_meta) * 100)}%)</div>` : ""}
+      </div>`; })() : ""}
     ${vs.length ? `<div style="display:flex;flex-direction:column;gap:12px">${vs.map(v => { const m = v.meta ? Number(v.meta) : null, p = m ? Math.min(1, v.total / m) : null; return `
       <div><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px"><b>${esc(primeiroNome(v.nome))}${v.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</b><span class="muted">${fmt(v.total)}${m ? ` · ${Math.round(v.total / m * 100)}%` : ` · ${v.qtd} venda${v.qtd === 1 ? "" : "s"}`}</span></div>
       <div class="prog"><i style="width:${m ? Math.round(p * 100) : (mes ? Math.round(v.total / mes * 100) : 0)}%;${m ? "" : "background:var(--brand-2)"}"></i></div></div>`; }).join("")}</div>` : ""}`;
@@ -2170,7 +2242,8 @@ $("mn-vitrine").onclick = async () => {
 };
 
 /* ---------- novidades do app (aparece uma vez a cada versão) ---------- */
-const NOVIDADES = { versao:5, cartoes:[
+const NOVIDADES = { versao:6, cartoes:[
+  { icon:"calendar", t:"Novo: seu horário no Início", p:"O app mostra se hoje é sua folga, o seu horário e quanto falta para o intervalo e a saída, além da sua meta da semana. A escala completa fica em Menu › Escala e folgas." },
   { icon:"clock", t:"Novo: Validades", p:"Bipe o produto, digite a validade (mês/ano) e a quantidade. O app mostra o que vence em 30, 60 e 90 dias, o valor em risco, e você dá baixa com o motivo. Fica em Menu › Validades." },
   { icon:"sparkle", t:"Bem-vinda ao app da Lilac&Co", p:"Tudo da loja num lugar só: consulta de preço, sacola, clientes, encomendas, metas e caixa." },
   { icon:"scan", t:"Consultar", p:"Busque pelo nome ou código, ou toque no leitor e aponte para o código de barras da embalagem. Fotografe os produtos: a equipe toda passa a ver." },
@@ -2196,6 +2269,108 @@ function mostraNovidades(){
   pinta();
 }
 $("mn-novidades").onclick = mostraNovidades;
+
+/* =========================================================
+   ESCALA, FOLGAS E SAUDAÇÃO DO TURNO
+   O nome da conta fica ligado ao nome usado nos relatórios (pessoas.nome).
+   ========================================================= */
+let TURNO = null, ES_DIA = null, ES_LISTA = [], PESSOAS = [], turnoT = null;
+const TURNOS = [["08:00", "11:00", "13:00", "18:24"], ["08:36", "13:00", "15:00", "19:00"], ["08:00", "12:24", "14:30", "18:30"]];
+const paraMin = h => { if (!h) return null; const [a, b] = h.split(":").map(Number); return a * 60 + b; };
+const agoraMin = () => { const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone:"America/Fortaleza", hour:"2-digit", minute:"2-digit", hourCycle:"h23" }).format(new Date()).split(":").map(Number); return h * 60 + m; };
+const durTxt = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}`;
+const diaCurto = iso => { const s = new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short", day:"2-digit", month:"2-digit" }).replace(".", ""); return s.charAt(0).toUpperCase() + s.slice(1); };
+const diaLongo = iso => { const s = new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"long", day:"numeric", month:"long" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+const somaDias = (iso, n) => { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
+const horarioTxt = d => d.entrada ? (d.int_ini ? `${d.entrada}–${d.int_ini} e ${d.int_fim}–${d.saida}` : `${d.entrada}–${d.saida}`) : "";
+function sugerePessoa(nome, lista){ const pal = strip(nome).split(/\s+/); return lista.find(p => pal.includes(strip(p.nome))) || null; }
+
+async function carregaTurno(){
+  if (!SESSAO || DEMO) return;
+  try{ TURNO = await rpc("minha_escala", { p_token:SESSAO.token }); renderTurno(); }catch(e){}
+  clearInterval(turnoT); turnoT = setInterval(() => { if (ABA === "inicio" && !document.hidden) renderTurno(); }, 30000);
+}
+function renderTurno(){
+  const card = $("ini-turno"); if (!card) return;
+  const dias = (TURNO && TURNO.dias) || [], hoje = hojeISO(), d = dias.find(x => x.dia === hoje);
+  if (!TURNO || !TURNO.pessoa || !d){ card.classList.add("hidden"); return; }
+  const prox = dias.find(x => x.dia > hoje && !x.folga);
+  const proxTxt = prox ? `Próximo dia de trabalho: ${diaCurto(prox.dia)}${prox.entrada ? " às " + prox.entrada : ""}.` : "";
+  let icone = "clock", t = "", s = "", prog = null;
+  if (d.folga){ icone = "sun"; t = "Hoje é sua folga. Aproveite! 💜"; s = proxTxt; }
+  else if (!d.entrada){ t = "Hoje você trabalha."; s = "O horário de hoje não está na escala. Confira com a gerência."; }
+  else {
+    const n = agoraMin(), e = paraMin(d.entrada), ii = paraMin(d.int_ini), fi = paraMin(d.int_fim), sa = paraMin(d.saida);
+    prog = Math.max(0, Math.min(1, (n - e) / (sa - e)));
+    if (n < e){ t = `Hoje seu horário é ${horarioTxt(d)}.`; s = `Entrada em ${durTxt(e - n)}, às ${d.entrada}.`; prog = null; }
+    else if (ii != null && n < ii){ t = `Faltam ${durTxt(ii - n)} para o seu intervalo.`; s = `Intervalo das ${d.int_ini} às ${d.int_fim} · saída às ${d.saida}.`; }
+    else if (ii != null && n < fi){ icone = "coffee"; t = "Você está no intervalo."; s = `Volta às ${d.int_fim} (faltam ${durTxt(fi - n)}) · saída às ${d.saida}.`; }
+    else if (n < sa){ t = `Faltam ${durTxt(sa - n)} para a sua saída.`; s = `Saída às ${d.saida}. Hoje: ${horarioTxt(d)}.`; }
+    else { icone = "sun"; t = "Seu expediente de hoje terminou. Bom descanso!"; s = proxTxt; prog = null; }
+  }
+  card.classList.remove("hidden");
+  $("tn-ic").className = "tn-ic" + (d.folga ? " folga" : ""); $("tn-ic").innerHTML = ic(icone, 22);
+  $("tn-quando").textContent = `Seu dia · ${diaCurto(hoje)}`;
+  $("tn-t").textContent = t; $("tn-s").textContent = s; $("tn-s").classList.toggle("hidden", !s);
+  $("tn-prog").classList.toggle("hidden", prog == null); if (prog != null) $("tn-prog").firstElementChild.style.width = Math.round(prog * 100) + "%";
+  const sm = PAINEL && PAINEL.semana;
+  if (sm && sm.minha_meta){ const pc = Math.round(Number(sm.meu_vendido) / Number(sm.minha_meta) * 100);
+    $("tn-meta").innerHTML = `Sua meta da semana (${dataBR(sm.ini).slice(0, 5)} a ${dataBR(sm.fim).slice(0, 5)}): <b>${fmt(sm.minha_meta)}</b> · vendido ${fmt(sm.meu_vendido)} (${pc}%)`; }
+  $("tn-meta").classList.toggle("hidden", !(sm && sm.minha_meta));
+}
+function saudacao(){ const h = Math.floor(agoraMin() / 60); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite"; }
+
+/* tela Escala: um dia por vez */
+async function carregaEscala(){
+  if (!SESSAO || DEMO) return;
+  if (!ES_DIA) ES_DIA = hojeISO();
+  const hoje = hojeISO();
+  $("esDia").textContent = diaLongo(ES_DIA);
+  $("esDiaSub").textContent = ES_DIA === hoje ? "Hoje" : ES_DIA === somaDias(hoje, 1) ? "Amanhã" : ES_DIA === somaDias(hoje, -1) ? "Ontem" : "";
+  $("esHoje").classList.toggle("hidden", ES_DIA === hoje);
+  $("esNota").textContent = SESSAO.admin ? "Toque numa pessoa para mudar o horário ou marcar folga." : "";
+  try{ ES_LISTA = await rpc("escala_dia", { p_token:SESSAO.token, p_dia:ES_DIA }); renderEscala(); }
+  catch(e){ $("esLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function renderEscala(){
+  const trab = ES_LISTA.filter(p => p.tem && !p.folga), folga = ES_LISTA.filter(p => p.folga), fora = ES_LISTA.filter(p => !p.tem);
+  const linha = p => `<${SESSAO.admin ? `button type="button" data-es="${p.pessoa_id}"` : "div"} class="row es-row${p.folga ? " folga" : ""}${p.tem ? "" : " fora"}">
+      <span class="av" aria-hidden="true">${esc(iniciais(p.nome))}</span>
+      <span class="grow"><span class="t" style="display:block">${esc(p.nome)}${p.pessoa_id === SESSAO.pessoa_id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}${p.funcao === "Gerente" ? ' <span class="chip gold" style="height:20px;font-size:11px">Gerente</span>' : ""}</span>
+      <span class="s">${p.folga ? "Folga" : p.entrada ? horarioTxt(p) : p.tem ? "Trabalha · horário não informado" : "Fora da escala"}</span></span>
+      ${SESSAO.admin ? ic("chev", 18) : ""}</${SESSAO.admin ? "button" : "div"}>`;
+  const bloco = (titulo, l) => l.length ? `<div class="h3" style="margin:12px 4px 8px">${titulo} (${l.length})</div><div class="g list">${l.map(linha).join("")}</div>` : "";
+  $("esLista").innerHTML = (bloco("Trabalhando", trab) + bloco("De folga", folga) + bloco("Sem escala neste dia", fora)) || '<div class="msg">Ninguém na escala.</div>';
+}
+$("esAnt").onclick = () => { ES_DIA = somaDias(ES_DIA || hojeISO(), -1); carregaEscala(); };
+$("esProx").onclick = () => { ES_DIA = somaDias(ES_DIA || hojeISO(), 1); carregaEscala(); };
+$("esHoje").onclick = () => { ES_DIA = hojeISO(); carregaEscala(); };
+$("esLista").addEventListener("click", e => { const b = e.target.closest("[data-es]"); if (b) editarEscala(ES_LISTA.find(p => p.pessoa_id === +b.dataset.es)); });
+function editarEscala(p){
+  if (!p || !SESSAO.admin) return;
+  let modo = p.folga ? "folga" : p.tem ? "trab" : "fora";
+  abrirModal(`<b style="font-size:18px">${esc(p.nome)}</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(diaLongo(ES_DIA))}</div><div id="eeMsg"></div>
+    <div class="seg" role="radiogroup" aria-label="Situação" id="eeModo"><button type="button" role="radio" data-m="trab">Trabalha</button><button type="button" role="radio" data-m="folga">Folga</button><button type="button" role="radio" data-m="fora">Sem escala</button></div>
+    <div id="eeHoras" style="display:flex;flex-direction:column;gap:12px">
+      <div class="sug" id="eeTurnos">${TURNOS.map((t, i) => `<button type="button" data-t="${i}">${t[0]}–${t[3]}</button>`).join("")}</div>
+      <div class="grid2"><label class="f">Entrada<input class="inp" id="eeE" type="time" value="${esc(p.entrada || "")}"></label><label class="f">Saída<input class="inp" id="eeS" type="time" value="${esc(p.saida || "")}"></label></div>
+      <div class="grid2"><label class="f">Início do intervalo<input class="inp" id="eeII" type="time" value="${esc(p.int_ini || "")}"></label><label class="f">Fim do intervalo<input class="inp" id="eeIF" type="time" value="${esc(p.int_fim || "")}"></label></div>
+    </div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="eeOk">Salvar</button></div>`);
+  const pinta = () => { $("eeModo").querySelectorAll("button").forEach(b => { const on = b.dataset.m === modo; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); }); $("eeHoras").classList.toggle("hidden", modo !== "trab"); };
+  $("eeModo").onclick = e => { const b = e.target.closest("[data-m]"); if (b){ modo = b.dataset.m; pinta(); } };
+  $("eeTurnos").onclick = e => { const b = e.target.closest("[data-t]"); if (!b) return; const t = TURNOS[+b.dataset.t]; $("eeE").value = t[0]; $("eeII").value = t[1]; $("eeIF").value = t[2]; $("eeS").value = t[3]; };
+  pinta();
+  $("eeOk").onclick = async () => {
+    const v = id => $(id).value || null;
+    $("eeOk").disabled = true;
+    try{
+      await rpc("admin_escala_salvar", { p_token:SESSAO.token, p_pessoa_id:p.pessoa_id, p_dia:ES_DIA, p_folga: modo === "fora" ? null : modo === "folga",
+        p_entrada: modo === "trab" ? v("eeE") : null, p_int_ini: modo === "trab" ? v("eeII") : null, p_int_fim: modo === "trab" ? v("eeIF") : null, p_saida: modo === "trab" ? v("eeS") : null });
+      fecharModal(); toast("Escala salva."); carregaEscala(); if (p.pessoa_id === SESSAO.pessoa_id) carregaTurno();
+    }catch(e){ $("eeOk").disabled = false; $("eeMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
 
 /* =========================================================
    VALIDADES (pré-vencidos) — contagem do que está perto de vencer, não é estoque

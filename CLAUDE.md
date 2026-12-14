@@ -52,6 +52,14 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Exportar: Excel (SheetJS) e PDF (jsPDF pela CDN), com botão de compartilhar (WhatsApp) no celular/APK.
    - O leitor de código pode ser usado por outras telas com `LEITOR_CB` (recebe o produto lido em vez de abrir a tela do produto).
 
+6. Escala, folgas e metas por pessoa. **(SQL `006_escala_metas.sql` aplicado em 14/12/2026)**
+   - **Privacidade:** o repositório é público. Nomes da equipe, logins, escalas e metas nunca vão para o GitHub: ficam em `supabase/privado/` (no .gitignore) e são aplicados direto no Supabase.
+   - `pessoas` = nomes usados nos relatórios da loja (campo `funcao`: Vendedora, Gerente). Cada conta tem `pessoa_id` (Equipe › editar › "Nome na escala"; ao aprovar um pedido de acesso o app sugere o nome pelo nome da conta).
+   - `escala` (pessoa, dia, folga, entrada, intervalo, saída). Turnos de dezembro: 08:00–11:00/13:00–18:24, 08:36–13:00/15:00–19:00, 08:00–12:24/14:30–18:30. Sábados sem horário no documento (ficam "trabalha · horário não informado"); domingos folga geral.
+   - Metas: `metas_semana` (pessoa_id 0 = loja) e `metas_pessoa` (mês). A gerente não tem meta individual.
+   - Início: cartão "Seu dia" (folga, horário, quanto falta para o intervalo/saída, meta da semana). Menu › Escala e folgas mostra quem trabalha em cada dia; a administradora edita.
+   - Para um mês novo: receber os documentos e gerar o SQL igual ao de dezembro (ou ajustar dia a dia pela tela).
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
