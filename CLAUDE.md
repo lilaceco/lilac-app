@@ -9,7 +9,7 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
 - Modelo: app da Farmácia Mais Popular (repositório `Farmaciapopularpi/consulta-preco`).
 
 ## Como o projeto funciona
-- **Site estático (PWA)** em `index.html` (HTML + CSS + JavaScript juntos), publicado pelo GitHub Pages. Sem build, sem framework, sem dependências locais.
+- **Site estático (PWA)** em `index.html` (HTML + CSS + JavaScript juntos), publicado pelo GitHub Pages: https://lilaceco.github.io/lilac-app/ (repositório `lilaceco/lilac-app`, branch `main`, pasta raiz). Publicar = commit + push na `main`; o site atualiza em ~1 minuto. Sem build, sem framework, sem dependências locais.
 - `manifest.webmanifest` + `sw.js` + `icons/` = instalação no celular (iPhone pelo Safari; Android pelo Chrome, APK com Capacitor na Fase 4).
 - `sw.js` busca sempre a versão nova na rede e só usa a cópia salva sem internet. Ao mudar a lista `BASE` ou a estratégia, troque o nome do `CACHE`.
 - **Banco: Supabase**, projeto `lilac-app` (ref `jvblgajairmfnkcoeidp`, São Paulo, plano Free), na organização **Lilac&Co**.
