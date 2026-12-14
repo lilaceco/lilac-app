@@ -373,9 +373,9 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <button class="dark-card" type="button" id="ini-hero" data-go="gestao" style="border:0;text-align:left;cursor:pointer;display:flex;gap:18px;align-items:center;width:100%">
         <span class="hero-anel" id="ini-anel" aria-hidden="true"></span>
         <span style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:0">
-          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)">Vendas hoje</span><b style="font-size:23px" id="ini-hoje">—</b></span>
+          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)" id="ini-hoje-l">Vendas hoje</span><b style="font-size:23px" id="ini-hoje">—</b></span>
           <span style="height:1px;background:rgba(255,255,255,.14)"></span>
-          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)">No mês</span><b style="font-size:15px" id="ini-mes">—</b></span>
+          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)" id="ini-mes-l">No mês</span><b style="font-size:15px" id="ini-mes">—</b></span>
         </span>
       </button>
 
@@ -511,15 +511,15 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
     <!-- Metas e caixa -->
     <div class="view hidden" id="v-gestao">
       <div class="top">
-        <h1 class="title" style="flex:1">Metas e caixa</h1>
+        <h1 class="title" style="flex:1" id="gsTitulo">Metas e caixa</h1>
       </div>
-      <div class="g card" style="display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px">
+      <div class="g card hidden" id="gsScCard" style="display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px">
         <span class="ic" style="width:40px;height:40px;border-radius:20px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0" data-icon="upload"></span>
         <span style="flex:1;min-width:0"><b style="display:block;font-size:15px">Vendas do Softcom</b><span class="muted" style="font-size:12.5px" id="gsFonte">Ainda não importado</span></span>
         <label class="btn btn-pri btn-sm hidden" for="arqVendas" id="gsImportar" tabindex="0" role="button">Importar</label>
       </div>
       <input type="file" id="arqVendas" accept=".pdf,application/pdf" class="sr" tabindex="-1">
-      <div class="g card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="g card hidden" id="gsSemCard" style="display:flex;flex-direction:column;gap:12px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="h3">Vendas da semana</div><div class="muted" style="font-size:13px" id="gsSemana"></div></div>
         <div class="barras" id="gsBarras"></div>
         <div class="muted hidden" id="gsSemanaNota" style="font-size:12.5px">As vendas de cada dia aparecem a partir da segunda importação do Softcom (o app compara um dia com o anterior).</div>
@@ -531,7 +531,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         </div>
         <div id="gsMeta"></div>
       </div>
-      <div class="g card" style="display:flex;flex-direction:column;gap:14px">
+      <div class="g card hidden" id="gsCaixaCard" style="display:flex;flex-direction:column;gap:14px">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="h3">Caixa de hoje</div><div style="font-size:13px;font-weight:600" id="gsCaixaSt"></div></div>
         <div id="gsCaixa"></div>
         <button class="btn btn-pri" type="button" id="gsFechar" style="background:var(--dark)">Fechar caixa</button>
@@ -606,7 +606,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       </div>
 
       <div class="g list">
-        <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block">Metas e caixa</span><span class="s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block" id="mn-gestao-t">Metas e caixa</span><span class="s" id="mn-gestao-s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-vitrine"><span class="ic" data-icon="store"></span><span class="grow"><span class="t" style="display:block">Vitrine para clientes</span><span class="s">Link do catálogo para mandar às clientes</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="escala"><span class="ic" data-icon="calendar"></span><span class="grow"><span class="t" style="display:block">Escala e folgas</span><span class="s">Quem trabalha em cada dia e os horários</span></span><span data-icon="chev"></span></button>
@@ -659,7 +659,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 4 · v4";
+const VERSAO = "Fase 4 · v5";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -1199,7 +1199,7 @@ function renderBaseInfo(){
 $("btnAtualizaBase").onclick = () => sincronizaBase(true);
 async function apagaDadosLocais(){
   BASE = { baseAt:null, itens:[] }; indexa(); PROD = null;
-  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
+  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; PAINEL = null; CAIXA = null; TURNO = null; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
   atualizaBadgeSacola();
   await idbLimpa();
 }
@@ -2108,9 +2108,37 @@ async function carregaPainel(){
   if (!SESSAO || DEMO) return;
   try{ PAINEL = await rpc("painel_vendas", { p_token:SESSAO.token, p_periodo:periodoAtual() }); renderPainel(); }catch(e){}
 }
+/* vendedora: só as próprias vendas e a própria meta (o banco já não manda o resto) */
+function renderPainelVendedora(P){
+  const e = P.eu || {}, meta = e.meta ? Number(e.meta) : null, tot = e.total == null ? null : Number(e.total), pct = meta && tot != null ? tot / meta : null;
+  const sc = P.fonte === "softcom" && P.softcom, scTxt = sc ? `Softcom até ${dataBR(sc.data).slice(0, 5)}${sc.emitido_em ? " " + String(sc.emitido_em).slice(11, 16) : ""}` : "";
+  ["gsScCard", "gsSemCard", "gsCaixaCard"].forEach(id => $(id).classList.add("hidden"));
+  $("gsTitulo").textContent = "Minha meta"; $("mn-gestao-t").textContent = "Minha meta"; $("mn-gestao-s").textContent = "Suas vendas do mês e da semana";
+  $("ini-hoje-l").textContent = "Suas vendas hoje"; $("ini-mes-l").textContent = "Seu mês";
+  $("ini-hoje").innerHTML = e.hoje == null ? "—" + (sc ? '<span style="display:block;font-size:12px;font-weight:500;color:var(--dark-muted)">aparece com a importação de amanhã</span>' : "") : esc(fmt(e.hoje));
+  $("ini-mes").innerHTML = (tot == null ? "—" : esc(fmt(tot))) + (meta ? ` <span style="color:var(--dark-muted);font-weight:400">de ${esc(fmt(meta))}</span>` : "") + (sc ? `<span style="display:block;font-size:11.5px;font-weight:500;color:var(--dark-muted)">${esc(scTxt)}</span>` : "");
+  $("ini-anel").innerHTML = anelMeta(pct || 0, 112) + `<b>${pct != null ? Math.round(pct * 100) + "%" : "—"}<small>${meta ? "da sua meta" : "sem meta"}</small></b>`;
+  $("gsMetaT").textContent = "Sua meta de " + NOME_MES(P.periodo); $("gsMetaEditar").classList.add("hidden");
+  const s = P.semana;
+  $("gsMeta").innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="hero-anel" style="width:96px;height:96px">${anelMeta(pct || 0, 96, "var(--soft)")}<b style="font-size:20px;color:var(--ink)">${pct != null ? Math.round(pct * 100) + "%" : "—"}</b></div>
+      <div style="flex:1"><div class="muted" style="font-size:13px">Você vendeu no mês</div><div style="font-size:22px;font-weight:700">${tot == null ? "—" : fmt(tot)}</div>
+      <div class="muted" style="font-size:13px">${meta ? (tot != null && tot >= meta ? "Meta batida! Parabéns!" : `Meta ${fmt(meta)}${tot != null ? " · faltam " + fmt(meta - tot) : ""}`) : "Sua meta ainda não foi definida"}</div></div>
+    </div>
+    ${s && s.minha_meta ? `<div style="background:var(--soft);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><b>Semana ${dataBR(s.ini).slice(0, 5)} a ${dataBR(s.fim).slice(0, 5)} · meta ${fmt(s.minha_meta)}</b><span class="muted">${s.meu_vendido == null ? "" : `${fmt(s.meu_vendido)} · ${Math.round(Number(s.meu_vendido) / Number(s.minha_meta) * 100)}%`}</span></div>
+      ${s.meu_vendido == null ? '<div class="muted" style="font-size:13px">O vendido da semana aparece depois das próximas importações do Softcom.</div>' : `<div class="prog" style="background:var(--bg)"><i style="width:${Math.min(100, Math.round(Number(s.meu_vendido) / Number(s.minha_meta) * 100))}%"></i></div>`}
+    </div>` : ""}
+    ${sc ? `<div class="muted" style="font-size:12.5px">Vendas do Softcom até ${dataBR(sc.data)}${sc.emitido_em ? " às " + String(sc.emitido_em).slice(11, 16) : ""}.</div>` : ""}`;
+}
 function renderPainel(){
   const P = PAINEL; if (!P) return;
   renderTurno();
+  if (P.restrito) return renderPainelVendedora(P);
+  ["gsScCard", "gsSemCard", "gsCaixaCard"].forEach(id => $(id).classList.remove("hidden"));
+  $("gsTitulo").textContent = "Metas e caixa"; $("mn-gestao-t").textContent = "Metas e caixa"; $("mn-gestao-s").textContent = "Vendas da semana, metas e fechamento do dia";
+  $("ini-hoje-l").textContent = "Vendas hoje"; $("ini-mes-l").textContent = "No mês";
   const meta = P.meta ? Number(P.meta) : null, mes = Number(P.mes.total), pct = meta ? mes / meta : null;
   // Início
   const sc = P.fonte === "softcom" && P.softcom, scTxt = sc ? `Softcom até ${dataBR(sc.data).slice(0, 5)}${sc.emitido_em ? " " + String(sc.emitido_em).slice(11, 16) : ""}` : "";
@@ -2171,7 +2199,7 @@ $("gsMetaEditar").onclick = () => {
 /* ---------- caixa do dia ---------- */
 const CORES_PAG = { pix:"#7B4AA6", cartao:"#E39A86", dinheiro:"#E8D3A0" };
 async function carregaCaixa(){
-  if (!SESSAO || DEMO) return;
+  if (!SESSAO || DEMO || (PAINEL && PAINEL.restrito)) return;
   try{ CAIXA = await rpc("caixa_dia", { p_token:SESSAO.token, p_data:hojeISO() }); renderCaixa(); }
   catch(e){ $("gsCaixa").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
 }

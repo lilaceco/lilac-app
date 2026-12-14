@@ -65,6 +65,11 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Nome do Softcom → `pessoas.nome_softcom` (a linha "LILAC&CO" = loja, sem vendedora). Mês = último retrato; semana e dia = diferença entre retratos (precisa do retrato do dia anterior ao início da semana; dia 01 parte do zero). Sem retrato no mês, o painel volta a usar as vendas registradas no app.
    - Tabloide de 14/12: 51 produtos em promoção até 31/12/2026 (o cód. 5211 não estava na lista de produtos). Feito por SQL; um próximo tabloide pode virar tela de importação.
 
+8. Privacidade das vendas. **(SQL `008_privacidade_vendas.sql` aplicado em 14/12/2026)**
+   - **Regra do Romeu:** cada vendedora vê só as próprias vendas e a própria meta. Vendas e meta da loja, vendas das outras e o caixa do dia: só administradoras e a gerente (`pessoas.funcao = 'Gerente'`), decidido por `_ve_tudo()` no banco.
+   - `painel_vendas` é o filtro; o painel completo ficou em `_painel_vendas_loja` (interna, o app não chama). `caixa_dia`/`caixa_fechar` filtram e chamam `_caixa_dia_loja`/`_caixa_fechar_loja`. **Ao mudar o painel completo, altere `_painel_vendas_loja`, nunca recrie `painel_vendas` com o corpo antigo** (isso desfaria a regra).
+   - Na tela, a vendedora vê "Minha meta" (Início e Menu) sem os cartões de Softcom, semana da loja e caixa.
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
