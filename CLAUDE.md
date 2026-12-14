@@ -43,6 +43,15 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Vitrine pública: `vitrine.html` (sem login). Só aparecem produtos com `na_vitrine = true` (a administradora liga em Consultar › produto › "Mostrar na vitrine"). O botão "Quero esse" só aparece com o WhatsApp da loja cadastrado (Menu › Vitrine para clientes). Funções públicas: `vitrine_listar()` e `vitrine_foto(codigo)` — nunca expor referência nem nada fora da vitrine.
    - APK: pasta `android-app/` + `.github/workflows/android-apk.yml` (Capacitor, abre o site oficial). Gera sozinho quando algo em `android-app/` muda; sai em Releases → "App Android". Chave de assinatura própria da Lilac (CN "Lilac e Co") em `debug.keystore.b64`.
 
+5. Validades / pré-vencidos (só a Lilac, uma loja). **(SQL `005_validades.sql` aplicado em 14/12/2026)**
+   - Não é controle de estoque: é a contagem do que está perto de vencer. Tabelas `validades` (qtd restante) e `validade_baixas` (motivo: vendido, trocado, transferido, descartado).
+   - Validade digitada em mês/ano vira o último dia do mês (`so_mes = true`); com dia, fica a data exata. Mesmo código + validade + lote soma a quantidade.
+   - Faixas: vencido, até 30, 31–60, 61–90, mais de 90 dias. Valores sempre pelo **preço de venda** (não temos preço de compra).
+   - Todas lançam e dão baixa; apagar lançamento só a administradora ou quem lançou, e só sem baixa. Relatório do mês só para a administradora.
+   - Início: aviso "N produtos vencem este mês" e lembrete de segunda-feira ("Conferido" guarda `lilac_prateleira` no aparelho).
+   - Exportar: Excel (SheetJS) e PDF (jsPDF pela CDN), com botão de compartilhar (WhatsApp) no celular/APK.
+   - O leitor de código pode ser usado por outras telas com `LEITOR_CB` (recebe o produto lido em vez de abrir a tela do produto).
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.

@@ -215,6 +215,13 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 @keyframes laser{0%,100%{transform:translateY(-36px)}50%{transform:translateY(36px)}}
 #scanner .dica{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;right:20px;color:#fff;text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scanner .barra{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 16px}
+/* validades */
+.vl-ic{width:44px;height:44px;border-radius:22px;background:var(--err-soft);color:var(--err);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fx{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:11px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.fx-venc{background:#F9DDE2;color:#A12C40}.fx-30{background:#FBE3D2;color:#A0501A}.fx-60{background:#F3EBD6;color:#6E5016}.fx-90{background:#E9E4FA;color:#4B3E9E}.fx-ok{background:var(--soft);color:var(--soft-ink)}
+[data-theme="dark"] .fx-venc{background:#3D1D25;color:#F4A3B1}[data-theme="dark"] .fx-30{background:#3B2718;color:#F3B98E}[data-theme="dark"] .fx-60{background:#3A3020;color:#E8C77E}[data-theme="dark"] .fx-90{background:#2A2546;color:#BDB2F5}
+button.row.vl-row{border-left:4px solid transparent;padding-left:12px;margin-left:-6px;width:calc(100% + 6px)}
+button.row.vl-row.b-venc{border-left-color:#D64545}button.row.vl-row.b-30{border-left-color:#E8833A}button.row.vl-row.b-60{border-left-color:#C9A24D}button.row.vl-row.b-90{border-left-color:#8D80DC}
 /* metas e caixa */
 .hero-anel{position:relative;width:112px;height:112px;flex-shrink:0;display:block}
 .hero-anel b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25px;line-height:1.05}
@@ -354,6 +361,12 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
           <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)">No mês</span><b style="font-size:15px" id="ini-mes">—</b></span>
         </span>
       </button>
+
+      <div class="g card hidden" id="ini-val" style="display:flex;align-items:center;gap:14px">
+        <span class="vl-ic" aria-hidden="true" data-icon="clock"></span>
+        <button type="button" data-go="validades" style="flex:1;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);padding:0"><b style="display:block;font-size:15px" id="ini-val-t"></b><span class="muted" style="font-size:13px" id="ini-val-s"></span></button>
+        <button class="link hidden" type="button" id="ini-val-ok" style="padding:4px">Conferido</button>
+      </div>
 
       <div class="g card hidden" id="ini-aniv">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -518,6 +531,25 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div id="enLista"></div>
     </div>
 
+    <!-- Validades (pré-vencidos) -->
+    <div class="view hidden" id="v-validades">
+      <div class="top">
+        <h1 class="title" style="flex:1">Validades</h1>
+        <button class="btn btn-pri btn-sm" type="button" id="vlNova"><span data-icon="plus"></span>Lançar</button>
+      </div>
+      <button class="dark-card" type="button" id="vlRisco" style="border:0;text-align:left;width:100%;display:flex;flex-direction:column;gap:6px;cursor:default"></button>
+      <div class="search">
+        <label class="g"><span data-icon="search"></span><span class="sr">Buscar</span><input id="vlQ" type="search" placeholder="Buscar produto ou código" autocomplete="off"></label>
+      </div>
+      <div class="chips" id="vlFaixas" role="group" aria-label="Filtrar por prazo"></div>
+      <div id="vlLista"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-sec" type="button" id="vlExcel" style="flex:1;min-width:140px"><span data-icon="upload"></span>Excel</button>
+        <button class="btn btn-sec" type="button" id="vlPdf" style="flex:1;min-width:140px"><span data-icon="image"></span>PDF</button>
+      </div>
+      <button class="btn btn-sec hidden" type="button" id="vlRel"><span data-icon="chart"></span>Relatório do mês (perdas)</button>
+    </div>
+
     <!-- Menu -->
     <div class="view hidden" id="v-menu">
       <h1 class="title">Menu</h1>
@@ -540,6 +572,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block">Metas e caixa</span><span class="s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-vitrine"><span class="ic" data-icon="store"></span><span class="grow"><span class="t" style="display:block">Vitrine para clientes</span><span class="s">Link do catálogo para mandar às clientes</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" data-go="validades"><span class="ic" data-icon="clock"></span><span class="grow"><span class="t" style="display:block">Validades</span><span class="s">Produtos perto de vencer, baixas e relatório</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-produtos" data-go="produtos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Produtos e preços</span><span class="s">Importar a lista do Softcom</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-equipe"><span class="ic" data-icon="users"></span><span class="grow"><span class="t" style="display:block">Equipe</span><span class="s" id="mn-equipe-s">Cadastrar, aprovar e desativar</span></span><span data-icon="chev"></span></button>
@@ -588,7 +621,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 4 · v1";
+const VERSAO = "Fase 4 · v2";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -621,6 +654,7 @@ const ICONS = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   minus:'<path d="M5 12h14"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-7 8-7s7 2.5 8 7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
   store:'<path d="M4 10v10h16V10M3 4h18l-1 6a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/>',
   sparkle:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/>',
@@ -682,9 +716,11 @@ const ERROS = {
   WHATSAPP_EXISTE:"Já existe uma cliente com esse WhatsApp.", ANIVERSARIO_INVALIDO:"Confira o dia e o mês do aniversário.",
   CLIENTE_NAO_ENCONTRADA:"Cliente não encontrada.", ENCOMENDA_NAO_ENCONTRADA:"Encomenda não encontrada.",
   PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida.",
-  PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos."
+  PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos.",
+  QTD_INVALIDA:"Confira a quantidade.", VALIDADE_INVALIDA:"Confira a validade (mês/ano, ex.: 03/2027).", VALIDADE_NAO_ENCONTRADA:"Lançamento não encontrado.",
+  MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado."
 };
-function msgErro(e){ const m = String(e && e.message || e); for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
+function msgErro(e){ const m = String(e && e.message || e); if (ERROS[m.trim()]) return ERROS[m.trim()]; const cod = (m.match(/\b[A-Z][A-Z_]{3,}\b/) || [])[0]; if (cod && ERROS[cod]) return ERROS[cod]; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
 async function rpc(fn, args){
   if (DEMO) return demoRpc(fn, args || {});
@@ -836,7 +872,7 @@ function ir(aba, semHistorico){
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -846,6 +882,7 @@ function ir(aba, semHistorico){
   if (aba === "encomendas") carregaEncomendas();
   if (aba === "inicio"){ carregaResumo(); carregaPainel(); }
   if (aba === "gestao"){ carregaPainel(); carregaCaixa(); }
+  if (aba === "validades") carregaValidades();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
 }
@@ -1090,7 +1127,7 @@ function renderBaseInfo(){
 $("btnAtualizaBase").onclick = () => sincronizaBase(true);
 async function apagaDadosLocais(){
   BASE = { baseAt:null, itens:[] }; indexa(); PROD = null;
-  CLIENTES = []; CLIENTE = null; ENC = []; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
+  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
   atualizaBadgeSacola();
   await idbLimpa();
 }
@@ -1162,6 +1199,7 @@ function abreProduto(it, soAtualiza){
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label class="btn btn-sec" style="flex:1;min-width:150px" for="fotoInp" tabindex="0" role="button" id="pdFotoBtn">${ic("camera", 20)}${it.f ? "Trocar foto" : "Adicionar foto"}</label>
       ${adm ? `<button class="btn btn-sec" style="flex:1;min-width:150px" type="button" id="pdPromo">${ic("tag", 20)}Promoção</button>` : ""}
+      <button class="btn btn-sec" style="flex:1;min-width:150px" type="button" id="pdValidade">${ic("clock", 20)}Lançar validade</button>
     </div>
     ${adm ? `<div class="g card" style="display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px">
       <span class="ic" style="width:36px;height:36px;border-radius:18px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center">${ic("store", 18)}</span>
@@ -1176,6 +1214,7 @@ function abreProduto(it, soAtualiza){
   if ($("pdCores")) $("pdCores").onclick = e => { const b = e.target.closest("[data-cod]"); if (b){ const x = IDX.cod.get(normCod(b.dataset.cod)); if (x) abreProduto(x, true); } };
   if ($("pdPromo")) $("pdPromo").onclick = () => editarPromo(it);
   if ($("pdSacola")) $("pdSacola").onclick = () => poeNaSacola(it);
+  $("pdValidade").onclick = () => lancarValidade(it);
   $("pdFotoBtn").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("fotoInp").click(); } };
   if (!soAtualiza || ABA !== "produto") ir("produto");
   if (it.f) carregaFoto(it);
@@ -1225,7 +1264,7 @@ $("fotoInp").onchange = async e => {
   }catch(err){ toast(msgErro(err)); }
 };
 
-function editarPromo(it){
+function editarPromo(it, fimSugerido){
   const h = hojeISO();
   const fim = new Date(Date.now() + 7 * 864e5); const fimISO = new Intl.DateTimeFormat("en-CA", { timeZone:"America/Fortaleza" }).format(fim);
   abrirModal(`<b style="font-size:18px">Promoção</b>
@@ -1234,7 +1273,7 @@ function editarPromo(it){
     <label class="f">Preço na promoção<input class="inp" id="prValor" inputmode="decimal" placeholder="ex.: 49,90" value="${it.pp != null ? String(it.pp.toFixed(2)).replace(".", ",") : ""}"></label>
     <div class="grid2">
       <label class="f">Começa<input class="inp" id="prIni" type="date" value="${esc(it.pi || h)}"></label>
-      <label class="f">Termina<input class="inp" id="prFim" type="date" value="${esc(it.pf || fimISO)}"></label>
+      <label class="f">Termina<input class="inp" id="prFim" type="date" value="${esc(fimSugerido || it.pf || fimISO)}"></label>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       ${it.pp != null ? '<button class="btn btn-sec" style="flex:1" id="prTirar">Tirar promoção</button>' : '<button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button>'}
@@ -1437,6 +1476,8 @@ async function ajustaCamera(){
   }
 }
 async function setZoom(on){ if (!zoomInfo) return; try{ await zoomInfo.tr.applyConstraints({ advanced:[{ zoom: on ? zoomInfo.z2 : zoomInfo.z1 }] }); zoomInfo.on = on; $("scZoom").textContent = on ? "Zoom 1x" : "Zoom 2x"; }catch(e){} }
+let LEITOR_CB = null;   // quando outra tela (ex.: Validades) usa o leitor, recebe o produto lido aqui
+$("scFechar").addEventListener("click", () => { LEITOR_CB = null; });
 function lido(raw){
   const code = String(raw || "").trim();
   if (!code || (/^\d+$/.test(code) && !eanOk(code))) return;
@@ -1444,7 +1485,7 @@ function lido(raw){
   ultimoLido = { c:code, t:agora };
   try{ navigator.vibrate && navigator.vibrate(80); }catch(e){}
   const it = achaCodigo(code);
-  if (it){ stopScan(); abreProduto(it); }
+  if (it){ stopScan(); const cb = LEITOR_CB; LEITOR_CB = null; if (cb) cb(it); else abreProduto(it); }
   else toast(`O código ${code} não está na lista de produtos.`);
 }
 function digitarCodigo(){
@@ -1453,7 +1494,8 @@ function digitarCodigo(){
     <div id="dgMsg"></div>
     <label class="f">Código do produto ou da embalagem<input class="inp" id="dgCod" inputmode="numeric" autocomplete="off"></label>
     <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="dgOk">Buscar</button></div>`);
-  const vai = () => { const it = achaCodigo($("dgCod").value); if (it){ fecharModal(); abreProduto(it); } else $("dgMsg").innerHTML = '<div class="msg err">Esse código não está na lista de produtos.</div>'; };
+  const cb = LEITOR_CB; LEITOR_CB = null;
+  const vai = () => { const it = achaCodigo($("dgCod").value); if (it){ fecharModal(); if (cb) cb(it); else abreProduto(it); } else $("dgMsg").innerHTML = '<div class="msg err">Esse código não está na lista de produtos.</div>'; };
   $("dgOk").onclick = vai; $("dgCod").onkeydown = e => { if (e.key === "Enter") vai(); };
 }
 $("btnScan").onclick = abreLeitor;
@@ -1971,6 +2013,7 @@ async function carregaResumo(){
     $("ini-aniv").classList.toggle("hidden", !an.length);
     const hoje = hojeISO();
     $("ini-aniv-lista").innerHTML = an.map(a => `<button class="aniv" type="button" data-cli="${a.id}"><span class="mini-av">${esc(iniciais(a.nome))}</span><span style="font-size:12px;font-weight:600;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(primeiroNome(a.nome))}</span><span class="muted" style="font-size:11px">${a.em === hoje ? "Hoje" : new Date(a.em + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short", day:"numeric" }).replace(".", "")}</span></button>`).join("");
+    avisoValidades(r);
     $("ini-enc").textContent = r.chegaram ? `${r.chegaram} ${r.chegaram > 1 ? "chegaram" : "chegou"} · avisar cliente` : r.aguardando ? `${r.aguardando} aguardando fornecedor` : "Pedidos ao fornecedor";
   }catch(e){}
 }
@@ -2127,7 +2170,8 @@ $("mn-vitrine").onclick = async () => {
 };
 
 /* ---------- novidades do app (aparece uma vez a cada versão) ---------- */
-const NOVIDADES = { versao:4, cartoes:[
+const NOVIDADES = { versao:5, cartoes:[
+  { icon:"clock", t:"Novo: Validades", p:"Bipe o produto, digite a validade (mês/ano) e a quantidade. O app mostra o que vence em 30, 60 e 90 dias, o valor em risco, e você dá baixa com o motivo. Fica em Menu › Validades." },
   { icon:"sparkle", t:"Bem-vinda ao app da Lilac&Co", p:"Tudo da loja num lugar só: consulta de preço, sacola, clientes, encomendas, metas e caixa." },
   { icon:"scan", t:"Consultar", p:"Busque pelo nome ou código, ou toque no leitor e aponte para o código de barras da embalagem. Fotografe os produtos: a equipe toda passa a ver." },
   { icon:"bag", t:"Sacola", p:"Ponha os produtos na sacola, escolha a cliente, dê desconto e mande pelo WhatsApp (texto ou imagem). Depois registre a venda." },
@@ -2152,6 +2196,286 @@ function mostraNovidades(){
   pinta();
 }
 $("mn-novidades").onclick = mostraNovidades;
+
+/* =========================================================
+   VALIDADES (pré-vencidos) — contagem do que está perto de vencer, não é estoque
+   ========================================================= */
+let VAL = [], VAL_FX = "todas", RESUMO_ULT = null;
+const FAIXAS = [["venc", "Vencidos"], ["30", "Até 30 dias"], ["60", "31 a 60 dias"], ["90", "61 a 90 dias"], ["ok", "Mais de 90"]];
+const NOME_FX = Object.fromEntries(FAIXAS);
+const MOTIVOS = [["vendido", "Vendido"], ["trocado", "Trocado c/ fornecedor"], ["transferido", "Transferido"], ["descartado", "Descartado"]];
+const NOME_MOT = Object.fromEntries(MOTIVOS);
+const diasAte = iso => Math.round((new Date(iso + "T12:00:00") - new Date(hojeISO() + "T12:00:00")) / 864e5);
+const faixa = d => d < 0 ? "venc" : d <= 30 ? "30" : d <= 60 ? "60" : d <= 90 ? "90" : "ok";
+const fmtVal = v => v.so_mes ? v.validade.slice(5, 7) + "/" + v.validade.slice(0, 4) : dataBR(v.validade);
+const prazoTxt = d => d < 0 ? `venceu há ${-d} dia${d === -1 ? "" : "s"}` : d === 0 ? "vence hoje" : `faltam ${d} dia${d === 1 ? "" : "s"}`;
+const nomeMesAno = k => { const s = new Date(k + "-15T12:00:00").toLocaleDateString("pt-BR", { month:"long", year:"numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
+function prepVal(v){ const d = diasAte(v.validade); return { ...v, dias:d, fx:faixa(d), valor:Math.round((Number(v.preco) || 0) * v.qtd * 100) / 100, s:strip(v.descricao + " " + v.codigo) }; }
+
+async function carregaValidades(){
+  if (!SESSAO || DEMO) return;
+  if (!VAL.length) $("vlLista").innerHTML = '<div class="msg">Carregando…</div>';
+  try{ VAL = (await rpc("validades_listar", { p_token:SESSAO.token })).map(prepVal); renderValidades(); }
+  catch(e){ $("vlLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function renderValidades(){
+  const soma = l => l.reduce((s, v) => s + v.valor, 0);
+  const risco = VAL.filter(v => v.dias >= 0 && v.dias <= 60), venc = VAL.filter(v => v.dias < 0);
+  $("vlRisco").innerHTML = VAL.length ? `
+    <span style="font-size:13px;color:var(--dark-muted)">Valor de venda em risco</span>
+    <b style="font-size:24px">${fmt(soma(risco))} <span style="font-size:14px;font-weight:500;color:var(--dark-muted)">vencem nos próximos 60 dias</span></b>
+    ${venc.length ? `<span style="font-size:13px;color:#F4A3B1">${venc.length} já vencido${venc.length > 1 ? "s" : ""} · ${fmt(soma(venc))}</span>` : ""}
+    <span style="font-size:12.5px;color:var(--dark-muted)">${VAL.length} lançamento${VAL.length > 1 ? "s" : ""} · ${VAL.reduce((s, v) => s + v.qtd, 0)} unidades</span>`
+    : `<span style="font-size:13px;color:var(--dark-muted)">Valor de venda em risco</span><b style="font-size:20px">Nada lançado ainda</b><span style="font-size:13px;color:var(--dark-muted)">Toque em “Lançar”, bipe o produto e digite a validade.</span>`;
+  const cont = k => k === "todas" ? VAL.length : VAL.filter(v => v.fx === k).length;
+  $("vlFaixas").innerHTML = [["todas", "Todos"], ...FAIXAS].filter(([k]) => k === "todas" || cont(k)).map(([k, n]) =>
+    `<button type="button" data-fx="${k}" class="${k === VAL_FX ? "on" : ""}" aria-pressed="${k === VAL_FX}">${n} (${cont(k)})</button>`).join("");
+  $("vlRel").classList.toggle("hidden", !SESSAO.admin);
+  const tk = strip($("vlQ").value).split(/\s+/).filter(Boolean);
+  const l = VAL.filter(v => (VAL_FX === "todas" || v.fx === VAL_FX) && tk.every(t => v.s.includes(t)));
+  if (!l.length){ $("vlLista").innerHTML = VAL.length ? '<div class="msg">Nada nesse filtro.</div>' : `<div class="empty g"><div class="ic" data-icon="clock"></div><b style="font-size:18px">Nenhuma validade lançada</b><p>Bipe os produtos da prateleira que vencem nos próximos meses.</p></div>`; pintaIcones($("vlLista")); return; }
+  const grupos = new Map();
+  l.forEach(v => { const k = v.validade.slice(0, 7); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(v); });
+  $("vlLista").innerHTML = [...grupos].map(([k, vs]) => `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 8px"><div class="h3">${esc(nomeMesAno(k))}</div><span class="muted" style="font-size:13px">${vs.length} · ${fmt(soma(vs))}</span></div>
+    <div class="g list">${vs.map(v => `
+      <button class="row vl-row b-${v.fx}" type="button" data-vl="${v.id}">
+        <span class="grow"><span class="t" style="display:block;font-size:14px;line-height:1.25">${esc(nomeBonito(v.descricao))}</span>
+        <span class="s">Cód. ${esc(v.codigo)} · Val. ${fmtVal(v)}${v.lote ? " · Lote " + esc(v.lote) : ""}</span>
+        <span style="display:flex;gap:6px;align-items:center;margin-top:4px"><span class="fx fx-${v.fx}">${prazoTxt(v.dias)}</span></span></span>
+        <span style="text-align:right;white-space:nowrap"><b style="display:block">${v.qtd} un.</b><span class="muted" style="font-size:12.5px">${fmt(v.valor)}</span></span>
+      </button>`).join("")}</div>`).join("");
+}
+$("vlFaixas").onclick = e => { const b = e.target.closest("[data-fx]"); if (b){ VAL_FX = b.dataset.fx; renderValidades(); } };
+$("vlQ").addEventListener("input", renderValidades);
+$("vlLista").addEventListener("click", e => { const b = e.target.closest("[data-vl]"); if (b) acoesValidade(VAL.find(v => v.id === +b.dataset.vl)); });
+$("vlNova").onclick = () => lancarValidade(null);
+
+/* validade digitada: MM/AAAA, MM/AA, MMAAAA ou DD/MM/AAAA */
+function lerValidade(txt){
+  const d = String(txt || "").replace(/\D/g, "");
+  let dia = null, mes, ano;
+  if (d.length === 4){ mes = +d.slice(0, 2); ano = 2000 + +d.slice(2); }
+  else if (d.length === 6){ mes = +d.slice(0, 2); ano = +d.slice(2); }
+  else if (d.length === 8){ dia = +d.slice(0, 2); mes = +d.slice(2, 4); ano = +d.slice(4); }
+  else return null;
+  if (mes < 1 || mes > 12 || ano < 2000 || ano > 2099) return null;
+  if (dia != null){ const t = new Date(ano, mes - 1, dia); if (t.getMonth() !== mes - 1 || dia < 1) return null; }
+  return { iso:`${ano}-${String(mes).padStart(2, "0")}-${String(dia || 1).padStart(2, "0")}`, soMes:dia == null };
+}
+function mascaraValidade(el){
+  el.oninput = () => {
+    let d = el.value.replace(/\D/g, "").slice(0, 8);
+    el.value = d.length <= 6 ? (d.length > 2 ? d.slice(0, 2) + "/" + d.slice(2) : d) : d.slice(0, 2) + "/" + d.slice(2, 4) + "/" + d.slice(4);
+  };
+}
+function lancarValidade(it, rasc){
+  const r = rasc || {};
+  abrirModal(`<b style="font-size:18px">Lançar validade</b><div id="lvMsg"></div>
+    ${it ? `<div class="g card" style="display:flex;align-items:center;gap:10px;border-radius:18px;padding:10px 14px">
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:14.5px;line-height:1.25">${esc(nomeBonito(it.d))}</b><span class="muted" style="font-size:12.5px">Cód. ${esc(it.c)} · ${fmt(it.p)}</span></span>
+        <button class="link" type="button" id="lvTroca" style="padding:4px">Trocar</button></div>`
+      : `<div style="display:flex;gap:10px"><label class="f" style="flex:1">Produto<input class="inp" id="lvBusca" placeholder="Nome ou código" autocomplete="off"></label>
+        <button class="scan-btn" type="button" id="lvScan" aria-label="Ler código de barras" style="align-self:flex-end">${ic("scan", 22)}</button></div>
+        <div id="lvSug" class="list hidden" style="padding:0 4px;max-height:220px;overflow:auto;border-radius:16px;border:1px solid var(--line)"></div>`}
+    <div class="grid2">
+      <label class="f">Validade<input class="inp" id="lvVal" inputmode="numeric" placeholder="MM/AAAA" value="${esc(r.val || "")}" autocomplete="off"></label>
+      <label class="f">Quantidade<input class="inp" id="lvQtd" inputmode="numeric" value="${esc(r.qtd || 1)}"></label>
+    </div>
+    <div class="muted" style="font-size:12.5px;margin-top:-6px">Só mês e ano (ex.: 03/2027). Se a embalagem tiver o dia, pode digitar 15/03/2027.</div>
+    <label class="f">Lote (opcional)<input class="inp" id="lvLote" value="${esc(r.lote || "")}" autocomplete="off" autocapitalize="characters"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="lvOk">Lançar</button></div>`);
+  mascaraValidade($("lvVal"));
+  const rascunho = () => ({ val:$("lvVal").value, qtd:$("lvQtd").value, lote:$("lvLote").value });
+  if (it){ $("lvTroca").onclick = () => lancarValidade(null, rascunho()); setTimeout(() => $("lvVal").focus(), 50); }
+  else {
+    $("lvScan").onclick = () => { const rr = rascunho(); fecharModal(); LEITOR_CB = x => lancarValidade(x, rr); abreLeitor(); };
+    $("lvBusca").oninput = () => {
+      const q = $("lvBusca").value.trim(); if (q.length < 2){ $("lvSug").classList.add("hidden"); return; }
+      const ex = achaCodigo(q), tk = strip(q).split(/\s+/);
+      const l = (ex ? [ex] : []).concat(BASE.itens.filter(i => i !== ex && tk.every(t => i.s.includes(t))).slice(0, 8));
+      $("lvSug").classList.toggle("hidden", !l.length);
+      $("lvSug").innerHTML = l.map(i => `<button class="row" type="button" data-cod="${esc(i.c)}" style="min-height:44px;padding:8px 0"><span class="grow"><span class="t" style="font-size:13.5px;display:block">${esc(nomeBonito(i.d))}</span><span class="s">Cód. ${esc(i.c)} · ${fmt(i.p)}</span></span></button>`).join("");
+    };
+    $("lvSug").onclick = e => { const b = e.target.closest("[data-cod]"); if (!b) return; const x = IDX.cod.get(normCod(b.dataset.cod)); if (x) lancarValidade(x, rascunho()); };
+  }
+  $("lvOk").onclick = async () => {
+    if (!it) return $("lvMsg").innerHTML = '<div class="msg err">Escolha o produto: bipe o código ou busque pelo nome.</div>';
+    const v = lerValidade($("lvVal").value), q = parseInt($("lvQtd").value);
+    if (!v) return $("lvMsg").innerHTML = '<div class="msg err">Confira a validade (mês/ano, ex.: 03/2027).</div>';
+    if (!(q >= 1 && q <= 9999)) return $("lvMsg").innerHTML = '<div class="msg err">Confira a quantidade.</div>';
+    $("lvOk").disabled = true;
+    try{
+      const res = await rpc("validade_lancar", { p_token:SESSAO.token, p_codigo:it.c, p_validade:v.iso, p_so_mes:v.soMes, p_qtd:q, p_lote:$("lvLote").value });
+      fecharModal();
+      toast(res.somou ? `Já estava lançado: somei, agora são ${res.qtd} unidades.` : "Validade lançada.");
+      if (ABA === "validades") carregaValidades(); else VAL = [];
+      carregaResumo();
+    }catch(e){ $("lvOk").disabled = false; $("lvMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+function acoesValidade(v){
+  if (!v) return;
+  const prod = IDX.cod.get(normCod(v.codigo)), podeApagar = SESSAO.admin || v.por_id === SESSAO.id;
+  abrirModal(`<b style="font-size:18px">${esc(nomeBonito(v.descricao))}</b>
+    <div class="muted" style="font-size:14px;margin-top:-6px">Cód. ${esc(v.codigo)}${v.lote ? " · Lote " + esc(v.lote) : ""}${v.por ? " · lançado por " + esc(primeiroNome(v.por)) : ""}</div>
+    <div id="avMsg"></div>
+    <div class="stat"><div style="background:var(--soft)"><b style="font-size:17px">${fmtVal(v)}</b><span>validade</span></div><div style="background:var(--soft)"><b>${v.qtd}</b><span>unidades</span></div><div style="background:var(--soft)"><b style="font-size:16px">${fmt(v.valor)}</b><span>valor</span></div></div>
+    <div><span class="fx fx-${v.fx}">${prazoTxt(v.dias)}</span></div>
+    <button class="btn btn-pri" id="avBaixa">Dar baixa</button>
+    ${SESSAO.admin && prod ? `<button class="btn btn-sec" id="avPromo">${ic("tag", 18)}Colocar em promoção</button>` : ""}
+    <button class="btn btn-sec" id="avMais">${ic("plus", 18)}Lançar mais deste produto</button>
+    ${podeApagar ? '<button class="link" id="avApaga" style="color:var(--err)">Apagar lançamento (lançado errado)</button>' : ""}
+    <button class="btn btn-sec" data-fechar>Fechar</button>`);
+  $("avBaixa").onclick = () => darBaixa(v);
+  $("avMais").onclick = () => { if (prod) lancarValidade(prod, { val:fmtVal(v), lote:v.lote || "" }); else $("avMsg").innerHTML = '<div class="msg err">Esse produto saiu da lista de produtos.</div>'; };
+  if ($("avPromo")) $("avPromo").onclick = () => { fecharModal(); editarPromo(prod, v.dias >= 0 ? v.validade : null); };
+  if ($("avApaga")) $("avApaga").onclick = async () => {
+    if (!confirm("Apagar este lançamento? Use só se foi lançado errado. Para produto que saiu da prateleira, use “Dar baixa”.")) return;
+    try{ await rpc("validade_excluir", { p_token:SESSAO.token, p_id:v.id }); fecharModal(); toast("Lançamento apagado."); carregaValidades(); carregaResumo(); }
+    catch(e){ $("avMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+function darBaixa(v){
+  let mot = null;
+  abrirModal(`<b style="font-size:18px">Dar baixa</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(nomeBonito(v.descricao))} · Val. ${fmtVal(v)} · ${v.qtd} un.</div><div id="dbMsg"></div>
+    <label class="f">Quantidade<input class="inp" id="dbQtd" inputmode="numeric" value="${v.qtd}"></label>
+    <div class="f" style="font-size:13px;font-weight:600;color:var(--muted)">Motivo<div class="sug" id="dbMot" role="radiogroup" aria-label="Motivo">${MOTIVOS.map(([k, n]) => `<button type="button" role="radio" aria-checked="false" data-mot="${k}">${n}</button>`).join("")}</div></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="dbOk">Confirmar</button></div>`);
+  $("dbMot").onclick = e => { const b = e.target.closest("[data-mot]"); if (!b) return; mot = b.dataset.mot;
+    $("dbMot").querySelectorAll("button").forEach(x => { const on = x === b; x.setAttribute("aria-checked", on); x.style.background = on ? "var(--brand)" : ""; x.style.color = on ? "#fff" : ""; }); };
+  $("dbOk").onclick = async () => {
+    const q = parseInt($("dbQtd").value);
+    if (!(q >= 1 && q <= v.qtd)) return $("dbMsg").innerHTML = `<div class="msg err">A quantidade vai de 1 a ${v.qtd}.</div>`;
+    if (!mot) return $("dbMsg").innerHTML = '<div class="msg err">Escolha o motivo.</div>';
+    $("dbOk").disabled = true;
+    try{ await rpc("validade_baixa", { p_token:SESSAO.token, p_id:v.id, p_qtd:q, p_motivo:mot }); fecharModal(); toast(`Baixa de ${q} un. (${NOME_MOT[mot].toLowerCase()}).`); carregaValidades(); carregaResumo(); }
+    catch(e){ $("dbOk").disabled = false; $("dbMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+
+/* aviso no Início + lembrete de segunda-feira */
+function avisoValidades(r){
+  if (r) RESUMO_ULT = r; r = RESUMO_ULT || {};
+  const venc = r.val_vencidos || 0, mes = r.val_mes || 0, hoje = hojeISO();
+  const segunda = new Date(hoje + "T12:00:00").getDay() === 1, lembrete = segunda && localStorage.getItem("lilac_prateleira") !== hoje;
+  $("ini-val").classList.toggle("hidden", !(venc || mes || lembrete));
+  $("ini-val-t").textContent = mes ? `${mes} produto${mes > 1 ? "s" : ""} vence${mes > 1 ? "m" : ""} este mês` : venc ? `${venc} produto${venc > 1 ? "s" : ""} vencido${venc > 1 ? "s" : ""} na prateleira` : "Segunda é dia de conferir a prateleira";
+  $("ini-val-s").textContent = [mes && venc ? `${venc} já vencido${venc > 1 ? "s" : ""}` : "", (venc || mes) && lembrete ? "Hoje é dia de conferir a prateleira" : "", !(venc || mes) ? "Lance o que estiver perto de vencer." : "Toque para ver as validades."].filter(Boolean).join(" · ");
+  $("ini-val-ok").classList.toggle("hidden", !lembrete);
+  const ic0 = $("ini-val").querySelector(".vl-ic"); ic0.style.background = venc || mes ? "" : "var(--soft)"; ic0.style.color = venc || mes ? "" : "var(--soft-ink)";
+}
+$("ini-val-ok").onclick = () => { localStorage.setItem("lilac_prateleira", hojeISO()); avisoValidades(); toast("Prateleira conferida."); };
+
+/* exportar: Excel e PDF, com opção de mandar pelo WhatsApp */
+async function compartilhaArquivo(blob, nome, titulo){
+  const CAP = window.Capacitor, nativo = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform() && CAP.Plugins && CAP.Plugins.Share && CAP.Plugins.Filesystem);
+  const file = new File([blob], nome, { type:blob.type }), url = URL.createObjectURL(blob);
+  const podeWeb = navigator.canShare && navigator.canShare({ files:[file] });
+  abrirModal(`<b style="font-size:18px">${esc(titulo)}</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(nome)}</div>
+    ${nativo || podeWeb ? `<button class="btn btn-pri" id="caShare">${ic("share", 18)}Compartilhar (WhatsApp)</button>` : ""}
+    <a class="btn btn-sec" id="caBaixar" download="${esc(nome)}">Baixar arquivo</a>
+    <button class="btn btn-sec" data-fechar>Fechar</button>`);
+  $("caBaixar").href = url;
+  if ($("caShare")) $("caShare").onclick = async () => {
+    try{
+      if (nativo){
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+        const w = await CAP.Plugins.Filesystem.writeFile({ path:nome, data:b64, directory:"CACHE" });
+        await CAP.Plugins.Share.share({ title:titulo, files:[w.uri] });
+      } else await navigator.share({ files:[file], title:titulo });
+    }catch(e){ if (!/cancel|abort/i.test(String(e && (e.name + e.message)))) toast("Não consegui compartilhar: " + msgErro(e)); }
+  };
+}
+const listaExport = () => [...VAL].sort((a, b) => a.validade.localeCompare(b.validade) || a.descricao.localeCompare(b.descricao));
+$("vlExcel").onclick = async () => {
+  if (!VAL.length) return toast("Nada lançado para exportar.");
+  toast("Montando a planilha…");
+  try{
+    if (!window.XLSX) await carregaScript(XLSX_URL);
+    const linhas = [["Código", "Produto", "Validade", "Dias", "Situação", "Quantidade", "Lote", "Preço", "Valor", "Lançado por"],
+      ...listaExport().map(v => [v.codigo, nomeBonito(v.descricao), fmtVal(v), v.dias, NOME_FX[v.fx], v.qtd, v.lote || "", Number(v.preco) || 0, v.valor, v.por || ""])];
+    const ws = XLSX.utils.aoa_to_sheet(linhas); ws["!cols"] = [{ wch:9 }, { wch:46 }, { wch:11 }, { wch:6 }, { wch:13 }, { wch:11 }, { wch:10 }, { wch:9 }, { wch:10 }, { wch:16 }];
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "Validades");
+    const arr = XLSX.write(wb, { bookType:"xlsx", type:"array" });
+    compartilhaArquivo(new Blob([arr], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), `validades-lilac-${hojeISO()}.xlsx`, "Planilha de validades");
+  }catch(e){ toast("Não consegui montar a planilha: " + msgErro(e)); }
+};
+const JSPDF_URL = "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js";
+async function imgDataURL(src){
+  const im = await carregaImg(src); if (!im) return null;
+  const cv = document.createElement("canvas"); cv.width = 450; cv.height = Math.round(450 * im.naturalHeight / im.naturalWidth); const cx = cv.getContext("2d"); cx.fillStyle = "#6A5BC0"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+  return cv.toDataURL("image/jpeg", 0.9);
+}
+async function pdfValidades(){
+  if (!window.jspdf) await carregaScript(JSPDF_URL);
+  const doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), W = 210, M = 14, lista = listaExport();
+  const logo = await imgDataURL("img/logo-branco.png");
+  const COR = { venc:[214, 69, 69], "30":[232, 131, 58], "60":[201, 162, 77], "90":[141, 128, 220], ok:[190, 180, 210] };
+  const soma = l => l.reduce((s, v) => s + v.valor, 0);
+  const topo = () => {
+    doc.setFillColor(106, 91, 192); doc.rect(0, 0, W, 28, "F");
+    if (logo) doc.addImage(logo, "JPEG", M, 5, 43, 17.8);
+    doc.setTextColor(255); doc.setFont("helvetica", "bold"); doc.setFontSize(14); doc.text("Relatório de validades", W - M, 13, { align:"right" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text("Gerado em " + new Date().toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" }), W - M, 19, { align:"right" });
+    doc.setTextColor(36, 26, 54); return 38;
+  };
+  let y = topo();
+  const risco = lista.filter(v => v.dias >= 0 && v.dias <= 60), venc = lista.filter(v => v.dias < 0);
+  doc.setFontSize(10);
+  doc.text(`${lista.length} lançamentos · ${lista.reduce((s, v) => s + v.qtd, 0)} unidades · valor de venda em risco nos próximos 60 dias: ${fmt(soma(risco))}${venc.length ? ` · vencidos: ${fmt(soma(venc))}` : ""}`, M, y); y += 8;
+  const grupos = new Map(); lista.forEach(v => { const k = v.validade.slice(0, 7); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(v); });
+  const cab = () => { doc.setFontSize(8); doc.setTextColor(107, 96, 126); doc.text("Cód.", M, y); doc.text("Produto", M + 18, y); doc.text("Validade", 128, y); doc.text("Prazo", 148, y); doc.text("Qtd", 176, y, { align:"right" }); doc.text("Valor", W - M, y, { align:"right" }); doc.setTextColor(36, 26, 54); y += 5; };
+  for (const [k, vs] of grupos){
+    if (y > 260){ doc.addPage(); y = topo(); }
+    doc.setFillColor(239, 230, 248); doc.roundedRect(M - 2, y - 5, W - 2 * M + 4, 8, 2, 2, "F");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5); doc.text(nomeMesAno(k), M, y);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.text(`${vs.length} ${vs.length > 1 ? "itens" : "item"} · ${fmt(soma(vs))}`, W - M, y, { align:"right" }); y += 8; cab();
+    for (const v of vs){
+      if (y > 282){ doc.addPage(); y = topo(); cab(); }
+      doc.setFillColor(...COR[v.fx]); doc.rect(M - 3, y - 3.4, 1.4, 4.4, "F");
+      doc.setFontSize(9); doc.text(String(v.codigo), M, y);
+      let nome = nomeBonito(v.descricao) + (v.lote ? " (lote " + v.lote + ")" : "");
+      while (doc.getTextWidth(nome) > 92 && nome.length > 4) nome = nome.slice(0, -2);
+      if (nome !== nomeBonito(v.descricao) + (v.lote ? " (lote " + v.lote + ")" : "")) nome = nome.replace(/\s*\S?$/, "") + "...";
+      doc.text(nome, M + 18, y); doc.text(fmtVal(v), 128, y);
+      doc.setTextColor(...(v.dias < 0 ? [161, 44, 64] : [36, 26, 54])); doc.text(v.dias < 0 ? "vencido" : v.dias + " dias", 148, y); doc.setTextColor(36, 26, 54);
+      doc.text(String(v.qtd), 176, y, { align:"right" }); doc.text(fmt(v.valor), W - M, y, { align:"right" });
+      doc.setDrawColor(235, 228, 245); doc.line(M, y + 2, W - M, y + 2); y += 6.4;
+    }
+    y += 4;
+  }
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++){ doc.setPage(i); doc.setFontSize(8); doc.setTextColor(107, 96, 126); doc.text(`Lilac&Co · página ${i} de ${n}`, W / 2, 291, { align:"center" }); }
+  return doc.output("blob");
+}
+$("vlPdf").onclick = async () => {
+  if (!VAL.length) return toast("Nada lançado para exportar.");
+  toast("Montando o PDF…");
+  try{ compartilhaArquivo(await pdfValidades(), `validades-lilac-${hojeISO()}.pdf`, "PDF de validades"); }
+  catch(e){ toast("Não consegui montar o PDF: " + msgErro(e)); }
+};
+
+/* relatório do mês (administradora): quanto foi vendido, trocado, transferido e perdido */
+$("vlRel").onclick = () => {
+  abrirModal(`<b style="font-size:18px">Relatório de validades</b>
+    <label class="f">Mês<input class="inp" id="rlMes" type="month" value="${periodoAtual()}"></label>
+    <div id="rlBox"><div class="msg">Carregando…</div></div><button class="btn btn-sec" data-fechar>Fechar</button>`);
+  const carrega = async () => {
+    $("rlBox").innerHTML = '<div class="msg">Carregando…</div>';
+    try{
+      const r = await rpc("validades_relatorio", { p_token:SESSAO.token, p_periodo:$("rlMes").value });
+      const m = k => r.motivos[k] || { qtd:0, valor:0 };
+      $("rlBox").innerHTML = `
+        <div class="msg ${m("descartado").qtd ? "err" : "ok"}">Perdido por vencimento (descartado): <b>${fmt(m("descartado").valor)}</b> · ${m("descartado").qtd} un.</div>
+        <div class="list" style="padding:0">${MOTIVOS.map(([k, n]) => `<div class="row"><span class="grow"><span class="t">${n}</span></span><span style="text-align:right"><b>${fmt(m(k).valor)}</b><span class="muted" style="display:block;font-size:12.5px">${m(k).qtd} un.</span></span></div>`).join("")}</div>
+        <div class="muted" style="font-size:13px">Vencem neste mês e ainda estão na prateleira: ${r.vencem.itens} lançamento${r.vencem.itens === 1 ? "" : "s"} · ${r.vencem.qtd} un. · ${fmt(r.vencem.valor)}</div>
+        ${r.baixas.length ? `<div class="h3" style="margin-top:6px">Baixas do mês</div><div class="list" style="padding:0;max-height:40vh;overflow:auto">${r.baixas.map(b => `<div class="row"><span class="grow"><span class="t" style="display:block;font-size:13.5px">${esc(nomeBonito(b.descricao))}</span><span class="s">${dataCurta(b.em)} · ${NOME_MOT[b.motivo]}${b.por ? " · " + esc(primeiroNome(b.por)) : ""}</span></span><span style="text-align:right;white-space:nowrap"><b>${b.qtd} un.</b><span class="muted" style="display:block;font-size:12.5px">${fmt(b.valor)}</span></span></div>`).join("")}</div>` : '<div class="muted" style="font-size:14px">Nenhuma baixa neste mês.</div>'}
+        <div class="muted" style="font-size:12px">Valores pelo preço de venda.</div>`;
+    }catch(e){ $("rlBox").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  $("rlMes").onchange = carrega; carrega();
+};
 
 /* =========================================================
    INÍCIO DO APP
