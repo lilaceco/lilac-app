@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6A5BC0">
+<title>Vitrine · Lilac&amp;Co</title>
+<meta name="description" content="Maquiagem e acessórios da Lilac&amp;Co. Escolha os seus e peça pelo WhatsApp.">
+<meta property="og:title" content="Vitrine · Lilac&amp;Co">
+<meta property="og:description" content="Maquiagem e acessórios. Escolha os seus e peça pelo WhatsApp.">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:#F7F2FB;color:#241A36;font-family:'DM Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.topo{background:linear-gradient(160deg,#7B6CD2,#5A4AAD);padding:calc(28px + env(safe-area-inset-top)) 20px 64px;text-align:center;color:#fff}
+.topo img{width:min(220px,60vw);height:auto}
+.topo p{margin:10px 0 0;font-size:15px;color:#EDE6FA}
+.wrap{max-width:900px;margin:-40px auto 0;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+.busca{display:flex;align-items:center;gap:10px;height:54px;border-radius:27px;background:#fff;padding:0 18px;box-shadow:0 10px 30px rgba(90,74,173,.18);color:#6B607E}
+.busca input{flex:1;border:0;outline:none;font-size:16px;background:transparent;color:#241A36;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:16px -16px 6px;padding:2px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{height:38px;padding:0 16px;border-radius:19px;border:1px solid #E7DDF4;background:#fff;font-weight:600;font-size:13px;cursor:pointer;flex-shrink:0}
+.chips button.on{background:#241A36;color:#fff;border-color:transparent}
+.info{font-size:13px;color:#6B607E;margin:8px 4px 12px}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (min-width:640px){.grade{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:860px){.grade{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{background:#fff;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 6px 18px rgba(90,74,173,.08)}
+.foto{position:relative;aspect-ratio:1/1;background:#EFE6F8;display:flex;align-items:center;justify-content:center}
+.foto img.ph{width:38%;opacity:.35}
+.foto img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.selo{position:absolute;top:10px;left:10px;background:#C9A24D;color:#241A36;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:10px;z-index:1}
+.corpo{padding:12px 12px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nome{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:35px}
+.preco{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.preco b{font-size:18px;color:#7B4AA6}
+.preco s{font-size:12px;color:#6B607E}
+.quero{margin-top:auto;height:42px;border-radius:21px;border:0;background:#7B4AA6;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.quero.tem{background:#EFE6F8;color:#5E3790}
+.vazio{text-align:center;padding:48px 20px;color:#6B607E}
+.barra{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 32px));background:#241A36;color:#fff;border-radius:30px;padding:10px 10px 10px 20px;display:flex;align-items:center;gap:12px;box-shadow:0 12px 30px rgba(36,26,54,.35);z-index:10}
+.barra .t{flex:1;font-size:14px;min-width:0}
+.barra .t b{display:block;font-size:16px}
+.barra button{height:46px;border-radius:23px;border:0;background:#25D366;color:#073B1C;font-weight:700;font-size:14px;padding:0 18px;cursor:pointer;white-space:nowrap}
+.barra .limpa{background:transparent;color:#D9CFEA;padding:0 8px;font-weight:600}
+.rodape{text-align:center;font-size:12px;color:#6B607E;margin-top:28px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <h1 class="sr">Lilac&amp;Co · Vitrine</h1>
+  <img src="img/logo-branco.png" alt="" width="900" height="372">
+  <p>Escolha os seus favoritos e peça pelo WhatsApp</p>
+</header>
+<main class="wrap">
+  <label class="busca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="sr">Buscar</span><input id="q" type="search" placeholder="Buscar batom, base, brinco…" autocomplete="off"></label>
+  <div class="chips" id="cats" role="group" aria-label="Categorias"></div>
+  <div class="info" id="info" aria-live="polite">Carregando a vitrine…</div>
+  <div class="grade" id="grade"></div>
+  <div class="vazio hidden" id="vazio"></div>
+  <div class="rodape">Preços sujeitos a alteração. Confirme a disponibilidade pelo WhatsApp.</div>
+</main>
+<div class="barra hidden" id="barra" role="region" aria-label="Seu pedido">
+  <span class="t"><span id="brQtd"></span><b id="brTot"></b></span>
+  <button class="limpa" type="button" id="brLimpa">Limpar</button>
+  <button type="button" id="brEnviar">Pedir no WhatsApp</button>
+</div>
+<script>
+const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";
+const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => Number(v).toLocaleString("pt-BR", { style:"currency", currency:"BRL" });
+const strip = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+async function rpc(fn, args){
+  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/${fn}`, { method:"POST", headers:{ apikey:SUPA_KEY, Authorization:"Bearer " + SUPA_KEY, "Content-Type":"application/json" }, body:JSON.stringify(args || {}) });
+  if (!r.ok) throw new Error("Erro " + r.status);
+  return r.json();
+}
+const PEQ = new Set(["de","da","do","das","dos","e","com","para","em","a","o"]);
+function nomeBonito(s){ return String(s || "").toLowerCase().split(/\s+/).filter(Boolean).map((w, i) => /\d/.test(w) || /^(ml|g|gr|kg|fps|spf|uv)$/.test(w) ? w.toUpperCase() : (i > 0 && PEQ.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1))).join(" "); }
+const CATS = [
+  ["acess", "Acessórios", /\b(ACESSORIO|BRINCO|COLAR|TIARA|PRESILHA|ANEL|PULSEIRA|ARGOLA|PIRANHA|ELASTICO|BOLSA|NECESSAIRE|PINCEL|ESPONJA|ESPELHO|PRENDEDOR|GRAMPO)/],
+  ["unhas", "Unhas", /\b(ESMALTE|CUTICULA|LIXA|UNHA|ALICATE|ADESIVADOR|TOP COAT|BASE COAT)/],
+  ["cabelo", "Cabelo", /\b(SHAMPOO|CONDICIONADOR|CAPILAR|CABELO|FRIZZ|LEAVE|FINALIZADOR|PENTEAR)/],
+  ["skin", "Skincare", /\b(MICELAR|SERUM|HIDRATANTE|SABONETE|ESFOLIANTE|TONICO|ARGILA|PROTETOR|FACIAL|ACIDO|CREME)/],
+  ["olhos", "Olhos", /\b(RIMEL|CILIOS|SOMBRA|DELINEADOR|SOBRANCELHA|LAPIS DE OLHO|HENNA|PALETA)/],
+  ["boca", "Boca", /\b(BATOM|GLOSS|LIP|LABIAL|LABIOS|BALM|TINT)/],
+  ["pele", "Pele", /\b(BASE|CORRETIVO|PO|BLUSH|PRIMER|CONTORNO|ILUMINADOR|FIXADOR|BRUMA)\b/]
+];
+let ITENS = [], WHATS = null, CAT = "todos";
+const PEDIDO = new Map();   // código → quantidade
+
+function categoria(d){ const D = strip(d).toUpperCase(); for (const [id, , re] of CATS) if (re.test(D)) return id; return "outros"; }
+function montaCats(){
+  const usadas = new Set(ITENS.map(i => i.cat));
+  const l = [["todos", "Todos"], ...(ITENS.some(i => i.pp != null) ? [["promo", "Promoções"]] : []), ...CATS.filter(c => usadas.has(c[0])).map(c => [c[0], c[1]])];
+  $("cats").innerHTML = l.map(([id, n]) => `<button type="button" data-cat="${id}" class="${id === CAT ? "on" : ""}" aria-pressed="${id === CAT}">${n}</button>`).join("");
+  $("cats").classList.toggle("hidden", l.length < 3);
+}
+$("cats").onclick = e => { const b = e.target.closest("[data-cat]"); if (b){ CAT = b.dataset.cat; render(); } };
+$("q").oninput = () => render();
+
+const fotoObs = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ fotoObs.unobserve(e.target); carregaFoto(e.target); } }), { rootMargin:"300px" }) : null;
+const FOTOS = new Map();
+async function carregaFoto(box){
+  const c = box.dataset.foto;
+  try{
+    if (!FOTOS.has(c)) FOTOS.set(c, rpc("vitrine_foto", { p_codigo:c }));
+    const img = await FOTOS.get(c);
+    if (img && /^data:image\/(jpeg|png|webp);base64,/.test(img)){ const el = document.createElement("img"); el.className = "real"; el.alt = ""; el.src = img; box.appendChild(el); }
+  }catch(e){}
+}
+function render(){
+  montaCats();
+  const tk = strip($("q").value).split(/\s+/).filter(Boolean);
+  const l = ITENS.filter(i => (CAT === "todos" || (CAT === "promo" ? i.pp != null : i.cat === CAT)) && tk.every(t => i.s.includes(t)));
+  $("info").textContent = ITENS.length ? `${l.length} produto${l.length === 1 ? "" : "s"}` : "";
+  $("vazio").classList.toggle("hidden", !!l.length);
+  $("vazio").textContent = ITENS.length ? "Nenhum produto encontrado. Tente outra palavra." : "A vitrine está sendo montada. Volte em breve!";
+  $("grade").innerHTML = l.map(i => { const q = PEDIDO.get(i.c) || 0; return `
+    <article class="card">
+      <div class="foto" ${i.f ? `data-foto="${esc(i.c)}"` : ""}>${i.pp != null ? '<span class="selo">Promoção</span>' : ""}<img class="ph" src="img/flor.png" alt=""></div>
+      <div class="corpo">
+        <div class="nome">${esc(nomeBonito(i.d))}</div>
+        <div class="preco">${i.pp != null ? `<s>${fmt(i.p)}</s><b>${fmt(i.pp)}</b>` : `<b>${fmt(i.p)}</b>`}</div>
+        ${WHATS ? `<button class="quero${q ? " tem" : ""}" type="button" data-c="${esc(i.c)}">${q ? `No pedido (${q}) · +1` : "Quero esse"}</button>` : ""}
+      </div>
+    </article>`; }).join("");
+  if (fotoObs) $("grade").querySelectorAll("[data-foto]").forEach(b => fotoObs.observe(b)); else $("grade").querySelectorAll("[data-foto]").forEach(carregaFoto);
+  barra();
+}
+$("grade").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; PEDIDO.set(b.dataset.c, (PEDIDO.get(b.dataset.c) || 0) + 1); render(); };
+function barra(){
+  const n = [...PEDIDO.values()].reduce((s, q) => s + q, 0);
+  $("barra").classList.toggle("hidden", !n || !WHATS);
+  if (!n) return;
+  const tot = [...PEDIDO].reduce((s, [c, q]) => { const i = ITENS.find(x => x.c === c); return s + (i ? q * (i.pp ?? i.p) : 0); }, 0);
+  $("brQtd").textContent = `${n} ${n > 1 ? "itens" : "item"}`; $("brTot").textContent = fmt(tot);
+}
+$("brLimpa").onclick = () => { PEDIDO.clear(); render(); };
+$("brEnviar").onclick = () => {
+  const linhas = [...PEDIDO].map(([c, q]) => { const i = ITENS.find(x => x.c === c); return i ? `• ${q}x ${nomeBonito(i.d)} (cód. ${i.c}) — ${fmt(q * (i.pp ?? i.p))}` : null; }).filter(Boolean);
+  const tot = [...PEDIDO].reduce((s, [c, q]) => { const i = ITENS.find(x => x.c === c); return s + (i ? q * (i.pp ?? i.p) : 0); }, 0);
+  const txt = ["Oi! Vi na vitrine da Lilac&Co e quero:", "", ...linhas, "", `Total: ${fmt(tot)}`, "", "Ainda tem disponível?"].join("\n");
+  window.open(`https://wa.me/${WHATS}?text=${encodeURIComponent(txt)}`, "_blank", "noopener");
+};
+(async () => {
+  try{
+    const r = await rpc("vitrine_listar");
+    WHATS = r.whatsLoja ? String(r.whatsLoja).replace(/\D/g, "") : null;
+    ITENS = (r.itens || []).map(i => ({ ...i, s:strip(i.d), cat:categoria(i.d) }));
+    render();
+  }catch(e){ $("info").textContent = ""; $("vazio").classList.remove("hidden"); $("vazio").textContent = "Não foi possível abrir a vitrine agora. Verifique a internet e tente de novo."; }
+})();
+</script>
+</body>
+</html>

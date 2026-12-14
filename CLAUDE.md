@@ -36,7 +36,12 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - WhatsApp: texto pelo link wa.me (com o número da cliente, se tiver) e "Imagem do pedido" (PNG com logo, fotos e total, para compartilhar).
    - Clientes: WhatsApp guardado só com números e 55 na frente; aniversário em dia/mês (+ ano opcional). Só a administradora remove cliente (fica `ativo = false`).
    - Encomendas: uma linha por produto, agrupadas por fornecedor; situações pedido → chegou → entregue (ou cancelada); "avisar" abre o WhatsApp da cliente e marca `avisado_em`.
-4. Gestão e extras (início com vendas e metas, caixa do dia, novidades, vitrine pública, APK).
+4. Gestão e extras (início com vendas e metas, caixa do dia, novidades, vitrine pública, APK). **(feita; SQL `004_gestao_vitrine.sql` aplicado em 14/12/2026)**
+   - Metas em `metas` (periodo `AAAA-MM`, colaborador_id 0 = loja); só a administradora define. `painel_vendas` soma as vendas (status `venda`) no fuso America/Fortaleza.
+   - Caixa do dia em `caixa`: a equipe digita o que entrou de verdade (PIX, cartão, dinheiro); o app compara com as vendas registradas e mostra a diferença. Histórico só para a administradora.
+   - Novidades: lista `NOVIDADES` no `index.html`; aparece uma vez por versão (`lilac_novidades` no aparelho). Ao lançar algo novo, aumentar `versao` e trocar os cartões.
+   - Vitrine pública: `vitrine.html` (sem login). Só aparecem produtos com `na_vitrine = true` (a administradora liga em Consultar › produto › "Mostrar na vitrine"). O botão "Quero esse" só aparece com o WhatsApp da loja cadastrado (Menu › Vitrine para clientes). Funções públicas: `vitrine_listar()` e `vitrine_foto(codigo)` — nunca expor referência nem nada fora da vitrine.
+   - APK: pasta `android-app/` + `.github/workflows/android-apk.yml` (Capacitor, abre o site oficial). Gera sozinho quando algo em `android-app/` muda; sai em Releases → "App Android". Chave de assinatura própria da Lilac (CN "Lilac e Co") em `debug.keystore.b64`.
 
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).

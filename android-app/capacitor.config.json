@@ -1,0 +1,12 @@
+{
+  "appId": "br.com.lilacco.app",
+  "appName": "Lilac&Co",
+  "webDir": "www",
+  "server": {
+    "url": "https://lilaceco.github.io/lilac-app/",
+    "cleartext": false
+  },
+  "android": {
+    "backgroundColor": "#6A5BC0"
+  }
+}

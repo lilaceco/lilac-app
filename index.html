@@ -215,6 +215,22 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 @keyframes laser{0%,100%{transform:translateY(-36px)}50%{transform:translateY(36px)}}
 #scanner .dica{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;right:20px;color:#fff;text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scanner .barra{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 16px}
+/* metas e caixa */
+.hero-anel{position:relative;width:112px;height:112px;flex-shrink:0;display:block}
+.hero-anel b{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:25px;line-height:1.05}
+.hero-anel b small{font-size:11px;font-weight:500;color:var(--dark-muted)}
+.barras{display:flex;gap:8px;height:150px;align-items:flex-end}
+.barras .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%;font-size:12px;color:var(--muted);position:relative;min-width:0}
+.barras .bar{width:100%;border-radius:12px;background:var(--soft);min-height:6px}
+.barras .col.hoje .bar{background:var(--brand)}
+.barras .col.hoje{color:var(--ink);font-weight:700}
+.barras .col:last-child .val{right:0}
+.barras .col:first-child .val{left:0}
+.barras .val{position:absolute;top:-4px;background:var(--dark);color:var(--dark-ink);font-size:11px;font-weight:700;padding:3px 7px;border-radius:8px;white-space:nowrap}
+.prog{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.prog i{display:block;height:100%;border-radius:5px;background:var(--brand)}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px}
+.lg .dot{width:11px;height:11px;border-radius:6px;flex-shrink:0}
 /* sacola, clientes, encomendas */
 .tabbar .count{position:absolute;top:4px;right:2px;min-width:19px;height:19px;border-radius:10px;background:var(--gold);color:#241A36;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bar)}
 .side .count{margin-left:auto;min-width:22px;height:22px;border-radius:11px;background:var(--gold);color:#241A36;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 6px}
@@ -330,16 +346,14 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <span data-icon="chev"></span>
       </button>
 
-      <div class="dark-card">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
-          <div>
-            <div style="font-size:13px;color:var(--dark-muted)">Vendas e meta do mês</div>
-            <div style="font-size:20px;font-weight:700;margin-top:4px">Chega na Fase 4</div>
-          </div>
-          <span class="chip gold">Em breve</span>
-        </div>
-        <p style="margin:12px 0 0;font-size:14px;color:var(--dark-muted)">Aqui vão aparecer as vendas do dia e o anel da meta do mês.</p>
-      </div>
+      <button class="dark-card" type="button" id="ini-hero" data-go="gestao" style="border:0;text-align:left;cursor:pointer;display:flex;gap:18px;align-items:center;width:100%">
+        <span class="hero-anel" id="ini-anel" aria-hidden="true"></span>
+        <span style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:0">
+          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)">Vendas hoje</span><b style="font-size:23px" id="ini-hoje">—</b></span>
+          <span style="height:1px;background:rgba(255,255,255,.14)"></span>
+          <span><span style="display:block;font-size:12.5px;color:var(--dark-muted)">No mês</span><b style="font-size:15px" id="ini-mes">—</b></span>
+        </span>
+      </button>
 
       <div class="g card hidden" id="ini-aniv">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
@@ -464,6 +478,30 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div id="cfBox" style="display:flex;flex-direction:column;gap:16px"></div>
     </div>
 
+    <!-- Metas e caixa -->
+    <div class="view hidden" id="v-gestao">
+      <div class="top">
+        <h1 class="title" style="flex:1">Metas e caixa</h1>
+      </div>
+      <div class="g card" style="display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="h3">Vendas da semana</div><div class="muted" style="font-size:13px" id="gsSemana"></div></div>
+        <div class="barras" id="gsBarras"></div>
+      </div>
+      <div class="g card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div class="h3" id="gsMetaT">Meta do mês</div>
+          <button class="link hidden" type="button" id="gsMetaEditar" style="padding:4px">Definir metas</button>
+        </div>
+        <div id="gsMeta"></div>
+      </div>
+      <div class="g card" style="display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><div class="h3">Caixa de hoje</div><div style="font-size:13px;font-weight:600" id="gsCaixaSt"></div></div>
+        <div id="gsCaixa"></div>
+        <button class="btn btn-pri" type="button" id="gsFechar" style="background:var(--dark)">Fechar caixa</button>
+        <button class="link hidden" type="button" id="gsHist">Ver caixas anteriores</button>
+      </div>
+    </div>
+
     <!-- Encomendas -->
     <div class="view hidden" id="v-encomendas">
       <div class="top">
@@ -499,6 +537,9 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       </div>
 
       <div class="g list">
+        <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block">Metas e caixa</span><span class="s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" id="mn-vitrine"><span class="ic" data-icon="store"></span><span class="grow"><span class="t" style="display:block">Vitrine para clientes</span><span class="s">Link do catálogo para mandar às clientes</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-produtos" data-go="produtos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Produtos e preços</span><span class="s">Importar a lista do Softcom</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-equipe"><span class="ic" data-icon="users"></span><span class="grow"><span class="t" style="display:block">Equipe</span><span class="s" id="mn-equipe-s">Cadastrar, aprovar e desativar</span></span><span data-icon="chev"></span></button>
@@ -547,7 +588,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 3 · v1";
+const VERSAO = "Fase 4 · v1";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -580,6 +621,11 @@ const ICONS = {
   edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
   minus:'<path d="M5 12h14"/>',
   user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.3-7 8-7s7 2.5 8 7"/>',
+  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  store:'<path d="M4 10v10h16V10M3 4h18l-1 6a3 3 0 0 1-6 0 3 3 0 0 1-4 0 3 3 0 0 1-6 0z"/><path d="M10 20v-5h4v5"/>',
+  sparkle:'<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/>',
+  share:'<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+  copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
   cake:'<path d="M4 11h16v9H4zM4 15c2 1.5 4 1.5 6 0s4-1.5 6 0 3 1 4 0M12 11V7M12 4.5v.01"/>',
   tag:'<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
@@ -635,7 +681,8 @@ const ERROS = {
   SACOLA_VAZIA:"A sacola está vazia.", WHATSAPP_INVALIDO:"WhatsApp inválido: use DDD + número, ex.: (89) 9 9999-9999.",
   WHATSAPP_EXISTE:"Já existe uma cliente com esse WhatsApp.", ANIVERSARIO_INVALIDO:"Confira o dia e o mês do aniversário.",
   CLIENTE_NAO_ENCONTRADA:"Cliente não encontrada.", ENCOMENDA_NAO_ENCONTRADA:"Encomenda não encontrada.",
-  PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida."
+  PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida.",
+  PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos."
 };
 function msgErro(e){ const m = String(e && e.message || e); for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
@@ -789,7 +836,7 @@ function ir(aba, semHistorico){
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -797,7 +844,8 @@ function ir(aba, semHistorico){
   if (aba === "sacola") renderSacola();
   if (aba === "clientes") carregaClientes();
   if (aba === "encomendas") carregaEncomendas();
-  if (aba === "inicio") carregaResumo();
+  if (aba === "inicio"){ carregaResumo(); carregaPainel(); }
+  if (aba === "gestao"){ carregaPainel(); carregaCaixa(); }
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
 }
@@ -978,9 +1026,9 @@ function nomeBonito(s){
 }
 
 function prepItem(a){
-  const [c, r, d, p, pp, pi, pf, f] = a;
+  const [c, r, d, p, pp, pi, pf, f, nv] = a;
   const D = strip(d).toUpperCase();
-  const it = { c:String(c), r:r ? String(r) : "", d:String(d || ""), p:p == null ? null : Number(p), pp:pp == null ? null : Number(pp), pi:pi || null, pf:pf || null, f:!!f, s:strip(d), cat:categoria(D) };
+  const it = { c:String(c), r:r ? String(r) : "", d:String(d || ""), p:p == null ? null : Number(p), pp:pp == null ? null : Number(pp), pi:pi || null, pf:pf || null, f:!!f, nv:!!nv, s:strip(d), cat:categoria(D) };
   const m = it.s.match(/^(.*?)[\s-]+(cor|tom)\s*([\w.]+)$/);
   if (m){ it.vb = m[1].trim(); it.vl = nomeBonito(m[2] + " " + m[3]); }
   return it;
@@ -1050,7 +1098,7 @@ async function apagaDadosLocais(){
 /* ---------- busca ---------- */
 function montaCats(){
   const usadas = new Set(BASE.itens.map(i => i.cat));
-  const lista = [["todos", "Todos"], ...CATS.filter(c => usadas.has(c[0]) || !BASE.itens.length).map(c => [c[0], c[1]])];
+  const lista = [["todos", "Todos"], ...(SESSAO && SESSAO.admin && BASE.itens.some(i => i.nv) ? [["vitrine", "Na vitrine"]] : []), ["promo", "Promoção"], ...CATS.filter(c => usadas.has(c[0]) || !BASE.itens.length).map(c => [c[0], c[1]])];
   $("cats").innerHTML = lista.map(([id, nome]) => `<button type="button" data-cat="${id}" class="${id === CAT ? "on" : ""}" aria-pressed="${id === CAT}">${nome}</button>`).join("");
 }
 $("cats").addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return; CAT = CAT === b.dataset.cat && CAT !== "todos" ? "todos" : b.dataset.cat; busca(); });
@@ -1076,7 +1124,8 @@ function busca(){
   const exato = q ? achaCodigo(q) : null;
   const tokens = strip(q).split(/\s+/).filter(Boolean);
   const soDig = /^\d+$/.test(q);
-  let lista = BASE.itens.filter(it => (CAT === "todos" || it.cat === CAT) && (
+  const naCat = it => CAT === "todos" || (CAT === "vitrine" ? it.nv : CAT === "promo" ? promoAtiva(it) : it.cat === CAT);
+  let lista = BASE.itens.filter(it => naCat(it) && (
     !tokens.length || tokens.every(t => it.s.includes(t)) || (soDig && q.length >= 2 && it.c.startsWith(q))));
   if (exato){ lista = lista.filter(i => i !== exato); lista.unshift(exato); }
   else if (tokens.length){ const t0 = tokens[0]; lista.sort((a, b) => (b.s.startsWith(t0) - a.s.startsWith(t0))); }
@@ -1113,7 +1162,17 @@ function abreProduto(it, soAtualiza){
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <label class="btn btn-sec" style="flex:1;min-width:150px" for="fotoInp" tabindex="0" role="button" id="pdFotoBtn">${ic("camera", 20)}${it.f ? "Trocar foto" : "Adicionar foto"}</label>
       ${adm ? `<button class="btn btn-sec" style="flex:1;min-width:150px" type="button" id="pdPromo">${ic("tag", 20)}Promoção</button>` : ""}
-    </div>`;
+    </div>
+    ${adm ? `<div class="g card" style="display:flex;align-items:center;gap:12px;border-radius:20px;padding:12px 16px">
+      <span class="ic" style="width:36px;height:36px;border-radius:18px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center">${ic("store", 18)}</span>
+      <span style="flex:1"><b style="display:block;font-size:15px">Mostrar na vitrine</b><span class="muted" style="font-size:12.5px">${it.nv ? "As clientes veem este produto no catálogo" : "Fora do catálogo das clientes"}${it.nv && !it.f ? " · falta foto" : ""}</span></span>
+      <button type="button" class="switch" role="switch" id="pdVitrine" aria-checked="${it.nv}" aria-label="Mostrar na vitrine"></button>
+    </div>` : (it.nv ? `<div class="muted" style="font-size:13px;display:flex;gap:6px;align-items:center">${ic("store", 16)}Este produto está na vitrine das clientes</div>` : "")}`;
+  if ($("pdVitrine")) $("pdVitrine").onclick = async () => {
+    const novo = !it.nv; $("pdVitrine").setAttribute("aria-checked", novo);
+    try{ await rpc("admin_vitrine", { p_token:SESSAO.token, p_codigo:it.c, p_na_vitrine:novo }); it.nv = novo; abreProduto(it, true); toast(novo ? "Produto colocado na vitrine." : "Produto tirado da vitrine."); sincronizaBase(true); }
+    catch(e){ $("pdVitrine").setAttribute("aria-checked", it.nv); toast(msgErro(e)); }
+  };
   if ($("pdCores")) $("pdCores").onclick = e => { const b = e.target.closest("[data-cod]"); if (b){ const x = IDX.cod.get(normCod(b.dataset.cod)); if (x) abreProduto(x, true); } };
   if ($("pdPromo")) $("pdPromo").onclick = () => editarPromo(it);
   if ($("pdSacola")) $("pdSacola").onclick = () => poeNaSacola(it);
@@ -1267,6 +1326,7 @@ function renderProdutosAdmin(){
     <div class="g"><b>${n.toLocaleString("pt-BR")}</b><span>produtos</span></div>
     <div class="g"><b>${BASE.itens.filter(promoAtiva).length}</b><span>em promoção</span></div>
     <div class="g"><b>${BASE.itens.filter(i => i.f).length}</b><span>com foto</span></div>`;
+  $("pdStat").style.gridTemplateColumns = "repeat(3,minmax(0,1fr))";
   if (!IMPORT) $("impBox").innerHTML = BASE.baseAt ? `<div class="muted" style="font-size:13px;text-align:center">Última atualização: ${new Date(BASE.baseAt).toLocaleString("pt-BR")}</div>` : "";
 }
 $("arqLista").onchange = async e => {
@@ -1640,6 +1700,15 @@ $("sqImagem").onclick = async () => {
   const blob = await geraImagemPedido(); if (!blob) return toast("Não consegui montar a imagem.");
   const nome = "pedido-lilac" + (SACOLA.cliente ? "-" + strip(primeiroNome(SACOLA.cliente.nome)) : "") + ".png";
   const file = new File([blob], nome, { type:"image/png" }), url = URL.createObjectURL(blob);
+  const CAP = window.Capacitor, nativo = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform() && CAP.Plugins && CAP.Plugins.Share && CAP.Plugins.Filesystem);
+  if (nativo){   // dentro do APK: compartilhamento do Android
+    try{
+      const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+      const w = await CAP.Plugins.Filesystem.writeFile({ path:nome, data:b64, directory:"CACHE" });
+      await CAP.Plugins.Share.share({ title:"Pedido Lilac&Co", files:[w.uri] });
+      return;
+    }catch(e){ if (!/cancel/i.test(String(e && e.message))) toast("Não consegui compartilhar: " + msgErro(e)); return; }
+  }
   const podeCompartilhar = navigator.canShare && navigator.canShare({ files:[file] });
   abrirModal(`<b style="font-size:18px">Imagem do pedido</b>
     <img id="imPrev" alt="Imagem do pedido" style="width:100%;border-radius:16px;border:1px solid var(--line)">
@@ -1908,6 +1977,183 @@ async function carregaResumo(){
 $("ini-aniv-lista").addEventListener("click", e => { const b = e.target.closest("[data-cli]"); if (b) abreCliente(+b.dataset.cli, "inicio"); });
 
 /* =========================================================
+   FASE 4 — VENDAS E METAS, CAIXA, VITRINE E NOVIDADES
+   ========================================================= */
+let PAINEL = null, CAIXA = null;
+const periodoAtual = () => hojeISO().slice(0, 7);
+const NOME_MES = m => new Date(m + "-15T12:00:00").toLocaleDateString("pt-BR", { month:"long" });
+function anelMeta(pct, tam, cor){
+  const r = tam / 2 - 9, C = 2 * Math.PI * r, p = Math.max(0, Math.min(1, pct || 0)), gid = "gAnel" + (++anelMeta.n);
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B9A0F2"/><stop offset="1" stop-color="#F2B9A6"/></linearGradient></defs>
+    <circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="${cor || "rgba(255,255,255,.12)"}" stroke-width="12"/>
+    <circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="url(#${gid})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${(C * p).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${tam/2} ${tam/2})"/></svg>`;
+}
+anelMeta.n = 0;
+async function carregaPainel(){
+  if (!SESSAO || DEMO) return;
+  try{ PAINEL = await rpc("painel_vendas", { p_token:SESSAO.token, p_periodo:periodoAtual() }); renderPainel(); }catch(e){}
+}
+function renderPainel(){
+  const P = PAINEL; if (!P) return;
+  const meta = P.meta ? Number(P.meta) : null, mes = Number(P.mes.total), pct = meta ? mes / meta : null;
+  // Início
+  $("ini-hoje").innerHTML = esc(fmt(P.hoje.total)) + (P.hoje.qtd ? `<span style="display:block;font-size:12.5px;font-weight:500;color:var(--dark-muted)">${P.hoje.qtd} venda${P.hoje.qtd > 1 ? "s" : ""}</span>` : "");
+  $("ini-mes").innerHTML = esc(fmt(mes)) + (meta ? ` <span style="color:var(--dark-muted);font-weight:400">de ${esc(fmt(meta))}</span>` : "");
+  $("ini-anel").innerHTML = anelMeta(pct || 0, 112) + `<b>${meta ? Math.round(pct * 100) + "%" : "—"}<small>${meta ? "da meta" : "sem meta"}</small></b>`;
+  // Semana
+  const dias = P.dias || [], max = Math.max(1, ...dias.map(d => Number(d.total))), hoje = hojeISO();
+  $("gsSemana").textContent = fmt(dias.reduce((s, d) => s + Number(d.total), 0));
+  $("gsBarras").innerHTML = dias.map(d => {
+    const v = Number(d.total), eh = d.dia === hoje;
+    const nome = new Date(d.dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short" }).replace(".", "");
+    return `<div class="col${eh ? " hoje" : ""}" title="${esc(fmt(v))}">${eh && v ? `<span class="val">${esc(fmt(v))}</span>` : ""}<div class="bar" style="height:${Math.max(4, Math.round(v / max * 100))}%"></div>${nome.charAt(0).toUpperCase() + nome.slice(1, 3)}</div>`;
+  }).join("");
+  // Metas
+  $("gsMetaT").textContent = "Meta de " + NOME_MES(P.periodo);
+  $("gsMetaEditar").classList.toggle("hidden", !SESSAO.admin);
+  const vs = (P.vendedoras || []);
+  $("gsMeta").innerHTML = `
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="hero-anel" style="width:96px;height:96px">${anelMeta(pct || 0, 96, "var(--soft)")}<b style="font-size:20px;color:var(--ink)">${meta ? Math.round(pct * 100) + "%" : "—"}</b></div>
+      <div style="flex:1"><div class="muted" style="font-size:13px">Vendido no mês</div><div style="font-size:22px;font-weight:700">${fmt(mes)}</div>
+      <div class="muted" style="font-size:13px">${meta ? (mes >= meta ? "Meta batida!" : "Faltam " + fmt(meta - mes)) : (SESSAO.admin ? "Defina a meta do mês" : "Meta ainda não definida")}</div></div>
+    </div>
+    ${vs.length ? `<div style="display:flex;flex-direction:column;gap:12px">${vs.map(v => { const m = v.meta ? Number(v.meta) : null, p = m ? Math.min(1, v.total / m) : null; return `
+      <div><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px"><b>${esc(primeiroNome(v.nome))}${v.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : ""}</b><span class="muted">${fmt(v.total)}${m ? ` · ${Math.round(v.total / m * 100)}%` : ` · ${v.qtd} venda${v.qtd === 1 ? "" : "s"}`}</span></div>
+      <div class="prog"><i style="width:${m ? Math.round(p * 100) : (mes ? Math.round(v.total / mes * 100) : 0)}%;${m ? "" : "background:var(--brand-2)"}"></i></div></div>`; }).join("")}</div>` : ""}`;
+}
+$("gsMetaEditar").onclick = () => {
+  const P = PAINEL; if (!P) return;
+  const vs = (P.vendedoras || []);
+  abrirModal(`<b style="font-size:18px">Metas de ${esc(NOME_MES(P.periodo))}</b><div id="mtMsg"></div>
+    <label class="f">Meta da loja (R$)<input class="inp" id="mtLoja" inputmode="decimal" value="${P.meta ? String(Number(P.meta).toFixed(2)).replace(".", ",") : ""}" placeholder="ex.: 25.000,00"></label>
+    ${vs.map(v => `<label class="f">Meta de ${esc(primeiroNome(v.nome))} (opcional)<input class="inp" data-vid="${v.id}" inputmode="decimal" value="${v.meta ? String(Number(v.meta).toFixed(2)).replace(".", ",") : ""}"></label>`).join("")}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="mtOk">Salvar</button></div>`);
+  $("mtOk").onclick = async () => {
+    $("mtOk").disabled = true;
+    try{
+      await rpc("admin_salvar_meta", { p_token:SESSAO.token, p_periodo:P.periodo, p_colaborador_id:0, p_valor:parseMoney($("mtLoja").value) });
+      for (const el of document.querySelectorAll("#modalBox [data-vid]"))
+        await rpc("admin_salvar_meta", { p_token:SESSAO.token, p_periodo:P.periodo, p_colaborador_id:+el.dataset.vid, p_valor:parseMoney(el.value) });
+      fecharModal(); toast("Metas salvas."); carregaPainel();
+    }catch(e){ $("mtOk").disabled = false; $("mtMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+};
+
+/* ---------- caixa do dia ---------- */
+const CORES_PAG = { pix:"#7B4AA6", cartao:"#E39A86", dinheiro:"#E8D3A0" };
+async function carregaCaixa(){
+  if (!SESSAO || DEMO) return;
+  try{ CAIXA = await rpc("caixa_dia", { p_token:SESSAO.token, p_data:hojeISO() }); renderCaixa(); }
+  catch(e){ $("gsCaixa").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function donut(vals, tam){
+  const tot = vals.reduce((s, v) => s + v.v, 0), r = tam / 2 - 10, C = 2 * Math.PI * r; let acc = 0;
+  const arcos = tot ? vals.filter(v => v.v > 0).map(v => { const l = C * v.v / tot, s = `<circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="${v.cor}" stroke-width="16" stroke-dasharray="${l.toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-acc).toFixed(1)}" transform="rotate(-90 ${tam/2} ${tam/2})"/>`; acc += l; return s; }).join("") : "";
+  return `<svg width="${tam}" height="${tam}" viewBox="0 0 ${tam} ${tam}" aria-hidden="true"><circle cx="${tam/2}" cy="${tam/2}" r="${r}" fill="none" stroke="var(--soft)" stroke-width="16"/>${arcos}</svg>`;
+}
+function renderCaixa(){
+  const c = CAIXA, s = c.sistema, f = c.fechamento;
+  const tot = Number(s.pix) + Number(s.cartao) + Number(s.dinheiro) + Number(s.sem);
+  const linhas = [["pix", "PIX"], ["cartao", "Cartão"], ["dinheiro", "Dinheiro"]];
+  $("gsCaixa").innerHTML = `
+    <div style="display:flex;align-items:center;gap:18px">
+      <div class="hero-anel" style="width:108px;height:108px">${donut(linhas.map(([k]) => ({ v:Number(s[k]), cor:CORES_PAG[k] })), 108)}<b style="font-size:15px;color:var(--ink)"><small style="color:var(--muted)">Total</small>${fmt(tot)}</b></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:10px">${linhas.map(([k, n]) => `<div class="lg"><span class="dot" style="background:${CORES_PAG[k]}${k === "dinheiro" ? ";border:1px solid #C9A24D" : ""}"></span><span style="flex:1">${n}</span><b>${fmt(s[k])}</b></div>`).join("")}
+      ${Number(s.sem) ? `<div class="lg muted" style="font-size:12.5px">Sem forma de pagamento: ${fmt(s.sem)}</div>` : ""}</div>
+    </div>
+    <div class="muted" style="font-size:12.5px">${s.qtd} venda${s.qtd === 1 ? "" : "s"} registrada${s.qtd === 1 ? "" : "s"} no app hoje.</div>
+    ${f ? (() => { const inf = Number(f.pix) + Number(f.cartao) + Number(f.dinheiro), dif = Math.round((inf - tot + Number(s.sem)) * 100) / 100; return `<div class="msg ${Math.abs(dif) < 0.01 ? "ok" : "err"}">Fechado por ${esc(primeiroNome(f.por || ""))} às ${new Date(f.em).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit" })} · contado ${fmt(inf)}${Math.abs(dif) < 0.01 ? " · sem diferença" : ` · diferença ${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}`}${f.obs ? `<br>${esc(f.obs)}` : ""}</div>`; })() : ""}`;
+  $("gsCaixaSt").innerHTML = f ? '<span style="color:var(--ok)">Fechado</span>' : '<span class="muted">Aberto</span>';
+  $("gsFechar").textContent = f ? "Refazer fechamento" : "Fechar caixa";
+  $("gsHist").classList.toggle("hidden", !SESSAO.admin);
+}
+$("gsFechar").onclick = () => {
+  const c = CAIXA; if (!c) return;
+  const s = c.sistema, f = c.fechamento || {};
+  const campo = (k, n) => `<label class="f">${n} <span class="muted" style="font-weight:400">· no app: ${fmt(s[k])}</span><input class="inp" id="cx_${k}" inputmode="decimal" value="${f[k] != null ? String(Number(f[k]).toFixed(2)).replace(".", ",") : ""}" placeholder="0,00"></label>`;
+  abrirModal(`<b style="font-size:18px">Fechar caixa de hoje</b>
+    <div class="muted" style="font-size:14px;margin-top:-6px">Digite o que entrou de verdade: PIX no extrato, total da maquininha e dinheiro contado na gaveta.</div><div id="cxMsg"></div>
+    ${campo("pix", "PIX")}${campo("cartao", "Cartão")}${campo("dinheiro", "Dinheiro")}
+    <div class="msg" id="cxDif"></div>
+    <label class="f">Observação<input class="inp" id="cxObs" value="${esc(f.obs || "")}" placeholder="ex.: troco de R$ 50 já tirado"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="cxOk">Fechar caixa</button></div>`);
+  const sist = Number(s.pix) + Number(s.cartao) + Number(s.dinheiro);
+  const calc = () => { const inf = ["pix", "cartao", "dinheiro"].reduce((t, k) => t + (parseMoney($("cx_" + k).value) || 0), 0), dif = Math.round((inf - sist) * 100) / 100;
+    $("cxDif").className = "msg" + (Math.abs(dif) < 0.01 ? " ok" : ""); $("cxDif").textContent = `Contado ${fmt(inf)} · no app ${fmt(sist)} · ${Math.abs(dif) < 0.01 ? "sem diferença" : `diferença ${dif > 0 ? "+" : "−"}${fmt(Math.abs(dif))}`}`; };
+  ["pix", "cartao", "dinheiro"].forEach(k => $("cx_" + k).oninput = calc); calc();
+  $("cxOk").onclick = async () => {
+    $("cxOk").disabled = true;
+    try{ CAIXA = await rpc("caixa_fechar", { p_token:SESSAO.token, p_data:hojeISO(), p_pix:parseMoney($("cx_pix").value) || 0, p_cartao:parseMoney($("cx_cartao").value) || 0, p_dinheiro:parseMoney($("cx_dinheiro").value) || 0, p_obs:$("cxObs").value }); fecharModal(); renderCaixa(); toast("Caixa fechado."); }
+    catch(e){ $("cxOk").disabled = false; $("cxMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+};
+$("gsHist").onclick = async () => {
+  abrirModal(`<b style="font-size:18px">Caixas anteriores</b><div id="hsBox"><div class="msg">Carregando…</div></div><button class="btn btn-sec" data-fechar>Fechar</button>`);
+  try{
+    const h = await rpc("caixa_historico", { p_token:SESSAO.token });
+    $("hsBox").innerHTML = h.length ? `<div class="list" style="padding:0;max-height:55vh;overflow:auto">${h.map(x => `<div class="row"><span class="grow"><span class="t" style="display:block">${dataBR(x.data)} · ${fmt(x.informado)}</span><span class="s">PIX ${fmt(x.pix)} · Cartão ${fmt(x.cartao)} · Dinheiro ${fmt(x.dinheiro)}${x.por ? " · " + esc(primeiroNome(x.por)) : ""}</span></span><span class="chip ${Math.abs(x.diferenca) < 0.01 ? "ok" : "err"}">${Math.abs(x.diferenca) < 0.01 ? "OK" : (x.diferenca > 0 ? "+" : "−") + fmt(Math.abs(x.diferenca))}</span></div>`).join("")}</div>` : '<div class="muted">Nenhum caixa fechado ainda.</div>';
+  }catch(e){ $("hsBox").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+};
+
+/* ---------- vitrine (link para as clientes) ---------- */
+const URL_VITRINE = new URL("vitrine.html", location.href.split("#")[0].split("?")[0].replace(/index\.html$/, "")).href;
+$("mn-vitrine").onclick = async () => {
+  const naVitrine = BASE.itens.filter(i => i.nv), semFoto = naVitrine.filter(i => !i.f).length;
+  abrirModal(`<b style="font-size:18px">Vitrine para clientes</b>
+    <div class="muted" style="font-size:14px;margin-top:-6px">Catálogo que as clientes abrem sem login, com o botão “Quero esse” que chama a loja no WhatsApp.</div>
+    <div class="stat"><div style="background:var(--soft)"><b>${naVitrine.length}</b><span>produtos</span></div><div style="background:var(--soft)"><b>${naVitrine.filter(promoAtiva).length}</b><span>em promoção</span></div><div style="background:${semFoto ? "var(--err-soft)" : "var(--soft)"}"><b>${semFoto}</b><span>sem foto</span></div></div>
+    ${SESSAO.admin ? `<div class="muted" style="font-size:13px">Para colocar um produto, abra-o em Consultar e ligue “Mostrar na vitrine”.</div>
+      <div id="vtMsg"></div><label class="f">WhatsApp da loja (recebe os pedidos)<input class="inp" id="vtWhats" type="tel" inputmode="tel" placeholder="(89) 9 9999-9999"></label>
+      <button class="btn btn-sec" id="vtSalvar">Salvar WhatsApp</button>` : ""}
+    <div class="g card" style="font-size:13px;word-break:break-all;border-radius:16px">${esc(URL_VITRINE)}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-pri" style="flex:1;min-width:140px" id="vtShare">${ic("share", 18)}Mandar link</button>
+      <a class="btn btn-sec" style="flex:1;min-width:140px" href="${esc(URL_VITRINE)}" target="_blank" rel="noopener">Abrir vitrine</a>
+    </div>
+    <button class="btn btn-sec" data-fechar>Fechar</button>`);
+  $("vtShare").onclick = async () => {
+    const txt = "Confira a vitrine da Lilac&Co 💜 " + URL_VITRINE;
+    if (navigator.share){ try{ await navigator.share({ title:"Vitrine Lilac&Co", text:"Confira a vitrine da Lilac&Co 💜", url:URL_VITRINE }); return; }catch(e){ return; } }
+    try{ await navigator.clipboard.writeText(txt); toast("Link copiado."); }catch(e){ abreWhats(null, txt); }
+  };
+  if (SESSAO.admin){
+    try{ const cfg = await rpc("config_loja", { p_token:SESSAO.token }); if ($("vtWhats") && cfg.whatsLoja) $("vtWhats").value = fmtWhats(cfg.whatsLoja); }catch(e){}
+    $("vtSalvar").onclick = async () => {
+      try{ const w = await rpc("admin_salvar_whats_loja", { p_token:SESSAO.token, p_whatsapp:$("vtWhats").value }); $("vtMsg").innerHTML = `<div class="msg ok">${w ? "WhatsApp da loja salvo." : "WhatsApp removido: a vitrine fica sem o botão “Quero esse”."}</div>`; }
+      catch(e){ $("vtMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+    };
+  }
+};
+
+/* ---------- novidades do app (aparece uma vez a cada versão) ---------- */
+const NOVIDADES = { versao:4, cartoes:[
+  { icon:"sparkle", t:"Bem-vinda ao app da Lilac&Co", p:"Tudo da loja num lugar só: consulta de preço, sacola, clientes, encomendas, metas e caixa." },
+  { icon:"scan", t:"Consultar", p:"Busque pelo nome ou código, ou toque no leitor e aponte para o código de barras da embalagem. Fotografe os produtos: a equipe toda passa a ver." },
+  { icon:"bag", t:"Sacola", p:"Ponha os produtos na sacola, escolha a cliente, dê desconto e mande pelo WhatsApp (texto ou imagem). Depois registre a venda." },
+  { icon:"users", t:"Clientes e encomendas", p:"Ficha com aniversário, tom de pele e histórico. Encomendas ao fornecedor com aviso de chegada pelo WhatsApp." },
+  { icon:"chart", t:"Metas e caixa", p:"No Início, o anel mostra a meta do mês. Em Menu › Metas e caixa você vê a semana e fecha o caixa do dia." },
+  { icon:"store", t:"Vitrine para clientes", p:"Um catálogo sem login com os produtos escolhidos pela Laís. Mande o link em Menu › Vitrine para clientes." }
+]};
+function mostraNovidades(){
+  let k = 0;
+  const pinta = () => {
+    const c = NOVIDADES.cartoes[k], ult = k === NOVIDADES.cartoes.length - 1;
+    abrirModal(`<div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding-top:6px">
+      <div style="width:72px;height:72px;border-radius:24px;background:linear-gradient(160deg,#7B6CD2,#5A4AAD);color:#fff;display:flex;align-items:center;justify-content:center">${ic(c.icon, 34)}</div>
+      <b style="font-size:20px">${esc(c.t)}</b><p class="muted" style="margin:0;font-size:15px;line-height:1.45">${esc(c.p)}</p>
+      <div style="display:flex;gap:6px" aria-hidden="true">${NOVIDADES.cartoes.map((_, i) => `<span style="width:${i === k ? 18 : 7}px;height:7px;border-radius:4px;background:${i === k ? "var(--brand)" : "var(--soft)"}"></span>`).join("")}</div></div>
+      <div style="display:flex;gap:10px">${k ? '<button class="btn btn-sec" style="flex:1" id="nvVolta">Voltar</button>' : '<button class="btn btn-sec" style="flex:1" id="nvPula">Pular</button>'}<button class="btn btn-pri" style="flex:1" id="nvVai">${ult ? "Começar" : "Próximo"}</button></div>`);
+    const fim = () => { localStorage.setItem("lilac_novidades", NOVIDADES.versao); fecharModal(); };
+    $("nvVai").onclick = () => { if (ult) fim(); else { k++; pinta(); } };
+    if ($("nvVolta")) $("nvVolta").onclick = () => { k--; pinta(); };
+    if ($("nvPula")) $("nvPula").onclick = fim;
+  };
+  pinta();
+}
+$("mn-novidades").onclick = mostraNovidades;
+
+/* =========================================================
    INÍCIO DO APP
    ========================================================= */
 async function entrarNoApp(){
@@ -1917,6 +2163,7 @@ async function entrarNoApp(){
   await carregaBaseLocal();
   ir(location.hash.slice(1) || "inicio", true);
   confereSessao();
+  if ((+localStorage.getItem("lilac_novidades") || 0) < NOVIDADES.versao) setTimeout(() => { if (SESSAO && $("modal").classList.contains("hidden")) mostraNovidades(); }, 2200);
 }
 
 let instalarEvt = null;
