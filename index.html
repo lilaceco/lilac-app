@@ -27,7 +27,7 @@
 :root{
   --bg:#F7F2FB; --ink:#241A36; --muted:#6B607E; --line:rgba(91,63,176,.12);
   --glass:rgba(255,255,255,.62); --glass-b:rgba(255,255,255,.9); --glass-shadow:0 8px 24px rgba(91,63,176,.08);
-  --brand:#5B3FB0; --brand-ink:#fff; --brand-2:#8B6CD9; --soft:#E9E1FB; --soft-ink:#4A3296;
+  --brand:#7B4AA6; --brand-ink:#fff; --brand-2:#7B6CD2; --soft:#EFE6F8; --soft-ink:#5E3790;
   --nude:#F8E1D8; --nude-ink:#8A4B39; --gold:#C9A24D; --gold-soft:#F3EBD6; --gold-ink:#6E5016;
   --dark:#241A36; --dark-ink:#fff; --dark-muted:#D9CFEA;
   --ok:#1F5E3A; --ok-soft:#DDF0E4; --err:#A12C40; --err-soft:#F9DDE2;
@@ -37,7 +37,7 @@
 [data-theme="dark"]{
   --bg:#120D1C; --ink:#F1ECF8; --muted:#B3A8C6; --line:rgba(255,255,255,.08);
   --glass:rgba(38,28,58,.55); --glass-b:rgba(255,255,255,.08); --glass-shadow:0 8px 24px rgba(0,0,0,.3);
-  --brand:#7A5AD0; --brand-ink:#fff; --brand-2:#9C80E3; --soft:#2C2244; --soft-ink:#CDBDF5;
+  --brand:#8E5FC0; --brand-ink:#fff; --brand-2:#8D80DC; --soft:#2E2244; --soft-ink:#D7C2F0;
   --nude:#3A2630; --nude-ink:#F0C3B3; --gold:#C9A24D; --gold-soft:#3A3020; --gold-ink:#E8C77E;
   --dark:#2A2040; --dark-ink:#fff; --dark-muted:#CFC4E3;
   --ok:#8FD6A9; --ok-soft:#1C3326; --err:#F4A3B1; --err-soft:#3D1D25;
@@ -86,7 +86,25 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:60
 #viewLogin{position:relative;z-index:1;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:32px 20px calc(32px + env(safe-area-inset-bottom))}
 .login-box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:22px}
 .brand{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
-.brand-mark{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#8B6CD9,#5B3FB0);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:30px;box-shadow:0 14px 30px rgba(91,63,176,.35)}
+.brand-mark{width:76px;height:76px;border-radius:24px;background:linear-gradient(160deg,#7B6CD2,#5A4AAD);display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(90,74,173,.35)}
+.brand-mark img{width:62%;height:62%;object-fit:contain}
+.logo-img{width:min(260px,72vw);height:auto;display:block}
+.logo-img.escuro{display:none}
+[data-theme="dark"] .logo-img.claro{display:none}
+[data-theme="dark"] .logo-img.escuro{display:block}
+
+/* abertura animada */
+#abertura{position:fixed;inset:0;z-index:200;background:linear-gradient(160deg,#7B6CD2,#5A4AAD);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:opacity .45s ease, visibility .45s}
+#abertura.sai{opacity:0;visibility:hidden}
+#abertura .peca{position:relative;width:min(300px,74vw);aspect-ratio:900/372}
+#abertura .peca img{position:absolute;inset:0;width:100%;height:100%}
+#abertura .ab-flor{clip-path:inset(0 0 48% 0);transform-origin:50% 26%;animation:abFlor .9s cubic-bezier(.2,1.4,.4,1) both}
+#abertura .ab-nome{clip-path:inset(60% 0 0 0);animation:abNome .7s ease .55s both}
+#abertura .brilho{position:absolute;left:50%;top:26%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 18px 8px rgba(255,255,255,.8);opacity:0;animation:abBrilho .9s ease .45s both}
+@keyframes abFlor{from{opacity:0;transform:scale(.35) rotate(-90deg)}to{opacity:1;transform:none}}
+@keyframes abNome{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes abBrilho{0%{opacity:0;transform:scale(.2)}40%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(.6)}}
+@media (prefers-reduced-motion:reduce){#abertura .ab-flor,#abertura .ab-nome{animation:none}#abertura .brilho{display:none}}
 .brand h1{margin:0;font-family:'DM Serif Display',serif;font-weight:400;font-size:38px;letter-spacing:-.5px}
 .brand p{margin:0;color:var(--muted);font-size:15px}
 .login-card{border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:14px}
@@ -208,6 +226,22 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 </style>
 </head>
 <body>
+<div id="abertura" aria-hidden="true">
+  <div class="peca">
+    <img class="ab-flor" src="img/logo-branco.png" alt="">
+    <img class="ab-nome" src="img/logo-branco.png" alt="">
+    <span class="brilho"></span>
+  </div>
+</div>
+<script>
+/* abertura: aparece ao abrir o app, some sozinha em ~1,8 s ou com um toque */
+(function(){
+  var el = document.getElementById("abertura"), t;
+  function fecha(){ clearTimeout(t); el.classList.add("sai"); setTimeout(function(){ el.remove(); }, 500); }
+  el.addEventListener("click", fecha);
+  t = setTimeout(fecha, matchMedia("(prefers-reduced-motion: reduce)").matches ? 700 : 1800);
+})();
+</script>
 <div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
 
 <!-- =================== LOGIN =================== -->
@@ -216,8 +250,9 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
   <div class="login-box">
     <div class="demo-banner hidden" data-demo>Modo demonstração · banco ainda não conectado</div>
     <div class="brand">
-      <div class="brand-mark">L</div>
-      <h1>Lilac&amp;Co</h1>
+      <h1 class="sr">Lilac&amp;Co</h1>
+      <img class="logo-img claro" src="img/logo.png" alt="" width="900" height="372">
+      <img class="logo-img escuro" src="img/logo-branco.png" alt="" width="900" height="372">
       <p>Maquiagem e acessórios · app da equipe</p>
     </div>
     <div id="lgMsg" aria-live="polite"></div>
@@ -254,7 +289,7 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 <!-- =================== APP =================== -->
 <div id="appShell" class="hidden">
   <aside class="side g" aria-label="Menu">
-    <div class="logo"><div class="brand-mark">L</div><b>Lilac&amp;Co</b></div>
+    <div class="logo"><div class="brand-mark"><img src="img/flor-branca.png" alt=""></div><b>Lilac&amp;Co</b></div>
     <div id="sideNav" style="display:flex;flex-direction:column;gap:6px"></div>
     <div class="spacer"></div>
     <button id="sideTema" type="button"></button>

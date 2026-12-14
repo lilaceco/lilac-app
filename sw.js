@@ -2,8 +2,9 @@
    Rede primeiro: quando há internet, sempre pega a versão nova do site
    (as atualizações chegam sozinhas). Sem internet, abre a última cópia salva.
    As chamadas ao Supabase nunca passam pelo cache. */
-const CACHE = "lilac-v2";
-const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-180.png"];
+const CACHE = "lilac-v3";
+const BASE = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-180.png",
+  "img/logo.png", "img/logo-branco.png", "img/flor-branca.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(BASE)).then(() => self.skipWaiting()));
