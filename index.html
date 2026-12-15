@@ -215,6 +215,50 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 @keyframes laser{0%,100%{transform:translateY(-36px)}50%{transform:translateY(36px)}}
 #scanner .dica{position:absolute;top:calc(28px + env(safe-area-inset-top));left:20px;right:20px;color:#fff;text-align:center;font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 #scanner .barra{position:absolute;left:0;right:0;bottom:calc(28px + env(safe-area-inset-bottom));display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:0 16px}
+/* promoções */
+.promo-ic{width:46px;height:46px;border-radius:23px;background:var(--gold-soft);color:var(--gold-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pr-mes{font-size:12.5px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;color:var(--brand)}
+[data-theme="dark"] .pr-mes{color:var(--brand-2)}
+.pr-grupo{border-radius:26px;overflow:hidden}
+.pr-cab{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;background:none;cursor:pointer;text-align:left;color:var(--ink)}
+.pr-cab .ic{width:44px;height:44px;border-radius:22px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pr-cab b{display:block;font-size:16px;letter-spacing:.4px;text-transform:uppercase}
+.pr-cab .seta{transition:transform .2s;transform:rotate(90deg);display:flex}
+.pr-grupo.aberto .pr-cab .seta{transform:rotate(-90deg)}
+.pr-itens{display:none;border-top:1px solid var(--line)}
+.pr-grupo.aberto .pr-itens{display:block}
+.pr-item{width:100%;display:flex;flex-direction:column;gap:6px;padding:12px 18px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.pr-item:last-child{border-bottom:0}
+.pr-item .l1{display:flex;gap:8px;align-items:baseline;min-width:0}
+.pr-item .cod{font-size:12px;color:var(--muted);flex-shrink:0}
+.pr-item .nm{font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.pr-item .l2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pr-item .de{font-size:13px;color:var(--muted);text-decoration:line-through}
+.pr-item .por{font-size:17px;font-weight:800;color:var(--brand)}
+[data-theme="dark"] .pr-item .por{color:var(--brand-2)}
+.pct{display:inline-flex;align-items:center;height:24px;padding:0 9px;border-radius:12px;background:var(--gold);color:#241A36;font-size:12.5px;font-weight:800}
+.pr-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 22px;background:linear-gradient(150deg,#8A5BC4,#5A4AAD);color:#fff}
+.pr-hero .de{font-size:15px;opacity:.9}
+.pr-hero .rot{font-size:13px;font-weight:800;letter-spacing:1.4px;color:#F3D58B;margin-top:6px}
+.pr-hero .preco{font-size:52px;font-weight:800;line-height:1;margin-top:4px}
+.pr-hero .preco small{font-size:22px;margin-right:4px}
+.pr-hero .off{position:absolute;top:16px;right:16px;background:var(--gold);color:#241A36;border-radius:18px;padding:8px 14px;text-align:center;transform:rotate(-4deg);font-weight:800;font-size:28px;line-height:1}
+.pr-hero .off small{display:block;font-size:11px;letter-spacing:1px}
+.pr-eco{border-radius:18px;padding:12px;text-align:center;font-weight:700;background:var(--gold-soft);color:var(--gold-ink)}
+.pr-selo{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 14px;border-radius:15px;background:var(--gold);color:#241A36;font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;align-self:flex-start}
+.btn-ouro{background:var(--gold);color:#241A36}
+/* importação */
+.imp-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.imp-card{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:22px;border:2px dashed transparent;text-align:left;cursor:pointer;color:var(--ink)}
+.imp-card.arrastando{border-color:var(--brand-2)}
+.imp-card .ic{width:42px;height:42px;border-radius:21px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center}
+.imp-card b{font-size:15.5px}
+.imp-card .s{font-size:12.5px;color:var(--muted)}
+.imp-card[aria-disabled="true"]{opacity:.55;cursor:default}
+/* aniversariantes */
+.an-dia{width:46px;height:46px;border-radius:23px;background:var(--gold-soft);color:var(--gold-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;line-height:1}
+.an-dia small{font-size:9.5px;font-weight:700;letter-spacing:.5px}
+.an-ok .an-dia{background:var(--ok-soft);color:var(--ok)}
 /* escala e saudação do turno */
 .tn-ic{width:46px;height:46px;border-radius:23px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .tn-ic.folga{background:var(--nude);color:var(--nude-ink)}
@@ -391,7 +435,14 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
           <button class="link" type="button" data-go="clientes" style="padding:4px">Ver clientes</button>
         </div>
         <div id="ini-aniv-lista" style="display:flex;gap:6px;overflow-x:auto;scrollbar-width:none"></div>
+        <button class="msg hidden" type="button" id="ini-aniv-resp" data-go="clientes" style="width:100%;border:0;text-align:left;cursor:pointer;margin-top:12px"></button>
       </div>
+
+      <button class="g card hidden" type="button" id="ini-promo" data-go="promos" style="display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%;color:var(--ink)">
+        <span class="promo-ic" aria-hidden="true" data-icon="tag"></span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px" id="ini-promo-t"></b><span class="muted" style="font-size:13px" id="ini-promo-s"></span></span>
+        <span data-icon="chev" aria-hidden="true"></span>
+      </button>
 
       <div class="grid2">
         <button class="tile g" type="button" data-go="consultar">
@@ -491,11 +542,26 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <h1 class="title" style="flex:1">Clientes</h1>
         <button class="btn btn-pri btn-sm" type="button" id="clNova"><span data-icon="plus"></span>Nova</button>
       </div>
-      <div class="search">
-        <label class="g"><span data-icon="search"></span><span class="sr">Buscar cliente</span><input id="clQ" type="search" placeholder="Nome ou WhatsApp" autocomplete="off" enterkeyhint="search"></label>
+      <div class="seg hidden" role="tablist" aria-label="Lista de clientes" id="clAbas">
+        <button type="button" role="tab" data-ab="todas" class="on" aria-selected="true">Todas</button>
+        <button type="button" role="tab" data-ab="aniv" aria-selected="false">Aniversariantes</button>
       </div>
-      <div id="clInfo" class="muted" style="font-size:13px;margin:0 4px"></div>
-      <div id="clLista"></div>
+      <div id="clTodas" style="display:flex;flex-direction:column;gap:16px">
+        <div class="search">
+          <label class="g"><span data-icon="search"></span><span class="sr">Buscar cliente</span><input id="clQ" type="search" placeholder="Nome ou WhatsApp" autocomplete="off" enterkeyhint="search"></label>
+        </div>
+        <div id="clInfo" class="muted" style="font-size:13px;margin:0 4px"></div>
+        <div id="clLista"></div>
+      </div>
+      <div id="clAniv" class="hidden" style="display:flex;flex-direction:column;gap:16px">
+        <div class="g card" style="display:flex;align-items:center;gap:10px;padding:10px">
+          <button class="icon-btn" type="button" id="anAnt" aria-label="Mês anterior"><span data-icon="back"></span></button>
+          <b style="flex:1;text-align:center;font-size:17px" id="anMes"></b>
+          <button class="icon-btn" type="button" id="anProx" aria-label="Próximo mês" style="transform:scaleX(-1)"><span data-icon="back"></span></button>
+        </div>
+        <div id="anCfg"></div>
+        <div id="anLista"></div>
+      </div>
     </div>
 
     <!-- Ficha da cliente -->
@@ -555,6 +621,36 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div id="enLista"></div>
     </div>
 
+    <!-- Promoções ativas -->
+    <div class="view hidden" id="v-promos">
+      <div>
+        <div class="pr-mes" id="prMes"></div>
+        <h1 class="title" style="margin-top:2px">Promoções ativas</h1>
+        <div class="muted" style="font-size:14px;margin-top:4px" id="prResumo"></div>
+      </div>
+      <div class="search">
+        <label class="g"><span data-icon="search"></span><span class="sr">Buscar promoção</span><input id="prQ" type="search" placeholder="Buscar por nome ou código" autocomplete="off"></label>
+        <button class="scan-btn" type="button" id="prScan" aria-label="Ler código de barras"><span data-icon="scan"></span></button>
+      </div>
+      <div id="prLista" style="display:flex;flex-direction:column;gap:12px"></div>
+      <button class="btn btn-sec hidden" type="button" id="prImportar" data-go="importar"><span data-icon="upload"></span>Importar tabloide</button>
+    </div>
+
+    <!-- Central de importação -->
+    <div class="view hidden" id="v-importar">
+      <div class="top">
+        <button class="icon-btn g" type="button" data-go="menu" aria-label="Voltar ao menu"><span data-icon="back"></span></button>
+        <h1 class="title" style="font-size:30px;flex:1">Importar arquivos</h1>
+      </div>
+      <div class="muted" style="font-size:14px;margin:-6px 4px 0">Escolha o arquivo ou arraste para cima do cartão. Antes de gravar, o app mostra uma prévia para conferir.</div>
+      <div class="imp-grade" id="imGrade"></div>
+      <div class="g card" style="display:flex;flex-direction:column;gap:8px">
+        <div class="h3">Últimas importações</div>
+        <div id="imHist" class="list" style="padding:0"><div class="msg">Carregando…</div></div>
+      </div>
+      <input type="file" id="imArq" class="sr" tabindex="-1">
+    </div>
+
     <!-- Escala e folgas -->
     <div class="view hidden" id="v-escala">
       <h1 class="title">Escala</h1>
@@ -609,6 +705,8 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="row" type="button" data-go="gestao"><span class="ic" data-icon="chart"></span><span class="grow"><span class="t" style="display:block" id="mn-gestao-t">Metas e caixa</span><span class="s" id="mn-gestao-s">Vendas da semana, metas e fechamento do dia</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-vitrine"><span class="ic" data-icon="store"></span><span class="grow"><span class="t" style="display:block">Vitrine para clientes</span><span class="s">Link do catálogo para mandar às clientes</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
+        <button class="row hidden" type="button" id="mn-importar" data-go="importar"><span class="ic" data-icon="upload"></span><span class="grow"><span class="t" style="display:block">Importar arquivos</span><span class="s">Vendas, produtos, tabloide, escala, folgas e meta</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" data-go="promos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Promoções ativas</span><span class="s">Produtos em promoção, por tabloide</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="escala"><span class="ic" data-icon="calendar"></span><span class="grow"><span class="t" style="display:block">Escala e folgas</span><span class="s">Quem trabalha em cada dia e os horários</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="validades"><span class="ic" data-icon="clock"></span><span class="grow"><span class="t" style="display:block">Validades</span><span class="s">Produtos perto de vencer, baixas e relatório</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
@@ -627,6 +725,11 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="icon-btn g" type="button" data-go="menu" aria-label="Voltar ao menu"><span data-icon="back"></span></button>
         <h1 class="title" style="font-size:30px;flex:1">Equipe</h1>
         <button class="btn btn-pri btn-sm" type="button" id="eq-novo"><span data-icon="plus"></span>Nova</button>
+      </div>
+      <div class="g card" style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px"><span class="ic" style="width:38px;height:38px;border-radius:19px;background:var(--gold-soft);color:var(--gold-ink);display:flex;align-items:center;justify-content:center" data-icon="cake"></span>
+          <span style="flex:1"><b style="display:block;font-size:15.5px">Aniversariantes do mês</b><span class="muted" style="font-size:12.5px">Quem cuida das clientes aniversariantes em cada mês, e o mimo</span></span></div>
+        <div id="eq-aniv" class="list" style="padding:0"></div>
       </div>
       <div id="eq-lista"><div class="msg">Carregando…</div></div>
     </div>
@@ -659,7 +762,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 4 · v5";
+const VERSAO = "Fase 5 · v1";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -908,13 +1011,14 @@ function montaNav(){
 }
 function ir(aba, semHistorico){
   if (!document.getElementById("v-" + aba)) aba = "inicio";
-  if ((aba === "equipe" || aba === "produtos") && !(SESSAO && SESSAO.admin)) aba = "menu";
+  if ((aba === "produtos" || aba === "importar") && !(SESSAO && SESSAO.admin)) aba = "menu";
+  if (aba === "equipe" && !(SESSAO && (SESSAO.admin || SESSAO.gerente))) aba = "menu";
   if (aba === "produto" && !PROD) aba = "consultar";
   if (aba === "cliente" && !CLIENTE) aba = "clientes";
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu", promos:"consultar", importar:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -926,6 +1030,9 @@ function ir(aba, semHistorico){
   if (aba === "gestao"){ carregaPainel(); carregaCaixa(); }
   if (aba === "validades") carregaValidades();
   if (aba === "escala") carregaEscala();
+  if (aba === "promos") renderPromos();
+  if (aba === "importar") renderImportar();
+  if (aba === "inicio") atualizaCardPromo();
   if (aba === "inicio") carregaTurno();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
@@ -961,7 +1068,8 @@ function preencheUsuario(){
   $("mn-nome").textContent = SESSAO.nome || ""; $("mn-user").textContent = "@" + (SESSAO.usuario || "");
   $("mn-perfil").textContent = SESSAO.admin ? "Administradora" : "Vendedora";
   $("mn-perfil").className = "chip " + (SESSAO.admin ? "gold" : "lil");
-  $("mn-equipe").classList.toggle("hidden", !SESSAO.admin);
+  $("mn-equipe").classList.toggle("hidden", !(SESSAO.admin || SESSAO.gerente));
+  $("mn-importar").classList.toggle("hidden", !SESSAO.admin);
   $("mn-produtos").classList.toggle("hidden", !SESSAO.admin);
   const p = SESSAO.admin ? (SESSAO.pendentes || 0) : 0;
   $("ini-pend").classList.toggle("hidden", !p);
@@ -998,6 +1106,9 @@ $("mn-instalar").onclick = () => abrirModal(`<b style="font-size:18px">Instalar 
 let EQUIPE = [];
 async function carregaEquipe(){
   const box = $("eq-lista");
+  renderEqAniv();
+  $("eq-novo").classList.toggle("hidden", !SESSAO.admin);
+  if (!SESSAO.admin){ box.innerHTML = ""; return; }   // a gerente só define as aniversariantes do mês
   try{
     [EQUIPE, PESSOAS] = await Promise.all([rpc("admin_listar_equipe", { p_token:SESSAO.token }), rpc("pessoas_listar", { p_token:SESSAO.token }).catch(() => [])]);
     const pend = EQUIPE.filter(c => !c.aprovado), ok = EQUIPE.filter(c => c.aprovado);
@@ -1135,9 +1246,9 @@ function nomeBonito(s){
 }
 
 function prepItem(a){
-  const [c, r, d, p, pp, pi, pf, f, nv] = a;
+  const [c, r, d, p, pp, pi, pf, f, nv, pn] = a;
   const D = strip(d).toUpperCase();
-  const it = { c:String(c), r:r ? String(r) : "", d:String(d || ""), p:p == null ? null : Number(p), pp:pp == null ? null : Number(pp), pi:pi || null, pf:pf || null, f:!!f, nv:!!nv, s:strip(d), cat:categoria(D) };
+  const it = { c:String(c), r:r ? String(r) : "", d:String(d || ""), p:p == null ? null : Number(p), pp:pp == null ? null : Number(pp), pi:pi || null, pf:pf || null, f:!!f, nv:!!nv, pn:pn || null, s:strip(d), cat:categoria(D) };
   const m = it.s.match(/^(.*?)[\s-]+(cor|tom)\s*([\w.]+)$/);
   if (m){ it.vb = m[1].trim(); it.vl = nomeBonito(m[2] + " " + m[3]); }
   return it;
@@ -1195,11 +1306,13 @@ function renderBaseInfo(){
   const n = BASE.itens.length;
   $("baseInfo").textContent = n ? `${n.toLocaleString("pt-BR")} produtos · lista de ${BASE.baseAt ? new Date(BASE.baseAt).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" }) : "—"}` : "Nenhum produto na lista ainda.";
   $("ini-base").textContent = n ? `${n.toLocaleString("pt-BR")} produtos · código, leitor ou nome` : "Preço pelo código, leitor ou nome";
+  atualizaCardPromo();
+  if (ABA === "promos") renderPromos();
 }
 $("btnAtualizaBase").onclick = () => sincronizaBase(true);
 async function apagaDadosLocais(){
   BASE = { baseAt:null, itens:[] }; indexa(); PROD = null;
-  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; PAINEL = null; CAIXA = null; TURNO = null; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
+  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; PAINEL = null; CAIXA = null; TURNO = null; AN_CFG = null; AN_LISTA = []; AN_PER = null; CL_ABA = "todas"; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
   atualizaBadgeSacola();
   await idbLimpa();
 }
@@ -1445,7 +1558,7 @@ $("arqLista").onchange = async e => {
   if (!f) return;
   $("impBox").innerHTML = '<div class="msg">Lendo a lista…</div>';
   try{
-    IMPORT = await lerLista(f);
+    IMPORT = await lerLista(f); IMPORT.arquivo = f.name;
     const L = IMPORT.itens, comRef = L.filter(i => i.r && normCod(i.r) !== normCod(i.c)).length, semPreco = L.filter(i => i.p == null).length;
     const repetidos = L.length - new Set(L.map(i => i.c)).size;
     $("impBox").innerHTML = `<div class="g card" style="display:flex;flex-direction:column;gap:12px">
@@ -1465,11 +1578,13 @@ $("arqLista").onchange = async e => {
 };
 async function publicaLista(){
   const b = $("impOk"); b.disabled = true; b.textContent = "Publicando…";
+  const arqPub = IMPORT.arquivo || "";
   try{
     const r = await rpc("admin_importar_produtos", { p_token:SESSAO.token, p_itens:IMPORT.itens.map(i => ({ c:i.c, r:i.r, d:i.d, p:i.p })) });
     IMPORT = null;
     await sincronizaBase(true);
-    $("impBox").innerHTML = `<div class="msg ok">Lista publicada: ${r.total.toLocaleString("pt-BR")} produtos (${r.novos} novos, ${r.alterados} alterados${r.desativados ? `, ${r.desativados} saíram da lista` : ""}). Os celulares da equipe atualizam sozinhos.</div>`;
+    logImport("Lista de produtos", arqPub, `${r.total} produtos · ${r.novos} novos · ${r.alterados} alterados`);
+    $("impBox").innerHTML = `<div class="msg ok">Lista publicada:${r.total.toLocaleString("pt-BR")} produtos (${r.novos} novos, ${r.alterados} alterados${r.desativados ? `, ${r.desativados} saíram da lista` : ""}). Os celulares da equipe atualizam sozinhos.</div>`;
   }catch(e){ b.disabled = false; b.textContent = "Publicar no app"; $("impBox").insertAdjacentHTML("beforeend", `<div class="msg err" style="margin-top:10px">${esc(msgErro(e))}</div>`); }
 }
 
@@ -1736,7 +1851,8 @@ function registraVenda(){
   $("rvOk").onclick = async () => {
     if (!SACOLA.pagamento) return $("rvMsg").innerHTML = '<div class="msg err">Escolha a forma de pagamento.</div>';
     $("rvOk").disabled = true;
-    try{ await gravaPedido("venda"); fecharModal(); SACOLA = sacolaNova(); salvaSacola(); renderSacola(); toast("Venda registrada. Sacola pronta para a próxima cliente."); }
+    const cliVenda = SACOLA.cliente;
+    try{ await gravaPedido("venda"); fecharModal(); SACOLA = sacolaNova(); salvaSacola(); renderSacola(); toast("Venda registrada. Sacola pronta para a próxima cliente."); perguntaAniversario(cliVenda); }
     catch(e){ $("rvOk").disabled = false; $("rvMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
   };
 }
@@ -1835,6 +1951,8 @@ $("sqImagem").onclick = async () => {
 
 /* ---------- clientes ---------- */
 async function carregaClientes(){
+  confereAbaAniv();
+  if (CL_ABA === "aniv") carregaAniv();
   if (!CLIENTES.length) $("clLista").innerHTML = '<div class="msg">Carregando…</div>';
   try{ CLIENTES = await rpc("clientes_listar", { p_token:SESSAO.token }); renderClientes(); }
   catch(e){ $("clLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
@@ -2082,7 +2200,13 @@ async function carregaResumo(){
   try{
     const r = await rpc("resumo_inicio", { p_token:SESSAO.token });
     const an = r.aniversariantes || [];
-    $("ini-aniv").classList.toggle("hidden", !an.length);
+    const am = r.aniv_mes;
+    $("ini-aniv").classList.toggle("hidden", !an.length && !(am && am.total));
+    $("ini-aniv-lista").classList.toggle("hidden", !an.length);
+    $("ini-aniv-resp").classList.toggle("hidden", !(am && am.total));
+    if (am && am.total) $("ini-aniv-resp").innerHTML = `${am.responsavel ? "<b>Você cuida das aniversariantes deste mês.</b> " : "Aniversariantes do mês: "}${am.contatadas} de ${am.total} contatadas · toque para ver a lista`;
+    if (am && am.total && !an.length) $("ini-aniv").querySelector(".h3").textContent = "Aniversariantes do mês";
+    else $("ini-aniv").querySelector(".h3").textContent = "Aniversariantes da semana";
     const hoje = hojeISO();
     $("ini-aniv-lista").innerHTML = an.map(a => `<button class="aniv" type="button" data-cli="${a.id}"><span class="mini-av">${esc(iniciais(a.nome))}</span><span style="font-size:12px;font-weight:600;max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(primeiroNome(a.nome))}</span><span class="muted" style="font-size:11px">${a.em === hoje ? "Hoje" : new Date(a.em + "T12:00:00").toLocaleDateString("pt-BR", { weekday:"short", day:"numeric" }).replace(".", "")}</span></button>`).join("");
     avisoValidades(r);
@@ -2283,7 +2407,9 @@ $("mn-vitrine").onclick = async () => {
 };
 
 /* ---------- novidades do app (aparece uma vez a cada versão) ---------- */
-const NOVIDADES = { versao:6, cartoes:[
+const NOVIDADES = { versao:7, cartoes:[
+  { icon:"tag", t:"Novo: Promoções ativas", p:"Todas as promoções separadas por tabloide, com o preço De/Por e o desconto. Toque num produto para ver em destaque, pôr na sacola ou ler o próximo código." },
+  { icon:"cake", t:"Novo: Aniversariantes do mês", p:"A responsável do mês vê em Clientes › Aniversariantes quem faz aniversário, manda a mensagem com o mimo pelo WhatsApp e marca quem já foi contatada." },
   { icon:"calendar", t:"Novo: seu horário no Início", p:"O app mostra se hoje é sua folga, o seu horário e quanto falta para o intervalo e a saída, além da sua meta da semana. A escala completa fica em Menu › Escala e folgas." },
   { icon:"clock", t:"Novo: Validades", p:"Bipe o produto, digite a validade (mês/ano) e a quantidade. O app mostra o que vence em 30, 60 e 90 dias, o valor em risco, e você dá baixa com o motivo. Fica em Menu › Validades." },
   { icon:"sparkle", t:"Bem-vinda ao app da Lilac&Co", p:"Tudo da loja num lugar só: consulta de preço, sacola, clientes, encomendas, metas e caixa." },
@@ -2372,11 +2498,358 @@ $("arqVendas").onchange = async e => {
         const itens = rel.itens.map((i, k) => ({ nome:i.nome, qtd:i.qtd, valor:i.valor, pessoa_id: +document.querySelector(`[data-iv="${k}"]`).value || null }));
         await rpc("admin_importar_vendas", { p_token:SESSAO.token, p_periodo:rel.periodo, p_data:rel.data, p_emitido:rel.emitido, p_itens:itens });
         fecharModal(); toast(`Vendas importadas: ${fmt(rel.total)}.`); carregaPainel();
+        logImport("Vendas do Softcom", f.name, `até ${dataBR(rel.data)} · ${fmt(rel.total)}`); if (ABA === "importar") renderImportar();
       }catch(err){ $("ivOk").disabled = false; $("ivMsg").innerHTML = `<div class="msg err">${esc(msgErro(err))}</div>`; }
     };
   }catch(err){ toast(msgErro(err)); }
 };
 $("gsImportar").onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); $("arqVendas").click(); } };
+
+/* =========================================================
+   PROMOÇÕES ATIVAS (agrupadas por tabloide)
+   ========================================================= */
+let PR_ABERTOS = new Set();
+const itensPromo = () => BASE.itens.filter(promoAtiva);
+const pctOff = i => i.p ? Math.round((1 - i.pp / i.p) * 100) : 0;
+const num2 = v => Number(v).toLocaleString("pt-BR", { minimumFractionDigits:2, maximumFractionDigits:2 });
+function gruposPromo(l){ const g = new Map(); l.forEach(i => { const k = i.pn || "Promoções avulsas"; if (!g.has(k)) g.set(k, []); g.get(k).push(i); }); return g; }
+function atualizaCardPromo(){
+  const l = itensPromo(); if (!$("ini-promo")) return;
+  $("ini-promo").classList.toggle("hidden", !l.length);
+  if (!l.length) return;
+  const fim = l.reduce((m, i) => i.pf && i.pf > m ? i.pf : m, ""), ng = gruposPromo(l).size;
+  $("ini-promo-t").textContent = `${l.length} produto${l.length > 1 ? "s" : ""} em promoção`;
+  $("ini-promo-s").textContent = `${ng} tabloide${ng > 1 ? "s" : ""}${fim ? " · válidas até " + dataBR(fim).slice(0, 5) : ""}`;
+}
+function renderPromos(){
+  const l = itensPromo(), q = $("prQ").value.trim(), tk = strip(q).split(/\s+/).filter(Boolean), ex = q ? achaCodigo(q) : null;
+  $("prMes").textContent = new Date(hojeISO() + "T12:00:00").toLocaleDateString("pt-BR", { month:"long", year:"numeric" });
+  $("prImportar").classList.toggle("hidden", !SESSAO.admin);
+  const todos = gruposPromo(l), fim = l.reduce((m, i) => i.pf && i.pf > m ? i.pf : m, "");
+  $("prResumo").textContent = l.length ? `${l.length} produto${l.length > 1 ? "s" : ""} em ${todos.size} tabloide${todos.size > 1 ? "s" : ""}${fim ? " · válidas até " + dataBR(fim).slice(0, 5) : ""}` : "Nenhuma promoção ativa agora.";
+  if (!l.length){ $("prLista").innerHTML = `<div class="empty g"><div class="ic" data-icon="tag"></div><b style="font-size:18px">Sem promoções</b><p>${SESSAO.admin ? "Importe um tabloide em Menu › Importar arquivos." : "Quando houver tabloide, os produtos aparecem aqui."}</p></div>`; pintaIcones($("prLista")); return; }
+  const filtra = i => !q || i === ex || tk.every(t => i.s.includes(t) || strip(i.c).includes(t));
+  let html = "";
+  for (const [k, its0] of todos){
+    const its = its0.filter(filtra).sort((a, b) => a.d.localeCompare(b.d)); if (!its.length) continue;
+    const aberto = q || PR_ABERTOS.has(k) || todos.size === 1;
+    html += `<div class="g pr-grupo${aberto ? " aberto" : ""}" data-g="${esc(k)}">
+      <button class="pr-cab" type="button" aria-expanded="${!!aberto}"><span class="ic">${ic("tag", 20)}</span><span style="flex:1;min-width:0"><b>${esc(k)}</b><span class="muted" style="font-size:13px">${its.length} produto${its.length > 1 ? "s" : ""}</span></span><span class="seta">${ic("chev", 18)}</span></button>
+      <div class="pr-itens">${its.map(i => `<button class="pr-item" type="button" data-cod="${esc(i.c)}">
+        <span class="l1"><span class="cod">${esc(i.c)}</span><span class="nm">${esc(i.d)}</span></span>
+        <span class="l2"><span class="de">De ${fmt(i.p)}</span><span class="por">Por ${fmt(i.pp)}</span><span class="pct">-${pctOff(i)}%</span></span></button>`).join("")}</div></div>`;
+  }
+  $("prLista").innerHTML = html || `<div class="msg">Nenhuma promoção com “${esc(q)}”.</div>`;
+}
+$("prQ").addEventListener("input", renderPromos);
+$("prLista").addEventListener("click", e => {
+  const it = e.target.closest("[data-cod]"), cab = e.target.closest(".pr-cab");
+  if (it){ const x = IDX.cod.get(normCod(it.dataset.cod)); if (x) sheetPromo(x); return; }
+  if (cab){ const g = cab.closest(".pr-grupo"), k = g.dataset.g; if (PR_ABERTOS.has(k)) PR_ABERTOS.delete(k); else PR_ABERTOS.add(k); g.classList.toggle("aberto"); cab.setAttribute("aria-expanded", g.classList.contains("aberto")); }
+});
+function sheetPromo(it){
+  abrirModal(`<span class="pr-selo">🔥 ${esc(it.pn || "Promoção")}</span>
+    <div><b style="font-size:19px;line-height:1.25;text-transform:uppercase;display:block">${esc(it.d)}</b><div class="muted" style="font-size:13px;margin-top:4px">Código ${esc(it.c)}${it.pf ? " · válida até " + dataBR(it.pf) : ""}</div></div>
+    <div class="pr-hero"><div class="de">De <s>${fmt(it.p)}</s></div><div class="rot">POR APENAS</div><div class="preco"><small>R$</small>${num2(it.pp)}</div><div class="off">-${pctOff(it)}%<small>OFF</small></div></div>
+    <div class="pr-eco">A cliente economiza ${fmt(it.p - it.pp)}</div>
+    <button class="btn btn-ouro btn-block" id="psSacola">${ic("bag", 20)}Pôr na sacola</button>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Fechar</button><button class="btn btn-pri" style="flex:1" id="psProx">${ic("scan", 18)}Próximo</button></div>
+    <button class="link" id="psFicha" style="align-self:center">Ver ficha do produto</button>`);
+  $("psSacola").onclick = () => { poeNaSacola(it); fecharModal(); };
+  $("psProx").onclick = () => { fecharModal(); lerPromo(); };
+  $("psFicha").onclick = () => { fecharModal(); abreProduto(it); };
+}
+function lerPromo(){ LEITOR_CB = x => { if (promoAtiva(x)) sheetPromo(x); else { toast("Esse produto não está em promoção."); abreProduto(x); } }; abreLeitor(); }
+$("prScan").onclick = lerPromo;
+
+/* =========================================================
+   ANIVERSARIANTES DO MÊS (responsável, administradoras e gerente)
+   ========================================================= */
+let AN_PER = null, AN_CFG = null, AN_LISTA = [], CL_ABA = "todas", AN_PODE = false;
+const MSG_ANIV = "Feliz aniversário, {nome}! 💜\nA Lilac&Co deseja um dia lindo pra você.{mimo}\nPassa aqui na loja para comemorar com a gente!";
+const somaMes = (per, n) => { const [a, m] = per.split("-").map(Number), d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+function textoAniv(c){ const mimo = AN_CFG && AN_CFG.mimo ? `\n🎁 Seu presente de aniversário: ${AN_CFG.mimo}` : ""; return ((AN_CFG && AN_CFG.mensagem) || MSG_ANIV).replace(/\{nome\}/g, primeiroNome(c.nome)).replace(/\{mimo\}/g, mimo); }
+async function confereAbaAniv(){
+  try{ const c = await rpc("aniv_config", { p_token:SESSAO.token, p_periodo:periodoAtual() }); AN_PODE = c.pode_ver || SESSAO.admin || SESSAO.gerente; }catch(e){ AN_PODE = SESSAO.admin; }
+  $("clAbas").classList.toggle("hidden", !AN_PODE);
+  if (!AN_PODE && CL_ABA !== "todas") mostraAbaCl("todas");
+}
+function mostraAbaCl(ab){
+  CL_ABA = ab;
+  $("clAbas").querySelectorAll("button").forEach(b => { const on = b.dataset.ab === ab; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  $("clTodas").classList.toggle("hidden", ab !== "todas"); $("clAniv").classList.toggle("hidden", ab !== "aniv");
+  if (ab === "aniv") carregaAniv();
+}
+$("clAbas").onclick = e => { const b = e.target.closest("[data-ab]"); if (b) mostraAbaCl(b.dataset.ab); };
+$("anAnt").onclick = () => { AN_PER = somaMes(AN_PER, -1); carregaAniv(); };
+$("anProx").onclick = () => { AN_PER = somaMes(AN_PER, 1); carregaAniv(); };
+async function carregaAniv(){
+  if (!AN_PER) AN_PER = periodoAtual();
+  $("anMes").textContent = nomeMesAno(AN_PER);
+  $("anLista").innerHTML = '<div class="msg">Carregando…</div>';
+  try{
+    AN_CFG = await rpc("aniv_config", { p_token:SESSAO.token, p_periodo:AN_PER });
+    if (!AN_CFG.pode_ver){ $("anCfg").innerHTML = ""; $("anLista").innerHTML = `<div class="msg">A lista de ${esc(nomeMesAno(AN_PER).toLowerCase())} fica com a responsável do mês, a gerente e as administradoras.</div>`; return; }
+    const r = AN_CFG.responsavel;
+    $("anCfg").innerHTML = `<div class="g card" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="flex:1"><span class="muted" style="font-size:12.5px;display:block">Responsável do mês</span><b>${r ? esc(r.nome) + (r.id === SESSAO.id ? ' <span class="muted" style="font-weight:400">(você)</span>' : "") : "Ainda não definida"}</b></span>
+      ${AN_CFG.pode_editar ? '<button class="link" type="button" id="anEditar" style="padding:4px">Definir</button>' : ""}</div>
+      <div style="font-size:14px">${AN_CFG.mimo ? "🎁 " + esc(AN_CFG.mimo) : '<span class="muted">Nenhum mimo ou desconto definido para este mês.</span>'}</div></div>`;
+    if ($("anEditar")) $("anEditar").onclick = () => editarAnivMes(AN_PER, () => carregaAniv());
+    AN_LISTA = await rpc("aniv_listar", { p_token:SESSAO.token, p_periodo:AN_PER });
+    renderAniv();
+  }catch(e){ $("anLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function renderAniv(){
+  const l = AN_LISTA, feitas = l.filter(c => c.contatada_em).length, compr = l.filter(c => c.comprou).length;
+  const semData = CLIENTES.length ? CLIENTES.filter(c => !c.dia).length : 0, mesAbr = new Date(AN_PER + "-15T12:00:00").toLocaleDateString("pt-BR", { month:"short" }).replace(".", "").toUpperCase();
+  if (!l.length){ $("anLista").innerHTML = `<div class="empty g"><div class="ic" data-icon="cake"></div><b style="font-size:18px">Nenhuma aniversariante</b><p>Nenhuma cliente com aniversário em ${esc(nomeMesAno(AN_PER).toLowerCase())} cadastrado.${semData ? ` ${semData} clientes ainda estão sem data: preencha na ficha.` : ""}</p></div>`; pintaIcones($("anLista")); return; }
+  $("anLista").innerHTML = `<div class="g card" style="display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;font-size:14px"><b>${feitas} de ${l.length} contatadas</b><span class="muted">${compr} ${compr === 1 ? "comprou" : "compraram"} no mês</span></div>
+      <div class="prog"><i style="width:${Math.round(feitas / l.length * 100)}%"></i></div>
+      ${semData ? `<div class="muted" style="font-size:12.5px">${semData} cliente${semData > 1 ? "s" : ""} ainda sem data de aniversário: preencha na ficha.</div>` : ""}</div>
+    <div class="g list">${l.map(c => `<div class="row${c.contatada_em ? " an-ok" : ""}">
+      <span class="an-dia">${c.dia}<small>${mesAbr}</small></span>
+      <button class="grow" type="button" data-cli="${c.id}" style="border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);padding:0">
+        <span class="t" style="display:block">${esc(c.nome)}</span>
+        <span class="s">${c.whatsapp ? esc(fmtWhats(c.whatsapp)) : "Sem WhatsApp"}${c.contatada_em ? ` · contatada${c.contatada_por ? " por " + esc(primeiroNome(c.contatada_por)) : ""} em ${dataCurta(c.contatada_em).slice(0, 5)}` : ""}${c.comprou ? " · comprou 🛍" : ""}</span></button>
+      ${c.whatsapp ? `<button class="icon-btn" type="button" data-wa="${c.id}" aria-label="Mandar mensagem para ${esc(c.nome)}" style="background:#25D366;color:#073B1C;border:0">${ic("whats", 20)}</button>` : ""}
+      <button class="icon-btn" type="button" data-ok="${c.id}" aria-pressed="${!!c.contatada_em}" aria-label="${c.contatada_em ? "Desmarcar" : "Marcar"} como contatada" style="border:0;${c.contatada_em ? "background:var(--ok-soft);color:var(--ok)" : "background:var(--soft);color:var(--soft-ink)"}">${ic("check", 20)}</button>
+    </div>`).join("")}</div>`;
+}
+$("anLista").addEventListener("click", async e => {
+  const wa = e.target.closest("[data-wa]"), ok = e.target.closest("[data-ok]"), cli = e.target.closest("[data-cli]");
+  if (cli) return abreCliente(+cli.dataset.cli);
+  const id = +((wa || ok || {}).dataset || {})[wa ? "wa" : "ok"]; if (!id) return;
+  const c = AN_LISTA.find(x => x.id === id); if (!c) return;
+  if (wa) abreWhats(c.whatsapp, textoAniv(c));
+  const marcar = wa ? true : !c.contatada_em;
+  if (wa && c.contatada_em) return;
+  try{ await rpc("aniv_marcar", { p_token:SESSAO.token, p_periodo:AN_PER, p_cliente_id:id, p_contatada:marcar }); c.contatada_em = marcar ? new Date().toISOString() : null; c.contatada_por = marcar ? SESSAO.nome : null; renderAniv(); carregaResumo(); }
+  catch(err){ toast(msgErro(err)); }
+});
+async function editarAnivMes(per, depois){
+  let cfg; try{ cfg = await rpc("aniv_config", { p_token:SESSAO.token, p_periodo:per }); }catch(e){ return toast(msgErro(e)); }
+  if (!cfg.pode_editar) return toast("Só administradoras e a gerente definem a responsável.");
+  abrirModal(`<b style="font-size:18px">Aniversariantes de ${esc(nomeMesAno(per).toLowerCase())}</b><div id="amMsg"></div>
+    <label class="f">Responsável do mês<select class="inp" id="amResp"><option value="">Ninguém ainda</option>${(cfg.equipe || []).map(p => `<option value="${p.id}" ${cfg.responsavel && cfg.responsavel.id === p.id ? "selected" : ""}>${esc(p.nome)}</option>`).join("")}</select></label>
+    <label class="f">Mimo ou desconto do mês<input class="inp" id="amMimo" value="${esc(cfg.mimo || "")}" placeholder="ex.: 15% de desconto em uma compra até o fim do mês"></label>
+    <label class="f">Mensagem (opcional)<textarea class="inp" id="amMsgTxt" placeholder="${esc(MSG_ANIV)}">${esc(cfg.mensagem || "")}</textarea></label>
+    <div class="muted" style="font-size:12.5px;margin-top:-6px">Use {nome} para o primeiro nome da cliente e {mimo} para o presente. Vazio = mensagem padrão.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="amOk">Salvar</button></div>`);
+  $("amOk").onclick = async () => {
+    $("amOk").disabled = true;
+    try{ await rpc("aniv_definir", { p_token:SESSAO.token, p_periodo:per, p_colab_id: +$("amResp").value || null, p_mimo:$("amMimo").value, p_mensagem:$("amMsgTxt").value }); fecharModal(); toast("Aniversariantes do mês definidas."); if (depois) depois(); }
+    catch(e){ $("amOk").disabled = false; $("amMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+async function renderEqAniv(){
+  const per0 = periodoAtual(), pers = [0, 1, 2].map(n => somaMes(per0, n));
+  $("eq-aniv").innerHTML = '<div class="msg">Carregando…</div>';
+  try{
+    const cfgs = await Promise.all(pers.map(p => rpc("aniv_config", { p_token:SESSAO.token, p_periodo:p })));
+    $("eq-aniv").innerHTML = cfgs.map((c, k) => `<button class="row" type="button" data-per="${pers[k]}"><span class="grow"><span class="t" style="display:block">${esc(nomeMesAno(pers[k]))}</span>
+      <span class="s">${c.responsavel ? "Responsável: " + esc(c.responsavel.nome) : "Responsável não definida"}${c.mimo ? " · 🎁 " + esc(c.mimo) : ""}</span></span>${ic("chev", 18)}</button>`).join("");
+  }catch(e){ $("eq-aniv").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+$("eq-aniv").addEventListener("click", e => { const b = e.target.closest("[data-per]"); if (b) editarAnivMes(b.dataset.per, renderEqAniv); });
+
+/* depois de uma venda: se a cliente não tem aniversário, pergunta na hora */
+async function perguntaAniversario(cli){
+  if (!cli || !cli.id) return;
+  let d; try{ d = await rpc("cliente_detalhe", { p_token:SESSAO.token, p_id:cli.id }); }catch(e){ return; }
+  if (!d || d.dia) return;
+  abrirModal(`<b style="font-size:18px">Aniversário de ${esc(primeiroNome(d.nome))}?</b>
+    <div class="muted" style="font-size:14px;margin-top:-6px">A ficha ainda não tem a data. Com ela, a cliente entra na lista de aniversariantes do mês.</div><div id="paMsg"></div>
+    <div class="grid2"><input class="inp" id="paDia" inputmode="numeric" placeholder="Dia" aria-label="Dia"><input class="inp" id="paMes" inputmode="numeric" placeholder="Mês" aria-label="Mês"></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Agora não</button><button class="btn btn-pri" style="flex:1" id="paOk">Salvar</button></div>`);
+  $("paOk").onclick = async () => {
+    const dia = parseInt($("paDia").value), mes = parseInt($("paMes").value);
+    if (!(dia >= 1 && dia <= 31 && mes >= 1 && mes <= 12)) return $("paMsg").innerHTML = '<div class="msg err">Digite o dia e o mês.</div>';
+    try{ await rpc("cliente_salvar", { p_token:SESSAO.token, p_id:d.id, p_nome:d.nome, p_whatsapp:d.whatsapp, p_dia:dia, p_mes:mes, p_ano:d.ano || null, p_tom:d.tom, p_obs:d.obs }); fecharModal(); toast("Aniversário salvo na ficha."); CLIENTES = []; }
+    catch(e){ $("paMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+
+/* =========================================================
+   CENTRAL DE IMPORTAÇÃO (administradoras) — computador ou celular
+   ========================================================= */
+const MESES = ["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+const mesDoNome = s => MESES.indexOf(String(s).toLowerCase().replace("marco", "março")) + 1;
+async function itensDoPdf(file){
+  if (!window.pdfjsLib) await carregaScript(PDFJS_URL);
+  pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+  const pdf = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise, out = [];
+  for (let n = 1; n <= pdf.numPages; n++) for (const i of (await (await pdf.getPage(n)).getTextContent()).items) if (i.str.trim()) out.push({ p:n, x:i.transform[4], y:i.transform[5], s:i.str.trim() });
+  return out;
+}
+const isoData = (a, m, d) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+function addDias(iso, n){ const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return isoData(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+function logImport(tipo, arquivo, resumo){ rpc("admin_log_importacao", { p_token:SESSAO.token, p_tipo:tipo, p_arquivo:arquivo, p_resumo:resumo }).catch(() => {}); }
+function disparaArquivo(id, f){ const dt = new DataTransfer(); dt.items.add(f); $(id).files = dt.files; $(id).dispatchEvent(new Event("change")); }
+
+/* tabloide: etiquetas "De / Por" */
+function lerTabloide(itens){
+  const out = []; let cur = null, esp = null;
+  for (const i of itens){
+    const s = i.s;
+    if (/[\[\]|]/.test(s) || /^[ùéç]/.test(s)) continue;
+    if (s === "R$"){ esp = "por"; continue; }
+    if (/^Por:?$/i.test(s)) continue;
+    let m;
+    if ((m = s.match(/^Economize\s*R\$\s*([\d.]+,\d{2})/i))){ if (cur) cur.eco = brNum(m[1]); continue; }
+    if (/^De:?\s*R\$$/i.test(s)){ esp = "de"; continue; }
+    if (/^[\d.]+,\d{2}$/.test(s)){ if (cur && esp) cur[esp] = brNum(s); esp = null; continue; }
+    if (/^\d{3,14}$/.test(s)){ if (cur && !cur.cod) cur.cod = s; continue; }
+    if (!cur || cur.cod){ cur = { nome:[], cod:null, por:null, de:null, eco:null }; out.push(cur); }
+    cur.nome.push(s);
+  }
+  return out.filter(x => x.cod && x.por != null && x.de != null).map(x => ({ cod:x.cod, nome:x.nome.join(" "), de:x.de, por:x.por, ok: x.por < x.de && (x.eco == null || Math.abs(x.de - x.por - x.eco) < 0.02) }));
+}
+async function importaTabloide(f){
+  const t = lerTabloide(await itensDoPdf(f));
+  if (!t.length) throw new Error("Não achei etiquetas De/Por nesse PDF.");
+  const ach = t.map(x => ({ ...x, it:achaCodigo(x.cod) })), ok = ach.filter(x => x.it && x.ok && x.por < (x.it.p || 0)), fora = ach.filter(x => !x.it), dif = ok.filter(x => Math.abs(x.de - x.it.p) > 0.009);
+  const hoje = hojeISO(), [a, m] = hoje.split("-").map(Number), fimMes = isoData(a, m, new Date(a, m, 0).getDate());
+  abrirModal(`<b style="font-size:18px">Importar tabloide</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(f.name)} · ${t.length} etiquetas</div><div id="itMsg"></div>
+    <label class="f">Nome do tabloide<input class="inp" id="itNome" value="Tabloide ${dataBR(hoje).slice(0, 5)}"></label>
+    <div class="grid2"><label class="f">Começa<input class="inp" id="itIni" type="date" value="${hoje}"></label><label class="f">Termina<input class="inp" id="itFim" type="date" value="${fimMes}"></label></div>
+    <div class="stat"><div style="background:var(--soft)"><b>${ok.length}</b><span>entram</span></div><div style="background:${dif.length ? "var(--gold-soft)" : "var(--soft)"}"><b>${dif.length}</b><span>“De” diferente</span></div><div style="background:${fora.length ? "var(--err-soft)" : "var(--soft)"}"><b>${fora.length}</b><span>não achados</span></div></div>
+    ${fora.length ? `<div class="msg err" style="font-size:13px">Não estão na lista de produtos: ${fora.map(x => esc(x.nome) + " (" + esc(x.cod) + ")").join("; ")}</div>` : ""}
+    ${dif.length ? `<div class="msg" style="font-size:13px">O preço “De” do tabloide é diferente do app em: ${dif.map(x => `${esc(nomeBonito(x.it.d))} (tabloide ${fmt(x.de)} × app ${fmt(x.it.p)})`).join("; ")}. A promoção entra mesmo assim.</div>` : ""}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="itOk" ${ok.length ? "" : "disabled"}>Importar ${ok.length}</button></div>`);
+  $("itOk").onclick = async () => {
+    $("itOk").disabled = true;
+    const nomeT = $("itNome").value, fimT = $("itFim").value;
+    try{
+      const r = await rpc("admin_importar_tabloide", { p_token:SESSAO.token, p_nome:nomeT, p_ini:$("itIni").value, p_fim:fimT, p_itens: ok.map(x => ({ codigo:x.it.c, promo:x.por })) });
+      fecharModal(); await sincronizaBase(true); toast(`Tabloide importado: ${r.aplicados} produtos em promoção.`);
+      logImport("Tabloide", f.name, `${nomeT} · ${r.aplicados} produtos até ${dataBR(fimT).slice(0, 5)}`); renderImportar();
+    }catch(e){ $("itOk").disabled = false; $("itMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+
+/* escala: tabelas por semana, colunas de segunda a sexta */
+const DIAS_SEM = { segunda:0, "terça":1, terca:1, quarta:2, quinta:3, sexta:4, "sábado":5, sabado:5, domingo:6 };
+function lerEscala(itens){
+  const tit = itens.map(i => i.s).join(" ").match(/Escala de (\w+)\s+(\d{4})/i);
+  if (!tit) throw new Error("Não achei o título “Escala de <mês> <ano>”.");
+  const mesDoc = mesDoNome(tit[1]), anoDoc = +tit[2]; if (!mesDoc) throw new Error("Não entendi o mês da escala.");
+  const out = [], semanas = itens.filter(i => /^\d{2}\/\d{2} a \d{2}\/\d{2}$/.test(i.s)), cab = itens.filter(i => DIAS_SEM[i.s.toLowerCase()] != null);
+  const turno = /(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/;
+  for (const row of itens.filter(i => turno.test(i.s))){
+    const sem = semanas.filter(w => w.p === row.p && w.y > row.y).sort((a, b) => a.y - b.y)[0]; if (!sem) continue;
+    const cols = cab.filter(c => c.p === row.p && c.y < sem.y && c.y > row.y); if (!cols.length) continue;
+    const [, d0, m0] = sem.s.match(/^(\d{2})\/(\d{2})/), a0 = (+m0 > mesDoc && mesDoc === 1) ? anoDoc - 1 : (+m0 < mesDoc && mesDoc === 12 && +m0 === 1 ? anoDoc + 1 : anoDoc);
+    const ini = isoData(a0, +m0, +d0), [, e, ii, fi, s] = row.s.match(turno);
+    for (const cel of itens.filter(i => i.p === row.p && Math.abs(i.y - row.y) < 3 && i !== row)){
+      const col = cols.reduce((b, c) => Math.abs(c.x - cel.x) < Math.abs(b.x - cel.x) ? c : b), dia = addDias(ini, DIAS_SEM[col.s.toLowerCase()]);
+      if (+dia.slice(5, 7) !== mesDoc) continue;
+      cel.s.split(/,|\s+e\s+/).map(n => n.trim()).filter(n => n && !/^[—–-]+$/.test(n)).forEach(nome => out.push({ nome, dia, folga:false, entrada:e, int_ini:ii, int_fim:fi, saida:s }));
+    }
+  }
+  if (!out.length) throw new Error("Não achei horários nessa escala.");
+  return { periodo:`${anoDoc}-${String(mesDoc).padStart(2, "0")}`, itens:out };
+}
+/* calendário de folgas: grade do mês com os nomes dentro de cada dia */
+function lerFolgas(itens){
+  const tit = itens.map(i => i.s).join(" ").match(/(JANEIRO|FEVEREIRO|MAR[ÇC]O|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+(\d{4})/i);
+  if (!tit) throw new Error("Não achei o mês do calendário.");
+  const mes = mesDoNome(tit[1]), ano = +tit[2];
+  const cab = itens.filter(i => /^(SEG|TER|QUA|QUI|SEX|S[ÁA]B|DOM)$/i.test(i.s)); if (cab.length < 5) throw new Error("Não achei os dias da semana do calendário.");
+  const yCab = Math.min(...cab.map(c => c.y)), leg = itens.find(i => /^FOLGAS ADICIONAIS/i.test(i.s)), yLeg = leg ? leg.y : -1;
+  const nums = itens.filter(i => /^\d{1,2}$/.test(i.s) && i.y < yCab && i.y > yLeg);
+  const nomesGrade = itens.filter(i => i.y < yCab && i.y > yLeg && !/^\d{1,2}$/.test(i.s) && !/todas trabalham/i.test(i.s));
+  let todas = leg ? itens.filter(i => i.y < yLeg && i.y > yLeg - 25 && /^[A-Za-zÀ-ú]+$/.test(i.s)).map(i => i.s) : [];
+  if (!todas.length) todas = [...new Set(nomesGrade.map(i => i.s).filter(s => !/^todas$/i.test(s)))];
+  const out = [];
+  for (const n of nomesGrade){
+    const cand = nums.filter(d => d.y > n.y && d.y - n.y < 60 && d.x <= n.x + 12).sort((a, b) => (b.x - a.x) || (a.y - b.y))[0]; if (!cand) continue;
+    const dia = isoData(ano, mes, +cand.s);
+    (/^todas$/i.test(n.s) ? todas : [n.s]).forEach(nome => out.push({ nome, dia, folga:true }));
+  }
+  if (!out.length) throw new Error("Não achei folgas nesse calendário.");
+  return { periodo:`${ano}-${String(mes).padStart(2, "0")}`, itens:out };
+}
+/* meta do mês: loja, semanas e por vendedora */
+function lerMeta(itens){
+  const txt = itens.map(i => i.s).join(" "), tit = txt.match(/Meta de (\w+)\s+(\d{4})/i);
+  if (!tit) throw new Error("Não achei o título “Meta de <mês> <ano>”.");
+  const mes = mesDoNome(tit[1]), ano = +tit[2], per = `${ano}-${String(mes).padStart(2, "0")}`;
+  const lojaIt = itens.find(i => /^R\$\s*[\d.]+,\d{2}$/.test(i.s)), loja = lojaIt ? brNum(lojaIt.s.replace(/R\$\s*/, "")) : null;
+  const linhas = []; for (const i of itens){ const l = linhas.find(l => l.p === i.p && Math.abs(l.y - i.y) < 3); if (l) l.it.push(i); else linhas.push({ p:i.p, y:i.y, it:[i] }); }
+  linhas.sort((a, b) => a.p - b.p || b.y - a.y); linhas.forEach(l => l.it.sort((a, b) => a.x - b.x));
+  const sec2 = linhas.findIndex(l => /^02\s*\|/.test(l.it[0].s)), per2 = /^(\d{2}) a (\d{2})\/(\d{2})$/;
+  const semanas = new Map(), pessoasMes = {};
+  linhas.forEach((l, k) => { const m = l.it[0].s.match(per2); if (!m || (sec2 >= 0 && k > sec2)) return; const v = l.it.filter(i => /^[\d.]+,\d{2}$/.test(i.s)).pop(); if (v) semanas.set(m[0], { ini:isoData(ano, +m[3], +m[1]), fim:isoData(ano, +m[3], +m[2]), loja:brNum(v.s), pessoas:{} }); });
+  if (sec2 >= 0){
+    const cabL = linhas.slice(sec2 + 1).find(l => /^Per[ií]odo$/i.test(l.it[0].s)); const nomes = cabL ? cabL.it.slice(1) : [];
+    linhas.slice(sec2 + 1).forEach(l => {
+      const m = l.it[0].s.match(per2), tot = /^Total$/i.test(l.it[0].s); if (!m && !tot) return;
+      l.it.slice(1).filter(i => /^[\d.]+,\d{2}$/.test(i.s)).forEach(v => { const n = nomes.reduce((b, c) => Math.abs(c.x - v.x) < Math.abs(b.x - v.x) ? c : b); if (tot) pessoasMes[n.s] = brNum(v.s); else { const w = semanas.get(m[0]) || { ini:isoData(ano, +m[3], +m[1]), fim:isoData(ano, +m[3], +m[2]), loja:null, pessoas:{} }; w.pessoas[n.s] = brNum(v.s); semanas.set(m[0], w); } });
+    });
+  }
+  if (!loja && !semanas.size) throw new Error("Não achei valores de meta nesse PDF.");
+  return { periodo:per, loja, semanas:[...semanas.values()], pessoasMes };
+}
+async function previaPessoas(nomes){ try{ const ps = await rpc("pessoas_listar", { p_token:SESSAO.token }); const ex = new Set(ps.map(p => strip(p.nome))); return [...new Set(nomes)].filter(n => !ex.has(strip(n))); }catch(e){ return []; } }
+async function importaEscalaOuFolgas(f, tipo){
+  const r = (tipo === "escala" ? lerEscala : lerFolgas)(await itensDoPdf(f)), novos = await previaPessoas(r.itens.map(i => i.nome));
+  const porNome = {}; r.itens.forEach(i => { porNome[i.nome] = (porNome[i.nome] || 0) + 1; });
+  abrirModal(`<b style="font-size:18px">${tipo === "escala" ? "Importar escala" : "Importar folgas"} · ${esc(nomeMesAno(r.periodo))}</b><div id="ieMsg"></div>
+    <div class="list" style="padding:0">${Object.entries(porNome).sort().map(([n, q]) => `<div class="row" style="min-height:44px"><span class="grow t">${esc(n)}</span><span class="muted">${q} ${tipo === "escala" ? "dia" + (q > 1 ? "s" : "") + " de trabalho" : "folga" + (q > 1 ? "s" : "")}</span></div>`).join("")}</div>
+    ${novos.length ? `<div class="msg" style="font-size:13px">Nomes novos (vão ser criados na escala): ${novos.map(esc).join(", ")}.</div>` : ""}
+    <div class="muted" style="font-size:12.5px">${tipo === "escala" ? "Dias já cadastrados para essas pessoas são atualizados com os horários do arquivo." : "Os dias marcados viram folga, mesmo que já houvesse horário."}</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ieOk">Importar ${r.itens.length}</button></div>`);
+  $("ieOk").onclick = async () => {
+    $("ieOk").disabled = true;
+    try{ const x = await rpc("admin_importar_escala", { p_token:SESSAO.token, p_itens:r.itens }); fecharModal(); toast(tipo === "escala" ? `Escala importada: ${x.trabalho} dias de trabalho.` : `Folgas importadas: ${x.folgas}.`);
+      logImport(tipo === "escala" ? "Escala" : "Folgas", f.name, `${nomeMesAno(r.periodo)} · ${r.itens.length} registros`); renderImportar(); carregaTurno(); }
+    catch(e){ $("ieOk").disabled = false; $("ieMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+async function importaMeta(f){
+  const r = lerMeta(await itensDoPdf(f)), novos = await previaPessoas([...Object.keys(r.pessoasMes), ...r.semanas.flatMap(w => Object.keys(w.pessoas))]);
+  abrirModal(`<b style="font-size:18px">Importar meta · ${esc(nomeMesAno(r.periodo))}</b><div id="imMsg"></div>
+    <div class="msg ok">Meta da loja: <b>${r.loja ? fmt(r.loja) : "—"}</b>${r.semanas.length ? ` · ${r.semanas.length} semanas (soma ${fmt(r.semanas.reduce((s, w) => s + (w.loja || 0), 0))})` : ""}</div>
+    <div class="list" style="padding:0">${r.semanas.map(w => `<div class="row" style="min-height:40px"><span class="grow t" style="font-size:14px">${dataBR(w.ini).slice(0, 5)} a ${dataBR(w.fim).slice(0, 5)}</span><span class="muted">${w.loja != null ? fmt(w.loja) : ""}</span></div>`).join("")}</div>
+    ${Object.keys(r.pessoasMes).length ? `<div class="list" style="padding:0">${Object.entries(r.pessoasMes).map(([n, v]) => `<div class="row" style="min-height:40px"><span class="grow t" style="font-size:14px">${esc(n)}</span><span class="muted">${fmt(v)} no mês</span></div>`).join("")}</div>` : ""}
+    ${novos.length ? `<div class="msg" style="font-size:13px">Nomes novos (vão ser criados): ${novos.map(esc).join(", ")}.</div>` : ""}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="mtiOk">Importar</button></div>`);
+  $("mtiOk").onclick = async () => {
+    $("mtiOk").disabled = true;
+    try{ await rpc("admin_importar_metas", { p_token:SESSAO.token, p_periodo:r.periodo, p_loja:r.loja, p_semanas:r.semanas, p_pessoas_mes:r.pessoasMes }); fecharModal(); toast("Meta importada."); logImport("Meta", f.name, `${nomeMesAno(r.periodo)} · loja ${r.loja ? fmt(r.loja) : "—"}`); renderImportar(); carregaPainel(); }
+    catch(e){ $("mtiOk").disabled = false; $("imMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+const IMPORTS = [
+  { k:"vendas", icon:"chart", t:"Vendas do Softcom", s:"PDF “Gerente Vendas - Vendedor”, do dia 01 até hoje. Importe no fim de cada dia.", ac:".pdf,application/pdf", fn:f => disparaArquivo("arqVendas", f) },
+  { k:"produtos", icon:"tag", t:"Lista de produtos", s:"Relatório “Exibir Estoque” do Softcom em Excel, CSV ou .md.", ac:".xlsx,.xls,.csv,.txt,.md", fn:f => { ir("produtos"); disparaArquivo("arqLista", f); } },
+  { k:"tabloide", icon:"tag", t:"Tabloide de promoção", s:"PDF das etiquetas De/Por. O app pergunta o nome e as datas.", ac:".pdf,application/pdf", fn:importaTabloide },
+  { k:"escala", icon:"calendar", t:"Escala do mês", s:"PDF da escala de horários (segunda a sexta).", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "escala") },
+  { k:"folgas", icon:"sun", t:"Calendário de folgas", s:"PDF do calendário de folgas do mês.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "folgas") },
+  { k:"meta", icon:"chart", t:"Meta do mês", s:"PDF da meta: loja, semanas e cada vendedora.", ac:".pdf,application/pdf", fn:importaMeta },
+  { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"Em breve: falta o modelo do relatório de clientes.", ac:"", fn:null }
+];
+let IMP_K = null;
+async function rodaImport(k, f){
+  const d = IMPORTS.find(x => x.k === k); if (!d || !d.fn || !f) return;
+  toast("Lendo o arquivo…");
+  try{ await d.fn(f); }catch(e){ toast(msgErro(e)); }
+}
+async function renderImportar(){
+  if (!SESSAO.admin) return ir("menu");
+  $("imGrade").innerHTML = IMPORTS.map(d => `<button class="g imp-card" type="button" data-k="${d.k}" ${d.fn ? "" : 'aria-disabled="true"'}><span class="ic">${ic(d.icon, 20)}</span><b>${esc(d.t)}</b><span class="s">${esc(d.s)}</span></button>`).join("");
+  try{
+    const h = await rpc("importacoes_listar", { p_token:SESSAO.token });
+    $("imHist").innerHTML = h.length ? h.slice(0, 12).map(x => `<div class="row" style="min-height:48px"><span class="grow"><span class="t" style="display:block;font-size:14px">${esc(x.tipo)}${x.resumo ? " · " + esc(x.resumo) : ""}</span><span class="s">${esc(x.arquivo || "")} · ${x.por ? esc(primeiroNome(x.por)) + " · " : ""}${new Date(x.em).toLocaleString("pt-BR", { day:"2-digit", month:"2-digit", hour:"2-digit", minute:"2-digit" })}</span></span></div>`).join("") : '<div class="muted" style="font-size:14px">Nenhuma importação registrada ainda.</div>';
+  }catch(e){ $("imHist").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+$("imGrade").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b || b.getAttribute("aria-disabled")) return; IMP_K = b.dataset.k; $("imArq").accept = IMPORTS.find(x => x.k === IMP_K).ac; $("imArq").click(); });
+$("imArq").onchange = e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) rodaImport(IMP_K, f); };
+$("imGrade").addEventListener("dragover", e => { const b = e.target.closest("[data-k]"); if (!b || b.getAttribute("aria-disabled")) return; e.preventDefault(); document.querySelectorAll(".imp-card.arrastando").forEach(x => x !== b && x.classList.remove("arrastando")); b.classList.add("arrastando"); });
+$("imGrade").addEventListener("dragleave", e => { const b = e.target.closest("[data-k]"); if (b && !b.contains(e.relatedTarget)) b.classList.remove("arrastando"); });
+$("imGrade").addEventListener("drop", e => { const b = e.target.closest("[data-k]"); if (!b) return; e.preventDefault(); b.classList.remove("arrastando"); const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (f) rodaImport(b.dataset.k, f); });
 
 /* =========================================================
    ESCALA, FOLGAS E SAUDAÇÃO DO TURNO

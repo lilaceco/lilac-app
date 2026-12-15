@@ -70,6 +70,12 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - `painel_vendas` é o filtro; o painel completo ficou em `_painel_vendas_loja` (interna, o app não chama). `caixa_dia`/`caixa_fechar` filtram e chamam `_caixa_dia_loja`/`_caixa_fechar_loja`. **Ao mudar o painel completo, altere `_painel_vendas_loja`, nunca recrie `painel_vendas` com o corpo antigo** (isso desfaria a regra).
    - Na tela, a vendedora vê "Minha meta" (Início e Menu) sem os cartões de Softcom, semana da loja e caixa.
 
+9. Aniversariantes, promoções por tabloide e central de importação. **(SQL `009_aniversarios_tabloides_importacoes.sql` aplicado em 15/12/2026)**
+   - Aniversariantes: `aniv_mes` (um responsável por mês + mimo + mensagem com {nome}/{mimo}) e `aniv_contatos`. Só a responsável do mês, administradoras e gerente veem a lista (`_pode_aniv`); só administradoras e gerente definem (Menu › Equipe, que a gerente também abre, só nessa parte). Depois de "Registrar venda" para cliente sem aniversário, o app pergunta a data.
+   - Promoções: `produtos.promo_nome` = nome do tabloide (10º item do `get_base`). Tela Menu › Promoções ativas e cartão no Início.
+   - Menu › Importar arquivos (administradoras): vendas do Softcom, lista de produtos, tabloide (PDF das etiquetas), escala, folgas e meta (PDFs no modelo de dezembro/2026, lidos pela posição do texto com pdf.js). Sempre prévia antes de gravar; histórico em `importacoes`. Nomes novos na escala/meta viram `pessoas` (`_pessoa_por_nome`).
+   - Clientes do Softcom: `clientes.cpf` (mostrado mascarado) e `endereco`; função `admin_importar_clientes` pronta, **falta o leitor do relatório** (aguardando um exemplo do arquivo).
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
