@@ -762,7 +762,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 5 · v1";
+const VERSAO = "Fase 5 · v2";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -2005,6 +2005,8 @@ function renderFicha(){
     </div>
     <div class="g list">
       ${c.whatsapp ? `<a class="row" href="${esc(linkWhats(c.whatsapp))}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)"><span class="ic">${ic("whats", 18)}</span><span class="grow"><span class="s" style="display:block">WhatsApp</span><span class="t">${esc(fmtWhats(c.whatsapp))}</span></span>${ic("chev", 18)}</a>` : ""}
+      ${c.endereco ? `<div class="row"><span class="ic">${ic("store", 18)}</span><span class="grow"><span class="s" style="display:block">Endereço</span><span class="t" style="font-weight:500">${esc(c.endereco)}</span></span></div>` : ""}
+      ${c.cpf ? `<div class="row"><span class="ic">${ic("user", 18)}</span><span class="grow"><span class="s" style="display:block">CPF</span><span class="t" style="font-weight:500">${esc(c.cpf)}</span></span></div>` : ""}
       <div class="row"><span class="ic">${ic("cake", 18)}</span><span class="grow"><span class="s" style="display:block">Aniversário</span><span class="t">${c.dia ? `${String(c.dia).padStart(2, "0")}/${String(c.mes).padStart(2, "0")}${c.ano ? "/" + c.ano : ""}` : "Não informado"}</span></span></div>
       <div class="row"><span class="ic" style="background:var(--nude);color:var(--nude-ink)">${ic("user", 18)}</span><span class="grow"><span class="s" style="display:block">Tom de pele</span><span class="t">${c.tom ? esc(c.tom) : "Não informado"}</span></span></div>
       ${c.obs ? `<div class="row"><span class="ic">${ic("edit", 18)}</span><span class="grow"><span class="s" style="display:block">Observações</span><span class="t" style="font-weight:500;white-space:pre-line">${esc(c.obs)}</span></span></div>` : ""}
@@ -2822,6 +2824,52 @@ async function importaMeta(f){
     catch(e){ $("mtiOk").disabled = false; $("imMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
   };
 }
+/* clientes do Softcom: "Clientes Listagem" (código, nome, telefone; Endereço; CNPJ/CPF) */
+const PEQ_NOME = new Set(["da","de","do","das","dos","e"]);
+const nomePessoa = s => String(s || "").trim().toLowerCase().split(/\s+/).map((w, i) => i && PEQ_NOME.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+function foneLimpo(s){
+  let d = String(s || "").replace(/\D/g, "");
+  if (!d || /^0+$/.test(d)) return null;
+  if (d.length === 10 && /[6-9]/.test(d[2])) d = d.slice(0, 2) + "9" + d.slice(2);   // celular antigo sem o 9
+  return d.length === 11 ? d : null;
+}
+const enderecoLimpo = s => String(s || "").split(/\s*-\s*/).map(p => p.trim()).filter(p => p && p !== "-" && !/^0+$/.test(p)).map(p => /^\d{8}$/.test(p) ? "CEP " + p.slice(0, 5) + "-" + p.slice(5) : nomePessoa(p).replace(/\bPi\b/, "PI")).join(" - ");
+function lerClientes(itens){
+  if (!itens.some(i => /Clientes Listagem/i.test(i.s))) throw new Error("Esse PDF não é o relatório “Clientes Listagem” do Softcom.");
+  const mesma = (a, b) => a.p === b.p && Math.abs(a.y - b.y) < 2.5;
+  const out = [];
+  for (const c of itens.filter(i => i.x < 60 && /^\d{1,7}$/.test(i.s))){
+    const linha = itens.filter(i => mesma(i, c) && i.x > 60), nome = linha.find(i => i.x < 300), fone = linha.find(i => i.x > 330 && /^\d+$/.test(i.s));
+    if (!nome) continue;
+    const rEnd = itens.find(i => i.p === c.p && /^Endere[çc]o:?$/i.test(i.s) && c.y - i.y > 4 && c.y - i.y < 18);
+    const rCpf = itens.find(i => i.p === c.p && /^CNPJ\/CPF:?$/i.test(i.s) && c.y - i.y > 14 && c.y - i.y < 30);
+    const vEnd = rEnd && itens.find(i => mesma(i, rEnd) && i.x > 60 && !/:$/.test(i.s));
+    const vCpf = rCpf && itens.find(i => mesma(i, rCpf) && i.x > 60 && i.x < 190 && /^\d+$/.test(i.s));
+    out.push({ codigo:c.s, nome:nomePessoa(nome.s), telefone:fone ? foneLimpo(fone.s) : null, foneOriginal:fone ? fone.s : "", endereco:vEnd ? enderecoLimpo(vEnd.s) : "", cpf:vCpf && vCpf.s.length === 11 ? vCpf.s : "" });
+  }
+  const tot = itens.find(i => /^Total de Clientes:?\s*\d*/i.test(i.s)), totN = tot ? (tot.s.match(/\d+/) || [itens.find(i => mesma(i, tot) && /^\d+$/.test(i.s))?.s])[0] : null;
+  if (!out.length) throw new Error("Não achei clientes nesse relatório.");
+  return { itens:out, total:totN ? +totN : null };
+}
+async function importaClientes(f){
+  const r = lerClientes(await itensDoPdf(f)), L = r.itens;
+  const comCpf = L.filter(c => c.cpf).length, comWhats = L.filter(c => c.telefone).length, semFone = L.filter(c => !c.telefone);
+  abrirModal(`<b style="font-size:18px">Importar clientes do Softcom</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(f.name)}</div><div id="icMsg"></div>
+    <div class="stat"><div style="background:var(--soft)"><b>${L.length}</b><span>clientes</span></div><div style="background:var(--soft)"><b>${comWhats}</b><span>com WhatsApp</span></div><div style="background:var(--soft)"><b>${comCpf}</b><span>com CPF</span></div></div>
+    <div class="msg ${r.total == null || r.total === L.length ? "ok" : "err"}">${r.total == null ? "O relatório não informa o total." : r.total === L.length ? `Confere com o total do relatório (${r.total}).` : `O relatório diz ${r.total} clientes, mas li ${L.length}. Confira antes de importar.`}</div>
+    <div class="list" style="padding:0">${L.slice(0, 4).map(c => `<div class="row" style="min-height:48px"><span class="grow"><span class="t" style="display:block;font-size:14px">${esc(c.nome)}</span><span class="s">${c.telefone ? esc(fmtWhats(c.telefone)) : "sem WhatsApp"}${c.endereco ? " · " + esc(c.endereco) : ""}</span></span></div>`).join("")}${L.length > 4 ? `<div class="muted" style="font-size:13px;padding:8px 0">… e mais ${L.length - 4}</div>` : ""}</div>
+    ${semFone.length ? `<div class="muted" style="font-size:12.5px">${semFone.length} sem telefone válido (entram sem WhatsApp).</div>` : ""}
+    <div class="muted" style="font-size:12.5px">Quem já está no app não muda o nome, o aniversário nem as observações: só ganha CPF, endereço e telefone se faltar. O CPF aparece mascarado no app.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="icOk">Importar ${L.length}</button></div>`);
+  $("icOk").onclick = async () => {
+    $("icOk").disabled = true;
+    try{
+      const x = await rpc("admin_importar_clientes", { p_token:SESSAO.token, p_itens:L.map(c => ({ codigo:c.codigo, nome:c.nome, cpf:c.cpf, endereco:c.endereco, telefone:c.telefone })) });
+      fecharModal(); CLIENTES = []; toast(`Clientes importados: ${x.novos} novas, ${x.atualizados} já estavam no app.`);
+      logImport("Clientes do Softcom", f.name, `${L.length} clientes · ${x.novos} novas · ${x.atualizados} atualizadas`); renderImportar();
+    }catch(e){ $("icOk").disabled = false; $("icMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
 const IMPORTS = [
   { k:"vendas", icon:"chart", t:"Vendas do Softcom", s:"PDF “Gerente Vendas - Vendedor”, do dia 01 até hoje. Importe no fim de cada dia.", ac:".pdf,application/pdf", fn:f => disparaArquivo("arqVendas", f) },
   { k:"produtos", icon:"tag", t:"Lista de produtos", s:"Relatório “Exibir Estoque” do Softcom em Excel, CSV ou .md.", ac:".xlsx,.xls,.csv,.txt,.md", fn:f => { ir("produtos"); disparaArquivo("arqLista", f); } },
@@ -2829,7 +2877,7 @@ const IMPORTS = [
   { k:"escala", icon:"calendar", t:"Escala do mês", s:"PDF da escala de horários (segunda a sexta).", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "escala") },
   { k:"folgas", icon:"sun", t:"Calendário de folgas", s:"PDF do calendário de folgas do mês.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "folgas") },
   { k:"meta", icon:"chart", t:"Meta do mês", s:"PDF da meta: loja, semanas e cada vendedora.", ac:".pdf,application/pdf", fn:importaMeta },
-  { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"Em breve: falta o modelo do relatório de clientes.", ac:"", fn:null }
+  { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"PDF “Clientes Listagem” (nome, CPF, endereço e telefone). O aniversário continua sendo posto na ficha.", ac:".pdf,application/pdf", fn:importaClientes }
 ];
 let IMP_K = null;
 async function rodaImport(k, f){
