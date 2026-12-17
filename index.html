@@ -762,7 +762,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 5 · v2";
+const VERSAO = "Fase 5 · v3";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -2870,6 +2870,44 @@ async function importaClientes(f){
     }catch(e){ $("icOk").disabled = false; $("icMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
   };
 }
+/* aniversários do Softcom: "Clientes Data Nascimento" (nome, fone, vendedor, data) */
+function lerAniversarios(itens){
+  if (!itens.some(i => /Clientes Data Nascimento/i.test(i.s))) throw new Error("Esse PDF não é o relatório “Clientes Data Nascimento” do Softcom.");
+  const linhas = new Map();
+  for (const i of itens){ const k = i.p + ":" + Math.round(i.y); if (!linhas.has(k)) linhas.set(k, []); linhas.get(k).push(i); }
+  const anoHoje = new Date().getFullYear(), out = [];
+  for (const l of linhas.values()){
+    l.sort((a, b) => a.x - b.x);
+    const m = l.filter(i => i.x >= 495).map(i => i.s).join("").trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const nome = l.filter(i => i.x < 330).map(i => i.s).join(" ").replace(/\s+/g, " ").trim();
+    if (!m || nome.length < 2) continue;
+    const dia = +m[1], mes = +m[2], ano = +m[3];
+    if (mes < 1 || mes > 12 || dia < 1 || dia > new Date(2000, mes, 0).getDate()) continue;
+    out.push({ nome:nomePessoa(nome), telefone:foneLimpo(l.filter(i => i.x >= 330 && i.x < 400).map(i => i.s).join("")), dia, mes, ano:ano >= 1900 && ano <= anoHoje ? ano : null });
+  }
+  const tot = itens.find(i => /^N[ºo°] Clientes/i.test(i.s)), totN = tot ? (tot.s.match(/\d+/) || [itens.find(i => i.p === tot.p && Math.abs(i.y - tot.y) < 2.5 && /^\d+$/.test(i.s))?.s])[0] : null;
+  if (!out.length) throw new Error("Não achei aniversários nesse relatório.");
+  out.sort((a, b) => a.mes - b.mes || a.dia - b.dia);
+  return { itens:out, total:totN ? +totN : null };
+}
+async function importaAniversarios(f){
+  const r = lerAniversarios(await itensDoPdf(f)), L = r.itens, mesHoje = new Date().getMonth() + 1;
+  const comWhats = L.filter(c => c.telefone).length, doMes = L.filter(c => c.mes === mesHoje);
+  abrirModal(`<b style="font-size:18px">Importar aniversários do Softcom</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(f.name)}</div><div id="iaMsg"></div>
+    <div class="stat"><div style="background:var(--soft)"><b>${L.length}</b><span>clientes</span></div><div style="background:var(--soft)"><b>${comWhats}</b><span>com WhatsApp</span></div><div style="background:var(--soft)"><b>${doMes.length}</b><span>fazem aniversário em ${esc(MESES[mesHoje - 1].toLowerCase())}</span></div></div>
+    <div class="msg ${r.total == null || r.total === L.length ? "ok" : "err"}">${r.total == null ? "O relatório não informa o total." : r.total === L.length ? `Confere com o total do relatório (${r.total}).` : `O relatório diz ${r.total} clientes, mas li ${L.length}. Confira antes de importar.`}</div>
+    <div class="list" style="padding:0">${doMes.slice(0, 4).map(c => `<div class="row" style="min-height:48px"><span class="an-dia">${c.dia}</span><span class="grow"><span class="t" style="display:block;font-size:14px">${esc(c.nome)}</span><span class="s">${c.telefone ? esc(fmtWhats(c.telefone)) : "sem WhatsApp"}</span></span></div>`).join("")}${doMes.length > 4 ? `<div class="muted" style="font-size:13px;padding:8px 0">… e mais ${doMes.length - 4} neste mês</div>` : ""}</div>
+    <div class="muted" style="font-size:12.5px">Quem já está no app (mesmo WhatsApp ou mesmo nome) só ganha o aniversário, se ainda não tiver. Quem não está entra como cliente nova. Nome, tom e observações não mudam.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="iaOk">Importar ${L.length}</button></div>`);
+  $("iaOk").onclick = async () => {
+    $("iaOk").disabled = true; $("iaOk").textContent = "Importando…";
+    try{
+      const x = await rpc("admin_importar_aniversarios", { p_token:SESSAO.token, p_itens:L.map(c => ({ nome:c.nome, telefone:c.telefone, dia:c.dia, mes:c.mes, ano:c.ano })) });
+      fecharModal(); CLIENTES = []; toast(`Aniversários: ${x.ganharam} clientes ganharam a data, ${x.novos} novas.`);
+      logImport("Aniversários do Softcom", f.name, `${L.length} datas · ${x.novos} novas · ${x.ganharam} ganharam a data · ${x.ja_tinham} já tinham`); renderImportar();
+    }catch(e){ $("iaOk").disabled = false; $("iaOk").textContent = `Importar ${L.length}`; $("iaMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
 const IMPORTS = [
   { k:"vendas", icon:"chart", t:"Vendas do Softcom", s:"PDF “Gerente Vendas - Vendedor”, do dia 01 até hoje. Importe no fim de cada dia.", ac:".pdf,application/pdf", fn:f => disparaArquivo("arqVendas", f) },
   { k:"produtos", icon:"tag", t:"Lista de produtos", s:"Relatório “Exibir Estoque” do Softcom em Excel, CSV ou .md.", ac:".xlsx,.xls,.csv,.txt,.md", fn:f => { ir("produtos"); disparaArquivo("arqLista", f); } },
@@ -2877,7 +2915,8 @@ const IMPORTS = [
   { k:"escala", icon:"calendar", t:"Escala do mês", s:"PDF da escala de horários (segunda a sexta).", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "escala") },
   { k:"folgas", icon:"sun", t:"Calendário de folgas", s:"PDF do calendário de folgas do mês.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "folgas") },
   { k:"meta", icon:"chart", t:"Meta do mês", s:"PDF da meta: loja, semanas e cada vendedora.", ac:".pdf,application/pdf", fn:importaMeta },
-  { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"PDF “Clientes Listagem” (nome, CPF, endereço e telefone). O aniversário continua sendo posto na ficha.", ac:".pdf,application/pdf", fn:importaClientes }
+  { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"PDF “Clientes Listagem” (nome, CPF, endereço e telefone). Os aniversários vêm no cartão abaixo.", ac:".pdf,application/pdf", fn:importaClientes },
+  { k:"aniversarios", icon:"cake", t:"Aniversários do Softcom", s:"PDF “Clientes Data Nascimento” (Mês: TODOS). Preenche o aniversário das clientes e monta a lista de aniversariantes.", ac:".pdf,application/pdf", fn:importaAniversarios }
 ];
 let IMP_K = null;
 async function rodaImport(k, f){
