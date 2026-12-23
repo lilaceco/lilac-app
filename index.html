@@ -259,6 +259,13 @@ button.row{width:100%;background:none;border:0;border-bottom:1px solid var(--lin
 .an-dia{width:46px;height:46px;border-radius:23px;background:var(--gold-soft);color:var(--gold-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-weight:800;line-height:1}
 .an-dia small{font-size:9.5px;font-weight:700;letter-spacing:.5px}
 .an-ok .an-dia{background:var(--ok-soft);color:var(--ok)}
+/* conferência de estoque */
+.cf-ic{width:46px;height:46px;border-radius:23px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.cf-ic.urg{background:var(--err-soft);color:var(--err)}
+.inp.cf-num{height:62px;font-size:28px;font-weight:700;text-align:center}
+.cf-barra{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.cf-barra i{display:block;height:100%;border-radius:4px;background:var(--brand-2)}
+.cf-marcado{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 /* escala e saudação do turno */
 .tn-ic{width:46px;height:46px;border-radius:23px;background:var(--soft);color:var(--soft-ink);display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .tn-ic.folga{background:var(--nude);color:var(--nude-ink)}
@@ -412,6 +419,12 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <span class="muted" style="font-size:13.5px" id="tn-s"></span>
         <span class="prog hidden" id="tn-prog"><i></i></span>
         <span class="tn-meta hidden" id="tn-meta"></span>
+      </button>
+
+      <button class="g card hidden" type="button" id="ini-conf" data-go="conferencia" style="display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%;color:var(--ink)">
+        <span class="cf-ic" id="ini-conf-ic" aria-hidden="true" data-icon="box"></span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px;line-height:1.3" id="ini-conf-t"></b><span class="muted" style="font-size:13px" id="ini-conf-s"></span></span>
+        <span data-icon="chev" aria-hidden="true"></span>
       </button>
 
       <button class="dark-card" type="button" id="ini-hero" data-go="gestao" style="border:0;text-align:left;cursor:pointer;display:flex;gap:18px;align-items:center;width:100%">
@@ -683,6 +696,17 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <button class="btn btn-sec hidden" type="button" id="vlRel"><span data-icon="chart"></span>Relatório do mês (perdas)</button>
     </div>
 
+    <!-- Conferência de estoque -->
+    <div class="view hidden" id="v-conferencia">
+      <h1 class="title">Conferência</h1>
+      <div class="seg hidden" id="cfAbas" role="group" aria-label="Parte da conferência">
+        <button type="button" data-cf="sistema">Sistema</button>
+        <button type="button" data-cf="resultado">Resultado</button>
+        <button type="button" data-cf="nova">Nova lista</button>
+      </div>
+      <div id="ceBox" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
     <!-- Menu -->
     <div class="view hidden" id="v-menu">
       <h1 class="title">Menu</h1>
@@ -708,6 +732,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="row hidden" type="button" id="mn-importar" data-go="importar"><span class="ic" data-icon="upload"></span><span class="grow"><span class="t" style="display:block">Importar arquivos</span><span class="s">Vendas, produtos, tabloide, escala, folgas e meta</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="promos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Promoções ativas</span><span class="s">Produtos em promoção, por tabloide</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="escala"><span class="ic" data-icon="calendar"></span><span class="grow"><span class="t" style="display:block">Escala e folgas</span><span class="s">Quem trabalha em cada dia e os horários</span></span><span data-icon="chev"></span></button>
+        <button class="row" type="button" data-go="conferencia"><span class="ic" data-icon="check"></span><span class="grow"><span class="t" style="display:block">Conferência de estoque</span><span class="s" id="mn-conf-s">Sua lista de produtos para contar</span></span><span class="chip err hidden" id="mn-conf-n"></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="validades"><span class="ic" data-icon="clock"></span><span class="grow"><span class="t" style="display:block">Validades</span><span class="s">Produtos perto de vencer, baixas e relatório</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="encomendas"><span class="ic" data-icon="box"></span><span class="grow"><span class="t" style="display:block">Encomendas</span><span class="s">Pedidos ao fornecedor e aviso de chegada</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-produtos" data-go="produtos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Produtos e preços</span><span class="s">Importar a lista do Softcom</span></span><span data-icon="chev"></span></button>
@@ -762,7 +787,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 5 · v3";
+const VERSAO = "Fase 5 · v4";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -863,7 +888,10 @@ const ERROS = {
   PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos.",
   QTD_INVALIDA:"Confira a quantidade.", VALIDADE_INVALIDA:"Confira a validade (mês/ano, ex.: 03/2027).", VALIDADE_NAO_ENCONTRADA:"Lançamento não encontrado.",
   MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado.",
-  HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída."
+  HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída.",
+  ITEM_NAO_ENCONTRADO:"Esse produto não está mais na lista. Atualize a tela.", JA_CONTADO:"Esse produto já foi contado.", PRAZO_VENCIDO:"O prazo dessa contagem acabou.",
+  CONTAGEM_PENDENTE:"Esse produto ainda não foi contado.", SISTEMA_PREENCHIDO:"Alguém já preencheu o sistema desse produto.", JA_RECONTADO:"Outra pessoa já recontou esse produto.",
+  PRODUTO_EM_LISTA:"Esse produto já está numa lista aberta.", PESSOA_INDISPONIVEL:"Essa pessoa não pode receber contagem.", PRAZO_INVALIDO:"Confira o prazo: de hoje até 60 dias.", LISTA_GRANDE:"Escolha no máximo 200 produtos por vez."
 };
 function msgErro(e){ const m = String(e && e.message || e); if (ERROS[m.trim()]) return ERROS[m.trim()]; const cod = (m.match(/\b[A-Z][A-Z_]{3,}\b/) || [])[0]; if (cod && ERROS[cod]) return ERROS[cod]; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
@@ -1018,7 +1046,7 @@ function ir(aba, semHistorico){
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu", promos:"consultar", importar:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu", promos:"consultar", importar:"menu", conferencia:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -1033,7 +1061,8 @@ function ir(aba, semHistorico){
   if (aba === "promos") renderPromos();
   if (aba === "importar") renderImportar();
   if (aba === "inicio") atualizaCardPromo();
-  if (aba === "inicio") carregaTurno();
+  if (aba === "inicio"){ carregaTurno(); carregaConf(); }
+  if (aba === "conferencia") carregaConferencia();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
 }
@@ -1056,6 +1085,11 @@ window.addEventListener("hashchange", () => { if (SESSAO) ir(location.hash.slice
    TELAS
    ========================================================= */
 const iniciais = n => String(n || "?").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
+function pintaBadgeMenu(){
+  const b = $("tabbar").querySelector('[data-aba="menu"]'); if (!b) return;
+  const on = !!(SESSAO && ((SESSAO.admin && SESSAO.pendentes) || !$("ini-conf").classList.contains("hidden")));
+  let s = b.querySelector(".badge"); if (on && !s){ s = document.createElement("span"); s.className = "badge"; b.appendChild(s); } if (!on && s) s.remove();
+}
 function preencheUsuario(){
   if (!SESSAO) return;
   const h = Number(new Intl.DateTimeFormat("pt-BR", { hour:"numeric", hour12:false, timeZone:"America/Fortaleza" }).format(new Date()));
@@ -1075,8 +1109,7 @@ function preencheUsuario(){
   $("ini-pend").classList.toggle("hidden", !p);
   $("ini-pend-t").textContent = p === 1 ? "1 pedido de acesso" : p + " pedidos de acesso";
   $("mn-equipe-s").textContent = p ? (p === 1 ? "1 pedido esperando aprovação" : p + " pedidos esperando aprovação") : "Cadastrar, aprovar e desativar";
-  const badge = $("tabbar").querySelector('[data-aba="menu"]');
-  if (badge){ let s = badge.querySelector(".badge"); if (p && !s){ s = document.createElement("span"); s.className = "badge"; badge.appendChild(s); } if (!p && s) s.remove(); }
+  pintaBadgeMenu();
   $("mn-versao").textContent = "Lilac&Co · " + VERSAO + (DEMO ? " · demonstração" : "");
 }
 $("ini-pend").onclick = () => ir("equipe");
@@ -2076,19 +2109,19 @@ function editarCliente(c, depois){
 async function escolheCliente(cb, permiteNenhuma){
   abrirModal(`<b style="font-size:18px">Escolher cliente</b>
     <label class="f"><span class="sr">Buscar</span><input class="inp" id="esQ" placeholder="Nome ou WhatsApp" autocomplete="off"></label>
-    <div id="esLista" style="max-height:46vh;overflow:auto"><div class="msg">Carregando…</div></div>
+    <div id="ecLista" style="max-height:46vh;overflow:auto"><div class="msg">Carregando…</div></div>
     <button class="btn btn-sec" id="esNova">${ic("plus", 18)}Nova cliente</button>
     ${permiteNenhuma ? '<button class="btn btn-sec" id="esNenhuma">Sem cliente</button>' : ""}`);
   try{ if (!CLIENTES.length) CLIENTES = await rpc("clientes_listar", { p_token:SESSAO.token }); }catch(e){}
   const pinta = () => {
-    if (!$("esLista")) return;
+    if (!$("ecLista")) return;
     const q = strip($("esQ").value), dq = soDigitos($("esQ").value);
     const l = CLIENTES.filter(c => !q || strip(c.nome).includes(q) || (dq.length >= 3 && soDigitos(c.whatsapp).includes(dq))).slice(0, 40);
-    $("esLista").innerHTML = l.length ? `<div class="list" style="padding:0">${l.map(c => `<button class="row" type="button" data-es="${c.id}"><span class="mini-av" style="width:38px;height:38px;font-size:13px">${esc(iniciais(c.nome))}</span><span class="grow"><span class="t" style="display:block">${esc(c.nome)}</span><span class="s">${c.whatsapp ? esc(fmtWhats(c.whatsapp)) : "Sem WhatsApp"}</span></span></button>`).join("")}</div>` : '<div class="muted" style="font-size:14px">Nenhuma cliente encontrada.</div>';
+    $("ecLista").innerHTML = l.length ? `<div class="list" style="padding:0">${l.map(c => `<button class="row" type="button" data-es="${c.id}"><span class="mini-av" style="width:38px;height:38px;font-size:13px">${esc(iniciais(c.nome))}</span><span class="grow"><span class="t" style="display:block">${esc(c.nome)}</span><span class="s">${c.whatsapp ? esc(fmtWhats(c.whatsapp)) : "Sem WhatsApp"}</span></span></button>`).join("")}</div>` : '<div class="muted" style="font-size:14px">Nenhuma cliente encontrada.</div>';
   };
   pinta();
   $("esQ").oninput = pinta;
-  $("esLista").onclick = e => { const b = e.target.closest("[data-es]"); if (b){ const c = CLIENTES.find(x => x.id === +b.dataset.es); fecharModal(); cb(c); } };
+  $("ecLista").onclick = e => { const b = e.target.closest("[data-es]"); if (b){ const c = CLIENTES.find(x => x.id === +b.dataset.es); fecharModal(); cb(c); } };
   $("esNova").onclick = () => editarCliente(null, c => cb(c));
   if ($("esNenhuma")) $("esNenhuma").onclick = () => { fecharModal(); cb(null); };
 }
@@ -2409,7 +2442,8 @@ $("mn-vitrine").onclick = async () => {
 };
 
 /* ---------- novidades do app (aparece uma vez a cada versão) ---------- */
-const NOVIDADES = { versao:7, cartoes:[
+const NOVIDADES = { versao:8, cartoes:[
+  { icon:"check", t:"Novo: Conferência de estoque", p:"Toda segunda você recebe uma lista de produtos para contar até sábado. Conte na loja, digite a quantidade e trave. O Início lembra você. Fica em Menu › Conferência de estoque." },
   { icon:"tag", t:"Novo: Promoções ativas", p:"Todas as promoções separadas por tabloide, com o preço De/Por e o desconto. Toque num produto para ver em destaque, pôr na sacola ou ler o próximo código." },
   { icon:"cake", t:"Novo: Aniversariantes do mês", p:"A responsável do mês vê em Clientes › Aniversariantes quem faz aniversário, manda a mensagem com o mimo pelo WhatsApp e marca quem já foi contatada." },
   { icon:"calendar", t:"Novo: seu horário no Início", p:"O app mostra se hoje é sua folga, o seu horário e quanto falta para o intervalo e a saída, além da sua meta da semana. A escala completa fica em Menu › Escala e folgas." },
@@ -2955,7 +2989,7 @@ function sugerePessoa(nome, lista){ const pal = strip(nome).split(/\s+/); return
 
 async function carregaTurno(){
   if (!SESSAO || DEMO) return;
-  try{ TURNO = await rpc("minha_escala", { p_token:SESSAO.token }); renderTurno(); }catch(e){}
+  try{ TURNO = await rpc("minha_escala", { p_token:SESSAO.token }); renderTurno(); renderConfAviso(); }catch(e){}
   clearInterval(turnoT); turnoT = setInterval(() => { if (ABA === "inicio" && !document.hidden) renderTurno(); }, 30000);
 }
 function renderTurno(){
@@ -3321,11 +3355,302 @@ $("vlRel").onclick = () => {
 };
 
 /* =========================================================
+   CONFERÊNCIA DE ESTOQUE — a funcionária conta e trava; gerente/administradoras preenchem o sistema
+   ========================================================= */
+let CONF = null, CF_LISTA = [], CF_G = null, CF_ABA = "sistema", CF_SEM = null, CF_ESC = new Map(), cfT = null;
+const CF_MOT = [["avaria", "Avaria"], ["provador", "Virou provador"], ["troca", "Troca"], ["nao_encontrado", "Não encontrado"], ["cadastro", "Erro de cadastro"], ["outro", "Outro"]];
+const CF_NMOT = Object.fromEntries(CF_MOT);
+const nProd = n => `${n} produto${n === 1 ? "" : "s"}`;
+const nCont = n => `${n} contage${n === 1 ? "m" : "ns"}`;
+const diaDe = iso => new Intl.DateTimeFormat("en-CA", { timeZone:"America/Fortaleza" }).format(new Date(iso));
+const horaDe = iso => new Date(iso).toLocaleTimeString("pt-BR", { hour:"2-digit", minute:"2-digit", timeZone:"America/Fortaleza" });
+const quandoTxt = iso => { const d = diaDe(iso), h = hojeISO(); return `${d === h ? "hoje" : d === somaDias(h, -1) ? "ontem" : diaCurto(d)} às ${horaDe(iso)}`; };
+const ateTxt = iso => iso === hojeISO() ? "hoje" : iso === somaDias(hojeISO(), 1) ? "amanhã" : new Date(iso + "T12:00:00").getDay() === 6 && iso <= somaDias(hojeISO(), 6) ? "sábado" : diaCurto(iso);
+const difTxt = d => d === 0 ? "Bateu" : d < 0 ? `Falta${d === -1 ? "" : "m"} ${-d}` : `Sobra${d === 1 ? "" : "m"} ${d}`;
+const chipDif = d => `<span class="chip ${d === 0 ? "ok" : d < 0 ? "err" : "gold"}" style="white-space:nowrap">${difTxt(d)}</span>`;
+
+/* qual aviso mostrar agora: conta feita com o horário da escala, sem depender do banco a cada minuto */
+function avisoConf(c, dia, agora){
+  if (!c) return null;
+  const s = c.sistema, folga = !!(dia && dia.folga);
+  if (c.ve_tudo && s && (s.hoje || s.antigas) && !(folga && !(SESSAO && SESSAO.admin))){
+    const sa = paraMin(c.saida), perto = sa != null && agora >= sa - 60;
+    if (s.antigas) return { urg:true, t:`${nCont(s.antigas)} de ${s.desde === somaDias(hojeISO(), -1) ? "ontem" : "outro dia"} sem o sistema`, s:"Confira se houve venda depois da contagem." + (s.hoje ? ` Hoje: mais ${s.hoje}.` : "") };
+    if (perto) return { urg:true, t:`Preencha hoje: falta${s.hoje === 1 ? "" : "m"} ${nProd(s.hoje)} no sistema`, s:"O número muda se o produto for vendido depois da contagem." };
+    return { t:`${nCont(s.hoje)} esperando o número do sistema`, s:"Preencha logo, antes de uma nova venda." };
+  }
+  if (!c.abertas || folga) return null;
+  const e = dia && paraMin(dia.entrada), sa = dia && paraMin(dia.saida);
+  if (e != null && sa != null && (agora < e || agora >= sa)) return null;
+  if (c.ultimo_dia) return { urg:true, t:"Hoje é seu último dia para terminar", s:`Falta${c.abertas === 1 ? "" : "m"} ${nProd(c.abertas)} na sua conferência.` };
+  if (sa != null && agora >= sa - 60 && !c.hoje) return { urg:true, t:"Você ainda não contou nenhum produto hoje", s:`Que tal fazer ${Math.min(3, c.abertas)} agora?` };
+  return { t:`Você tem ${nProd(c.abertas)} para contar`, s:`Prazo: ${ateTxt(c.prazo)}.` };
+}
+function renderConfAviso(){
+  const dia = TURNO && (TURNO.dias || []).find(x => x.dia === hojeISO()), a = avisoConf(CONF, dia, agoraMin());
+  $("ini-conf").classList.toggle("hidden", !a);
+  if (a){ $("ini-conf-t").textContent = a.t; $("ini-conf-s").textContent = a.s; $("ini-conf-ic").classList.toggle("urg", !!a.urg); }
+  const n = !CONF ? 0 : CONF.ve_tudo && CONF.sistema ? CONF.sistema.hoje + CONF.sistema.antigas : CONF.abertas;
+  $("mn-conf-n").classList.toggle("hidden", !n); $("mn-conf-n").textContent = n;
+  $("mn-conf-s").textContent = SESSAO && (SESSAO.admin || SESSAO.gerente) ? "Preencher o sistema, diferenças e PDF" : "Sua lista de produtos para contar";
+  pintaBadgeMenu();
+}
+async function carregaConf(){
+  if (!SESSAO || DEMO) return;
+  try{ CONF = await rpc("conf_resumo", { p_token:SESSAO.token }); renderConfAviso(); }catch(e){}
+  clearInterval(cfT); let k = 0;
+  cfT = setInterval(() => { if (document.hidden || !SESSAO) return; if (++k % 10) renderConfAviso(); else carregaConf(); }, 30000);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SESSAO && CONF) carregaConf(); });
+
+const veConf = () => !!(SESSAO && (SESSAO.admin || SESSAO.gerente));
+async function carregaConferencia(){
+  if (!SESSAO || DEMO) return;
+  const gestao = veConf();
+  $("cfAbas").classList.toggle("hidden", !gestao);
+  if (!gestao){ $("cfAbas").querySelector('[data-cf="nova"]').classList.add("hidden"); }
+  else $("cfAbas").querySelector('[data-cf="nova"]').classList.toggle("hidden", !SESSAO.admin);
+  if (CF_ABA === "nova" && !SESSAO.admin) CF_ABA = "sistema";
+  if (!$("ceBox").innerHTML) $("ceBox").innerHTML = '<div class="msg">Carregando…</div>';
+  try{
+    if (gestao){ CF_G = await rpc("conf_gestao", { p_token:SESSAO.token, p_semana:CF_SEM }); renderGestaoConf(); }
+    else { CF_LISTA = await rpc("conf_minha", { p_token:SESSAO.token }); renderMinhaConf(); }
+  }catch(e){ $("ceBox").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  carregaConf();
+}
+$("cfAbas").onclick = e => { const b = e.target.closest("[data-cf]"); if (b && CF_G){ CF_ABA = b.dataset.cf; renderGestaoConf(); } };
+
+/* ---------- tela da funcionária ---------- */
+function renderMinhaConf(){
+  const ab = CF_LISTA.filter(i => i.fisico == null), ok = CF_LISTA.filter(i => i.fisico != null), tot = CF_LISTA.length, box = $("ceBox");
+  if (!tot){ box.innerHTML = '<div class="empty g"><div class="ic" data-icon="check"></div><b style="font-size:18px">Nenhum produto para contar</b><p>Sua lista nova aparece aqui na segunda-feira.</p></div>'; pintaIcones(box); return; }
+  box.innerHTML = `
+    <div class="g card" style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;gap:10px"><b>${ok.length} de ${tot} contados</b><span class="muted" style="font-size:14px">${ab.length ? "Prazo: " + ateTxt(ab[0].prazo) : "Tudo contado 💜"}</span></div>
+      <div class="cf-barra"><i style="width:${Math.round(ok.length / tot * 100)}%"></i></div>
+    </div>
+    ${ab.length ? `<button class="btn btn-pri" type="button" id="cfLer">${ic("scan", 20)}Ler código do produto</button>
+    <div class="g list">${ab.map(i => `<button class="row" type="button" data-conta="${i.id}"><span class="grow"><span class="t" style="display:block;font-size:14.5px;line-height:1.25">${esc(nomeBonito(i.descricao))}</span><span class="s">Cód. ${esc(i.codigo)} · até ${ateTxt(i.prazo)}</span></span>${ic("chev", 20)}</button>`).join("")}</div>` : ""}
+    ${ok.length ? `<div class="h3">Já contados</div><div class="g list">${ok.map(i => `<div class="row"><span class="grow"><span class="t" style="display:block;font-size:14px;line-height:1.25">${esc(nomeBonito(i.descricao))}</span><span class="s">Cód. ${esc(i.codigo)} · ${quandoTxt(i.contado_em)}</span></span><span class="chip lil" style="white-space:nowrap">${i.fisico} un.</span></div>`).join("")}</div>
+    <div class="muted" style="font-size:12.5px">Contou errado? Peça à gerente para liberar uma nova contagem.</div>` : ""}`;
+  if ($("cfLer")) $("cfLer").onclick = () => {
+    LEITOR_CB = it => { const x = CF_LISTA.find(i => i.fisico == null && normCod(i.codigo) === normCod(it.c)); if (x) sheetContar(x, true); else toast(CF_LISTA.some(i => normCod(i.codigo) === normCod(it.c)) ? "Esse produto você já contou." : "Esse produto não está na sua lista."); };
+    abreLeitor();
+  };
+}
+$("ceBox").addEventListener("click", e => {
+  const c = e.target.closest("[data-conta]"), p = e.target.closest("[data-sist]"), d = e.target.closest("[data-item]");
+  if (c) sheetContar(CF_LISTA.find(i => i.id === +c.dataset.conta), false);
+  else if (p) sheetSistema(CF_G.pendentes.find(i => i.id === +p.dataset.sist));
+  else if (d) sheetItemConf(CF_G.itens.find(i => i.id === +d.dataset.item));
+});
+const lerInteiro = v => /^\d{1,5}$/.test(String(v).trim()) ? +v : null;
+function sheetContar(i, lido){
+  if (!i) return;
+  abrirModal(`<div class="muted" style="font-size:13px">Cód. ${esc(i.codigo)}${lido ? " · conferido pelo leitor" : ""}</div><b style="font-size:18px;line-height:1.25;margin-top:-6px">${esc(nomeBonito(i.descricao))}</b>
+    <div id="ctMsg"></div>
+    <label class="f">Quantos tem na loja?<input class="inp cf-num" id="ctN" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="5" autocomplete="off" placeholder="0"></label>
+    <div class="muted" style="font-size:13px">Conte na prateleira, no provador e no depósito. Se não achar, digite 0. Depois de travar, o número não muda mais.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ctOk">Travar contagem</button></div>`);
+  $("ctN").oninput = () => { $("ctMsg").innerHTML = ""; };
+  const vai = async () => {
+    const n = lerInteiro($("ctN").value);
+    if (n == null){ $("ctMsg").innerHTML = '<div class="msg err">Digite a quantidade contada. Se não achou, digite 0.</div>'; return; }
+    $("ctOk").disabled = true;
+    try{ await rpc("conf_contar", { p_token:SESSAO.token, p_id:i.id, p_fisico:n, p_lido:!!lido }); fecharModal(); toast("Contagem salva."); carregaConferencia(); }
+    catch(e){ $("ctOk").disabled = false; $("ctMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  $("ctOk").onclick = vai; $("ctN").onkeydown = e => { if (e.key === "Enter") vai(); };
+}
+
+/* ---------- gerente e administradoras ---------- */
+function renderGestaoConf(){
+  document.querySelectorAll("#cfAbas button").forEach(b => { const on = b.dataset.cf === CF_ABA; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+  const n = CF_G.pendentes.length; $("cfAbas").querySelector('[data-cf="sistema"]').textContent = n ? `Sistema (${n})` : "Sistema";
+  if (CF_ABA === "sistema") renderSistema(); else if (CF_ABA === "resultado") renderResultado(); else renderNovaLista();
+  pintaIcones($("ceBox"));
+}
+function renderSistema(){
+  const l = CF_G.pendentes, hoje = hojeISO();
+  if (!l.length){ $("ceBox").innerHTML = '<div class="empty g"><div class="ic" data-icon="check"></div><b style="font-size:18px">Nada esperando o sistema</b><p>Quando alguém contar um produto, ele aparece aqui para você pôr o número do Softcom.</p></div>'; return; }
+  $("ceBox").innerHTML = `<div class="muted" style="font-size:13.5px">Toque no produto e digite quantos o Softcom mostra. A contagem só aparece depois que você salvar.</div>
+    <div class="g list">${l.map(i => { const velho = diaDe(i.contado_em) !== hoje; return `<button class="row" type="button" data-sist="${i.id}"><span class="grow"><span class="t" style="display:block;font-size:14.5px;line-height:1.25">${esc(nomeBonito(i.descricao))}</span><span class="s">Cód. ${esc(i.codigo)} · ${esc(primeiroNome(i.colab))}, ${quandoTxt(i.contado_em)}</span></span>${velho ? '<span class="chip err" style="white-space:nowrap">Outro dia</span>' : ""}${ic("chev", 20)}</button>`; }).join("")}</div>`;
+}
+function sheetSistema(i){
+  if (!i) return;
+  const velho = diaDe(i.contado_em) !== hojeISO();
+  abrirModal(`<div class="muted" style="font-size:13px">Cód. ${esc(i.codigo)} · contado ${quandoTxt(i.contado_em)}</div><b style="font-size:18px;line-height:1.25;margin-top:-6px">${esc(nomeBonito(i.descricao))}</b>
+    ${velho ? '<div class="msg err">Contado em outro dia. Se o produto foi vendido depois, some as vendas ao número do Softcom.</div>' : ""}<div id="ssMsg"></div>
+    <label class="f">Quantos mostra no Softcom?<input class="inp cf-num" id="ssN" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="0"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ssOk">Salvar e comparar</button></div>`);
+  $("ssN").oninput = () => { $("ssMsg").innerHTML = ""; };
+  const vai = async () => {
+    const v = $("ssN").value.trim(), n = /^-?\d{1,5}$/.test(v) ? +v : null;   // o Softcom pode mostrar estoque negativo
+    if (n == null){ $("ssMsg").innerHTML = '<div class="msg err">Digite o número que aparece no Softcom.</div>'; return; }
+    $("ssOk").disabled = true;
+    try{ const r = await rpc("conf_sistema", { p_token:SESSAO.token, p_id:i.id, p_sistema:n }); CF_G.pendentes = CF_G.pendentes.filter(x => x.id !== i.id); sheetItemConf(r, true); carregaConferencia(); }
+    catch(e){ $("ssOk").disabled = false; $("ssMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  $("ssOk").onclick = vai; $("ssN").onkeydown = e => { if (e.key === "Enter") vai(); };
+}
+function sheetItemConf(i, acabou){
+  if (!i) return;
+  const tem = i.sistema != null, d = tem ? i.fisico - i.sistema : null, rc = i.recontagem, prox = acabou && CF_G.pendentes[0];
+  abrirModal(`<div class="muted" style="font-size:13px">Cód. ${esc(i.codigo)} · ${esc(i.colab)}${i.contado ? `, ${quandoTxt(i.contado_em)}` : ""}${i.origem === "recontagem" ? " · recontagem" : ""}</div><b style="font-size:18px;line-height:1.25;margin-top:-6px">${esc(nomeBonito(i.descricao))}</b>
+    <div id="siMsg"></div>
+    ${tem ? `<div class="stat"><div style="background:var(--soft)"><b>${i.fisico}</b><span>físico</span></div><div style="background:var(--soft)"><b>${i.sistema}</b><span>sistema</span></div><div style="background:var(--${d === 0 ? "ok" : d < 0 ? "err" : "gold"}-soft)"><b>${d > 0 ? "+" : ""}${d}</b><span>${difTxt(d)}</span></div></div>
+      ${d && i.preco != null ? `<div class="muted" style="font-size:13px">Diferença pelo preço de venda: ${fmt(Math.abs(d) * i.preco)}</div>` : ""}`
+      : `<div class="msg">${i.contado ? "Contado. Falta o número do sistema." : i.encerrado ? "Não foi contado no prazo. O produto voltou para a fila." : `Ainda não foi contado. Prazo: ${ateTxt(i.prazo)}.`}</div>`}
+    ${rc ? `<div class="msg">Recontagem com ${esc(primeiroNome(rc.colab))}: ${rc.sistema != null ? `físico ${rc.fisico}, sistema ${rc.sistema} (${difTxt(rc.fisico - rc.sistema).toLowerCase()})` : rc.contado ? "contada, falta o sistema" : rc.encerrado ? "não foi feita" : "aguardando"}</div>` : ""}
+    ${tem && d ? `<label class="f">Motivo da diferença<select class="inp" id="siMot"><option value="">Ainda não sei</option>${CF_MOT.map(([k, n]) => `<option value="${k}" ${i.motivo === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      <label class="f">Observação<input class="inp" id="siObs" maxlength="300" value="${esc(i.obs || "")}" autocomplete="off"></label>` : ""}
+    ${i.liberacoes ? `<div class="muted" style="font-size:12.5px">Contagem liberada de novo ${i.liberacoes} vez${i.liberacoes > 1 ? "es" : ""}.</div>` : ""}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" id="siFecha">Fechar</button>${tem && d ? '<button class="btn btn-pri" style="flex:1" id="siSalva">Salvar</button>' : prox ? '<button class="btn btn-pri" style="flex:1" id="siProx">Próximo</button>' : ""}</div>
+    ${i.contado && !(rc && rc.contado) ? '<button class="link" type="button" id="siLib" style="padding:8px">Lançaram errado: liberar nova contagem</button>' : ""}
+    ${!i.contado && !i.encerrado && SESSAO.admin ? '<button class="link" type="button" id="siTira" style="padding:8px;color:var(--err)">Tirar da lista</button>' : ""}`);
+  const erro = e => { $("siMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; };
+  $("siFecha").onclick = fecharModal;
+  if ($("siProx")) $("siProx").onclick = () => sheetSistema(prox);
+  if ($("siSalva")) $("siSalva").onclick = async () => {
+    try{ await rpc("conf_motivo", { p_token:SESSAO.token, p_id:i.id, p_motivo:$("siMot").value || null, p_obs:$("siObs").value }); if (prox) sheetSistema(prox); else fecharModal(); toast("Salvo."); carregaConferencia(); }catch(e){ erro(e); }
+  };
+  if ($("siLib")) $("siLib").onclick = () => {
+    abrirModal(`<b style="font-size:18px">Liberar nova contagem?</b><p class="muted" style="margin:0">${esc(primeiroNome(i.colab))} vai contar “${esc(nomeBonito(i.descricao))}” de novo. Os números atuais ficam guardados no registro.</p><div id="siMsg"></div>
+      <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="lbOk">Liberar</button></div>`);
+    $("lbOk").onclick = async () => { $("lbOk").disabled = true; try{ await rpc("conf_liberar", { p_token:SESSAO.token, p_id:i.id }); fecharModal(); toast("Nova contagem liberada."); carregaConferencia(); }catch(e){ $("lbOk").disabled = false; erro(e); } };
+  };
+  if ($("siTira")) $("siTira").onclick = async () => { try{ await rpc("admin_conf_retirar", { p_token:SESSAO.token, p_id:i.id }); fecharModal(); toast("Produto tirado da lista."); carregaConferencia(); }catch(e){ erro(e); } };
+}
+/* números da semana: a recontagem não soma no total, ela confirma a primeira contagem */
+function resumoConf(itens){
+  const base = itens.filter(i => i.origem !== "recontagem"), com = itens.filter(i => i.sistema != null), dif = com.filter(i => i.fisico !== i.sistema);
+  const pes = new Map(); itens.forEach(i => { const k = i.colab_id || i.colab; if (!pes.has(k)) pes.set(k, { nome:i.colab, tot:0, ok:0 }); const p = pes.get(k); p.tot++; if (i.contado) p.ok++; });
+  return { tot:itens.length, contados:itens.filter(i => i.contado).length, com:com.length, bateu:com.length - dif.length, dif, base, falta:itens.filter(i => i.contado && i.sistema == null).length,
+    pessoas:[...pes.values()].sort((a, b) => a.nome.localeCompare(b.nome)) };
+}
+const semanaTxt = seg => `${dataBR(seg).slice(0, 5)} a ${dataBR(somaDias(seg, 5)).slice(0, 5)}`;
+function linhaDif(i){
+  const rc = i.recontagem;
+  return `<button class="row" type="button" data-item="${i.id}"><span class="grow"><span class="t" style="display:block;font-size:14.5px;line-height:1.25">${esc(nomeBonito(i.descricao))}</span><span class="s">${esc(primeiroNome(i.colab))}${i.origem === "recontagem" ? " (recontagem)" : ""} · físico ${i.fisico}, sistema ${i.sistema}${i.motivo ? " · " + CF_NMOT[i.motivo] : ""}</span>${rc && rc.sistema == null && !rc.encerrado ? '<span class="chip lil" style="margin-top:4px">Em recontagem</span>' : ""}</span>${chipDif(i.fisico - i.sistema)}</button>`;
+}
+function renderResultado(){
+  const it = CF_G.itens, r = resumoConf(it), seg = CF_G.semana, atual = seg >= somaDias(CF_G.hoje, -6);
+  $("ceBox").innerHTML = `
+    <div class="g card" style="display:flex;align-items:center;gap:10px;padding:10px">
+      <button class="icon-btn g" type="button" id="cfAnt" aria-label="Semana anterior"><span data-icon="back"></span></button>
+      <div style="flex:1;text-align:center"><b style="display:block;font-size:16px">${semanaTxt(seg)}</b><span class="muted" style="font-size:13px">${seg <= CF_G.hoje && atual ? "Esta semana" : seg > CF_G.hoje ? "Próxima" : "Semana anterior"}</span></div>
+      <button class="icon-btn g" type="button" id="cfProx" aria-label="Próxima semana" style="transform:scaleX(-1)"><span data-icon="back"></span></button>
+    </div>
+    ${!it.length ? `<div class="msg">${CF_G.inicio && seg < CF_G.inicio ? `As listas semanais começam em ${dataBR(CF_G.inicio)}.` : "Nenhuma conferência nessa semana."}</div>` : `
+    <div class="stat"><div class="g"><b>${r.contados}/${r.tot}</b><span>contados</span></div><div class="g"><b>${r.bateu}</b><span>bateram</span></div><div class="g"><b>${r.dif.length}</b><span>com diferença</span></div></div>
+    ${r.falta ? `<div class="msg">${nCont(r.falta)} ainda sem o número do sistema.</div>` : ""}
+    <div class="h3">Produtos com diferença</div>
+    ${r.dif.length ? `<div class="g list">${r.dif.map(linhaDif).join("")}</div>` : `<div class="msg ${r.com ? "ok" : ""}">${r.com ? "Tudo bateu até agora." : "Ainda não há produtos comparados."}</div>`}
+    <div class="h3">Andamento</div>
+    <div class="g list">${r.pessoas.map(p => `<div class="row"><span class="grow"><span class="t" style="display:block">${esc(p.nome)}</span><span class="cf-barra" style="display:block;margin-top:6px"><i style="width:${Math.round(p.ok / p.tot * 100)}%"></i></span></span><span style="white-space:nowrap;font-size:14px">${p.ok} de ${p.tot}</span></div>`).join("")}</div>
+    <button class="btn btn-pri" type="button" id="cfPdf">${ic("share", 20)}PDF da semana</button>
+    <details class="g card"><summary style="cursor:pointer;font-weight:600">Todos os produtos da semana (${it.length})</summary><div class="list" style="padding:8px 0 0">${it.map(i => `<button class="row" type="button" data-item="${i.id}"><span class="grow"><span class="t" style="display:block;font-size:14px;line-height:1.25">${esc(nomeBonito(i.descricao))}</span><span class="s">Cód. ${esc(i.codigo)} · ${esc(primeiroNome(i.colab))}</span></span>${i.sistema != null ? chipDif(i.fisico - i.sistema) : `<span class="chip ${i.encerrado ? "err" : "lil"}" style="white-space:nowrap">${i.contado ? "Falta sistema" : i.encerrado ? "Não contado" : "A contar"}</span>`}</button>`).join("")}</div></details>`}`;
+  const muda = n => { CF_SEM = somaDias(seg, n); carregaConferencia(); };
+  $("cfAnt").onclick = () => muda(-7); $("cfProx").onclick = () => muda(7);
+  if ($("cfPdf")) $("cfPdf").onclick = async () => {
+    toast("Montando o PDF…");
+    try{ compartilhaArquivo(await pdfConferencia(CF_G), `conferencia-lilac-${seg}.pdf`, "PDF da conferência"); }catch(e){ toast("Não consegui montar o PDF: " + msgErro(e)); }
+  };
+}
+
+/* só administradoras: escolher produtos e quem vai contar */
+function renderNovaLista(){
+  const sab = somaDias(CF_G.hoje, (6 - new Date(CF_G.hoje + "T12:00:00").getDay() + 7) % 7);
+  $("ceBox").innerHTML = `
+    <div class="muted" style="font-size:13.5px">Esta lista é extra: não ocupa o lugar dos 15 produtos da semana.</div>
+    <div class="search"><label class="g"><span data-icon="search"></span><span class="sr">Buscar produto</span><input id="nlQ" type="search" placeholder="Nome ou código do produto" autocomplete="off"></label></div>
+    <div id="nlRes"></div>
+    <div class="g card" style="display:flex;flex-direction:column;gap:12px">
+      <div class="h3" id="nlTot" aria-live="polite"></div><div id="nlEsc"></div>
+      <label class="f">Quem vai contar<select class="inp" id="nlQuem"><option value="">Escolha a colaboradora</option>${(CF_G.pessoas || []).map(p => `<option value="${p.id}">${esc(p.nome)}</option>`).join("")}</select></label>
+      <label class="f">Prazo<input class="inp" id="nlPrazo" type="date" min="${CF_G.hoje}" max="${somaDias(CF_G.hoje, 60)}" value="${sab}"></label>
+      <div id="nlMsg" aria-live="polite"></div>
+      <button class="btn btn-pri" type="button" id="nlOk">Enviar lista</button>
+    </div>`;
+  const pinta = () => {
+    $("nlTot").textContent = CF_ESC.size ? `${nProd(CF_ESC.size)} na lista` : "Nenhum produto escolhido";
+    $("nlEsc").innerHTML = [...CF_ESC.values()].map(i => `<div class="cf-marcado"><span style="flex:1;min-width:0">${esc(nomeBonito(i.d))}<span class="muted" style="font-size:12px"> · ${esc(i.c)}</span></span><button class="icon-btn g" type="button" data-tira="${esc(i.c)}" aria-label="Tirar ${esc(nomeBonito(i.d))}">${ic("x", 18)}</button></div>`).join("");
+    const q = $("nlQ").value.trim(), tk = strip(q).split(/\s+/).filter(Boolean), ex = q ? achaCodigo(q) : null;
+    let l = tk.length ? BASE.itens.filter(i => i !== ex && (tk.every(t => i.s.includes(t)) || (/^\d{2,}$/.test(q) && i.c.startsWith(q)))) : []; if (ex) l.unshift(ex);
+    $("nlRes").innerHTML = !tk.length ? "" : !l.length ? '<div class="msg">Nenhum produto encontrado.</div>' : `<div class="g list">${l.slice(0, 30).map(i => { const on = CF_ESC.has(i.c); return `<button class="row" type="button" data-poe="${esc(i.c)}" aria-pressed="${on}"><span class="grow"><span class="t" style="display:block;font-size:14px;line-height:1.25">${esc(nomeBonito(i.d))}</span><span class="s">Cód. ${esc(i.c)}</span></span><span class="chip ${on ? "ok" : "lil"}">${on ? "Na lista" : "Pôr"}</span></button>`; }).join("")}</div>${l.length > 30 ? '<div class="muted" style="font-size:12.5px;margin-top:6px">Mostrando 30. Digite mais para filtrar.</div>' : ""}`;
+  };
+  $("nlQ").oninput = pinta;
+  $("nlRes").onclick = e => { const b = e.target.closest("[data-poe]"); if (!b) return; const c = b.dataset.poe; if (CF_ESC.has(c)) CF_ESC.delete(c); else CF_ESC.set(c, IDX.cod.get(normCod(c))); $("nlMsg").innerHTML = ""; pinta(); };
+  $("nlEsc").onclick = e => { const b = e.target.closest("[data-tira]"); if (b){ CF_ESC.delete(b.dataset.tira); pinta(); } };
+  $("nlOk").onclick = async () => {
+    const err = t => { $("nlMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+    if (!CF_ESC.size) return err("Escolha pelo menos um produto.");
+    if (!$("nlQuem").value) return err("Escolha quem vai contar.");
+    if (!$("nlPrazo").value) return err("Escolha o prazo.");
+    const nome = $("nlQuem").selectedOptions[0].textContent; $("nlOk").disabled = true;
+    try{
+      const r = await rpc("admin_conf_lista", { p_token:SESSAO.token, p_colab_id:+$("nlQuem").value, p_codigos:[...CF_ESC.keys()], p_prazo:$("nlPrazo").value });
+      CF_ESC.clear(); $("nlQ").value = ""; pinta();
+      $("nlMsg").innerHTML = (r.criados ? `<div class="msg ok">${nProd(r.criados)} enviado${r.criados === 1 ? "" : "s"} para ${esc(nome)}.</div>` : "") + (r.ocupados.length ? `<div class="msg err" style="margin-top:8px">Já está na lista de outra contagem: ${r.ocupados.map(o => `${esc(nomeBonito(o.descricao))} (${esc(primeiroNome(o.com))})`).join("; ")}.</div>` : "");
+    }catch(e){ err(msgErro(e)); }
+    $("nlOk").disabled = false;
+  };
+  pinta();
+}
+
+/* PDF da semana, por pessoa, com espaço para as assinaturas */
+async function pdfConferencia(G){
+  if (!window.jspdf) await carregaScript(JSPDF_URL);
+  const doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), W = 210, M = 14, r = resumoConf(G.itens), logo = await imgDataURL("img/logo-branco.png");
+  const tinta = () => doc.setTextColor(36, 26, 54), cinza = () => doc.setTextColor(107, 96, 126), negr = on => doc.setFont("helvetica", on ? "bold" : "normal");
+  const corta = (t, w) => { t = String(t); if (doc.getTextWidth(t) <= w) return t; while (t.length > 3 && doc.getTextWidth(t + "...") > w) t = t.slice(0, -1); return t.trim() + "..."; };
+  const topo = () => {
+    doc.setFillColor(106, 91, 192); doc.rect(0, 0, W, 28, "F"); if (logo) doc.addImage(logo, "JPEG", M, 5, 43, 17.8);
+    doc.setTextColor(255); negr(true); doc.setFontSize(14); doc.text("Conferência de estoque", W - M, 12, { align:"right" });
+    negr(false); doc.setFontSize(9); doc.text(`Semana de ${semanaTxt(G.semana)}/${G.semana.slice(0, 4)}`, W - M, 18, { align:"right" }); doc.text("Gerado em " + new Date().toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" }), W - M, 23, { align:"right" }); tinta(); return 38;
+  };
+  let y = topo();
+  const valor = f => r.dif.filter(i => !(i.recontagem && i.recontagem.sistema != null)).filter(f).reduce((s, i) => s + Math.abs(i.fisico - i.sistema) * (Number(i.preco) || 0), 0);
+  doc.setFontSize(10); negr(true); doc.text(`${r.contados} de ${r.tot} contados · ${r.bateu} bateram · ${r.dif.length} com diferença${r.falta ? ` · ${r.falta} sem o sistema` : ""}`, M, y); y += 5.5;
+  negr(false); doc.text(`Faltas: ${fmt(valor(i => i.fisico < i.sistema))} · Sobras: ${fmt(valor(i => i.fisico > i.sistema))} (pelo preço de venda; se houve recontagem, vale ela)`, M, y); y += 9;
+  const cab = () => { doc.setFontSize(8); cinza(); doc.text("Cód.", M, y); doc.text("Produto", M + 15, y); doc.text("Contado em", 104, y); doc.text("Físico", 137, y, { align:"right" }); doc.text("Sistema", 152, y, { align:"right" }); doc.text("Dif.", 163, y, { align:"right" }); doc.text("Valor", W - M, y, { align:"right" }); tinta(); y += 5; };
+  const grupos = new Map(); G.itens.forEach(i => { const k = i.colab_id || i.colab; if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(i); });
+  for (const l of grupos.values()){
+    if (y > 250){ doc.addPage(); y = topo(); }
+    doc.setFillColor(239, 230, 248); doc.roundedRect(M - 2, y - 5, W - 2 * M + 4, 8, 2, 2, "F"); negr(true); doc.setFontSize(10.5); doc.text(corta(l[0].colab, 110), M, y); negr(false); doc.setFontSize(9); doc.text(`${l.filter(i => i.contado).length} de ${l.length} contados`, W - M, y, { align:"right" }); y += 8; cab();
+    for (const i of l){
+      const d = i.sistema != null ? i.fisico - i.sistema : null;
+      const nota = [i.origem === "recontagem" ? "Recontagem" : i.origem === "escolhida" ? "Lista escolhida" : "", !i.contado ? (i.encerrado ? "Não contado no prazo" : "Ainda não contado") : i.sistema == null ? "Falta o sistema" : "", i.motivo ? CF_NMOT[i.motivo] : "", i.obs || "",
+        i.sistema_em && diaDe(i.sistema_em) !== diaDe(i.contado_em) ? `Sistema preenchido em ${dataBR(diaDe(i.sistema_em)).slice(0, 5)}` : "", i.liberacoes ? "Contagem refeita" : ""].filter(Boolean).join(" · ");
+      if (y + (nota ? 4 : 0) > 280){ doc.addPage(); y = topo(); cab(); }
+      doc.setFontSize(9); doc.text(corta(i.codigo, 14), M, y); doc.text(corta(nomeBonito(i.descricao), 72), M + 15, y);
+      if (i.contado_em){ doc.setFontSize(8); doc.text(`${dataBR(diaDe(i.contado_em)).slice(0, 5)} ${horaDe(i.contado_em)}`, 104, y); doc.setFontSize(9); }
+      doc.text(d == null ? "-" : String(i.fisico), 137, y, { align:"right" }); doc.text(d == null ? "-" : String(i.sistema), 152, y, { align:"right" });
+      if (d) { doc.setTextColor(161, 44, 64); negr(true); } doc.text(d == null ? "-" : d > 0 ? "+" + d : String(d), 163, y, { align:"right" }); negr(false); tinta();
+      doc.text(d ? fmt(Math.abs(d) * (Number(i.preco) || 0)) : "-", W - M, y, { align:"right" });
+      if (nota){ y += 3.8; doc.setFontSize(7.5); cinza(); doc.text(corta(nota, 165), M + 15, y); tinta(); }
+      doc.setDrawColor(235, 228, 245); doc.line(M, y + 2, W - M, y + 2); y += 6.4;
+    }
+    y += 5;
+  }
+  const nomes = r.pessoas.map(p => p.nome), alt = 14 + Math.ceil((nomes.length + 1) / 2) * 20;
+  if (y + alt > 284){ doc.addPage(); y = topo(); }
+  negr(true); doc.setFontSize(10.5); doc.text("Assinaturas", M, y); negr(false); y += 16;
+  [...nomes.map(n => [n, "Contou"]), ["", "Conferiu"]].forEach(([n, p], k) => {
+    const x = M + (k % 2) * 94; if (k && k % 2 === 0) y += 20; if (y > 278){ doc.addPage(); y = topo() + 12; }
+    doc.setDrawColor(107, 96, 126); doc.line(x, y, x + 84, y); doc.setFontSize(8.5); doc.text(corta(n ? `${p}: ${n}` : `${p}:`, 84), x, y + 4.5);
+  });
+  const n = doc.getNumberOfPages(); for (let k = 1; k <= n; k++){ doc.setPage(k); doc.setFontSize(8); cinza(); doc.text(`Lilac&Co · página ${k} de ${n}`, W / 2, 291, { align:"center" }); }
+  return doc.output("blob");
+}
+
+/* =========================================================
    INÍCIO DO APP
    ========================================================= */
 async function entrarNoApp(){
   $("viewLogin").classList.add("hidden"); $("appShell").classList.remove("hidden");
-  preencheUsuario();
+  CONF = null; CF_LISTA = []; CF_G = null; CF_ABA = "sistema"; CF_SEM = null; CF_ESC.clear(); $("ceBox").innerHTML = ""; TURNO = null;
+  preencheUsuario(); renderConfAviso();
   atualizaBadgeSacola();
   await carregaBaseLocal();
   ir(location.hash.slice(1) || "inicio", true);

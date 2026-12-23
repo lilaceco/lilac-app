@@ -26,7 +26,7 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
 - O app usa a coluna **Código** (é o que aparece na tela).
 - **Referência**: fica ligada ao código para a busca e o leitor acharem o produto, mas **nunca aparece na tela**. As referências de 12 dígitos que começam com 789/790 são o código de barras EAN-13 sem o último dígito: a busca precisa aceitar os 13 dígitos lidos pela câmera.
 - **Mercadoria** = descrição. **Preço venda** entra no banco.
-- **Preço compra NÃO vai para o banco. Estoque NÃO é usado** (nada de telas ou alertas de estoque).
+- **Preço compra NÃO vai para o banco. Estoque NÃO é usado** nas telas de produto. Exceção pedida pelo Romeu em 23/12/2026: a conferência de estoque (item 10) guarda só os números contados.
 
 ## Fases
 1. Base: login da equipe, tema claro/escuro, barra de atalhos, instalação no celular. **(feita)**
@@ -76,6 +76,14 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Menu › Importar arquivos (administradoras): vendas do Softcom, lista de produtos, tabloide (PDF das etiquetas), escala, folgas e meta (PDFs no modelo de dezembro/2026, lidos pela posição do texto com pdf.js). Sempre prévia antes de gravar; histórico em `importacoes`. Nomes novos na escala/meta viram `pessoas` (`_pessoa_por_nome`).
    - Clientes do Softcom (SQL `010_clientes_softcom.sql`, 15/12/2026): PDF "Clientes Listagem" lido pela posição (código, nome, fone; Endereço; CNPJ/CPF). `clientes.cpf` (mostrado mascarado), `endereco`, `cod_softcom`. Liga por CPF → código do Softcom → WhatsApp; cliente que já existe só ganha o que falta (nunca muda nome, aniversário, tom, observações). Telefone de 10 dígitos de celular ganha o 9; "0000000000" vira sem WhatsApp. 
    - Aniversários do Softcom (SQL `011_aniversarios_softcom.sql`, 17/12/2026): PDF "Clientes Data Nascimento" (Mês: TODOS), colunas por posição (nome x<330, fone 330–400, vendedor, data x≥495); confere com "Nº Clientes". Liga pelo WhatsApp e depois pelo nome (`_nome_chave`: sem acento, maiúsculas) só se a cliente não tiver aniversário ou tiver o mesmo dia/mês; senão entra cliente nova. Só preenche aniversário e WhatsApp que faltam. Ano fora de 1900–ano atual vira sem ano. A coluna Vendedor é ignorada.
+
+10. Conferência de estoque. **(SQL `012_conferencia_estoque.sql` aplicado em 23/12/2026)**
+   - Decisões do Romeu: físico primeiro e travado; 15 produtos por pessoa por semana (segunda a sábado), sem repetir entre elas; gerente ou administradoras preenchem o número do Softcom; a funcionária **nunca** vê o sistema nem a diferença; só administradoras montam lista com produtos escolhidos e a pessoa; PDF para gerente e administradoras.
+   - O filtro é no banco: `conf_minha` não devolve recontagem nem diferença; `_conf_json` só devolve o físico depois do sistema preenchido. Não mandar esses dados "para a tela esconder".
+   - `_conf_gerar` monta as listas no primeiro acesso (sem cron), a partir de `config.conf_inicio` (28/12/2026). Conta quem está ativa e não é `_ve_tudo`; de folga até sábado fica de fora. Ordem: menos contados, já deram diferença, promoção, mais caros. Não contado no prazo = `encerrado = 'prazo'` e volta para a fila.
+   - Diferença gera recontagem para outra pessoa (sem avisar que é). `conf_liberar` refaz a contagem e guarda os números antigos em `conf_liberacoes`.
+   - Avisos no Início (`avisoConf`) pelo horário da `escala`; só com o app aberto. Dia sem horário (sábados) = aviso o dia todo. Cada mês precisa da escala importada.
+   - Cuidado com ids repetidos no `index.html`: tela escondida com o mesmo id de um modal quebra o modal (aconteceu com `esLista`).
 
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
