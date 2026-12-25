@@ -411,6 +411,12 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <span data-icon="chev"></span>
       </button>
 
+      <button class="g card hidden" type="button" id="ini-ponto" style="display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;width:100%;color:var(--ink)">
+        <span class="cf-ic" id="ini-ponto-ic" aria-hidden="true" data-icon="digital"></span>
+        <span style="flex:1;min-width:0"><b style="display:block;font-size:15.5px;line-height:1.3" id="ini-ponto-t"></b><span class="muted" style="font-size:13px" id="ini-ponto-s"></span></span>
+        <span data-icon="chev" aria-hidden="true"></span>
+      </button>
+
       <button class="g card hidden" type="button" id="ini-turno" data-go="escala" style="text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%;color:var(--ink)">
         <span style="display:flex;align-items:center;gap:12px">
           <span class="tn-ic" id="tn-ic" aria-hidden="true"></span>
@@ -707,6 +713,18 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
       <div id="ceBox" style="display:flex;flex-direction:column;gap:14px"></div>
     </div>
 
+    <!-- Ponto -->
+    <div class="view hidden" id="v-ponto">
+      <h1 class="title">Ponto</h1>
+      <div class="seg hidden" id="ptAbas" role="group" aria-label="Parte do ponto">
+        <button type="button" data-pt="hoje">Hoje</button>
+        <button type="button" data-pt="mes">Mês</button>
+        <button type="button" data-pt="pedidos">Pedidos</button>
+        <button type="button" data-pt="ajustes">Ajustes</button>
+      </div>
+      <div id="ptBox" style="display:flex;flex-direction:column;gap:14px"></div>
+    </div>
+
     <!-- Menu -->
     <div class="view hidden" id="v-menu">
       <h1 class="title">Menu</h1>
@@ -731,6 +749,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
         <button class="row" type="button" id="mn-novidades"><span class="ic" data-icon="sparkle"></span><span class="grow"><span class="t" style="display:block">Novidades do app</span><span class="s">O que tem de novo e como usar</span></span><span data-icon="chev"></span></button>
         <button class="row hidden" type="button" id="mn-importar" data-go="importar"><span class="ic" data-icon="upload"></span><span class="grow"><span class="t" style="display:block">Importar arquivos</span><span class="s">Vendas, produtos, tabloide, escala, folgas e meta</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="promos"><span class="ic" data-icon="tag"></span><span class="grow"><span class="t" style="display:block">Promoções ativas</span><span class="s">Produtos em promoção, por tabloide</span></span><span data-icon="chev"></span></button>
+        <button class="row hidden" type="button" id="mn-ponto" data-go="ponto"><span class="ic" data-icon="digital"></span><span class="grow"><span class="t" style="display:block">Ponto</span><span class="s" id="mn-ponto-s">Bater e conferir seus horários</span></span><span class="chip err hidden" id="mn-ponto-n"></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="escala"><span class="ic" data-icon="calendar"></span><span class="grow"><span class="t" style="display:block">Escala e folgas</span><span class="s">Quem trabalha em cada dia e os horários</span></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="conferencia"><span class="ic" data-icon="check"></span><span class="grow"><span class="t" style="display:block">Conferência de estoque</span><span class="s" id="mn-conf-s">Sua lista de produtos para contar</span></span><span class="chip err hidden" id="mn-conf-n"></span><span data-icon="chev"></span></button>
         <button class="row" type="button" data-go="validades"><span class="ic" data-icon="clock"></span><span class="grow"><span class="t" style="display:block">Validades</span><span class="s">Produtos perto de vencer, baixas e relatório</span></span><span data-icon="chev"></span></button>
@@ -787,7 +806,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 5 · v5";
+const VERSAO = "Fase 6 · v1";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -799,6 +818,7 @@ function lsSet(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){
 
 /* ---------- ícones (traço) ---------- */
 const ICONS = {
+  digital:'<path d="M6 10a6 6 0 0 1 11-3.3M18 10v3a14 14 0 0 1-1.2 5.5M6 13v1a8 8 0 0 1-1 3.8M9 19.5A13 13 0 0 0 9.5 15v-4.5a2.5 2.5 0 0 1 5 0V14a17 17 0 0 1-1.7 7M12 11v4a13 13 0 0 1-.7 4"/>',
   home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
   scan:'<path d="M4 8V5h3M17 5h3v3M20 16v3h-3M7 19H4v-3M8 9v6M11 9v6M14 9v6M17 9v6"/>',
   bag:'<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -891,7 +911,11 @@ const ERROS = {
   HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída.",
   ITEM_NAO_ENCONTRADO:"Esse produto não está mais na lista. Atualize a tela.", JA_CONTADO:"Esse produto já foi contado.", PRAZO_VENCIDO:"O prazo dessa contagem acabou.",
   CONTAGEM_PENDENTE:"Esse produto ainda não foi contado.", SISTEMA_PREENCHIDO:"Alguém já preencheu o sistema desse produto.", JA_RECONTADO:"Outra pessoa já recontou esse produto.",
-  PRODUTO_EM_LISTA:"Esse produto já está numa lista aberta.", PESSOA_INDISPONIVEL:"Essa pessoa não pode receber contagem.", PRAZO_INVALIDO:"Confira o prazo: de hoje até 60 dias.", LISTA_GRANDE:"Escolha no máximo 200 produtos por vez."
+  PRODUTO_EM_LISTA:"Esse produto já está numa lista aberta.", PESSOA_INDISPONIVEL:"Essa pessoa não pode receber contagem.", PRAZO_INVALIDO:"Confira o prazo: de hoje até 60 dias.", LISTA_GRANDE:"Escolha no máximo 200 produtos por vez.",
+  PONTO_DESLIGADO:"O ponto não está ligado para você.", APARELHO_INVALIDO:"Não consegui cadastrar este celular. Tente de novo.", APARELHO_NAO_CADASTRADO:"Este celular não está cadastrado. Veja em Menu › Ponto.",
+  LOCAL_INVALIDO:"Não consegui ler sua localização. Tente de novo.", SINAL_FRACO:"O sinal do GPS está fraco. Chegue perto da porta e tente de novo.", DESAFIO_VENCIDO:"Demorou um pouco e a confirmação venceu. Tente de novo.",
+  ASSINATURA_INVALIDA:"Não consegui confirmar este celular. Tente de novo.", JA_BATIDO:"Essa batida já foi registrada.", BATIDA_RECENTE:"Você acabou de bater ponto. Espere 3 minutos.", HORA_FORA_ORDEM:"Essa hora não combina com as outras batidas do dia.",
+  HORA_INVALIDA:"Confira o dia e a hora: até 3 dias atrás e nunca no futuro.", MOTIVO_OBRIGATORIO:"Escreva o motivo.", REGRA_INVALIDA:"O raio vai de 10 a 300 metros e a tolerância, de 0 a 60 minutos.", SEM_LOCAL:"Grave o local da loja antes de ligar o ponto.", SEM_PARTICIPANTES:"Escolha pelo menos uma colaboradora."
 };
 function msgErro(e){ const m = String(e && e.message || e); if (ERROS[m.trim()]) return ERROS[m.trim()]; const cod = (m.match(/\b[A-Z][A-Z_]{3,}\b/) || [])[0]; if (cod && ERROS[cod]) return ERROS[cod]; for (const k in ERROS) if (m.includes(k)) return ERROS[k]; return /Failed to fetch|NetworkError|Load failed/.test(m) ? "Sem internet. Tente de novo." : m; }
 
@@ -1046,7 +1070,7 @@ function ir(aba, semHistorico){
   if (ABA === "consultar" && aba !== "consultar") stopScan();
   ABA = aba;
   document.querySelectorAll(".content > .view").forEach(v => v.classList.toggle("hidden", v.id !== "v-" + aba));
-  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu", promos:"consultar", importar:"menu", conferencia:"menu" }[aba] || aba;
+  const ativa = { equipe:"menu", produtos:"menu", produto:"consultar", cliente:"clientes", encomendas:"menu", gestao:"menu", validades:"menu", escala:"menu", promos:"consultar", importar:"menu", conferencia:"menu", ponto:"menu" }[aba] || aba;
   document.querySelectorAll("[data-aba]").forEach(b => { const on = b.dataset.aba === ativa; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!semHistorico && location.hash !== "#" + aba) history.replaceState(null, "", "#" + aba);
   if (aba === "equipe") carregaEquipe();
@@ -1061,7 +1085,8 @@ function ir(aba, semHistorico){
   if (aba === "promos") renderPromos();
   if (aba === "importar") renderImportar();
   if (aba === "inicio") atualizaCardPromo();
-  if (aba === "inicio"){ carregaTurno(); carregaConf(); }
+  if (aba === "inicio"){ carregaTurno(); carregaConf(); carregaPonto(); }
+  if (aba === "ponto"){ PT_PER = null; carregaTelaPonto(); }
   if (aba === "conferencia") carregaConferencia();
   if (aba === "consultar") busca();
   window.scrollTo(0, 0);
@@ -1087,7 +1112,7 @@ window.addEventListener("hashchange", () => { if (SESSAO) ir(location.hash.slice
 const iniciais = n => String(n || "?").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join("").toUpperCase() || "?";
 function pintaBadgeMenu(){
   const b = $("tabbar").querySelector('[data-aba="menu"]'); if (!b) return;
-  const on = !!(SESSAO && ((SESSAO.admin && SESSAO.pendentes) || !$("ini-conf").classList.contains("hidden")));
+  const on = !!(SESSAO && ((SESSAO.admin && SESSAO.pendentes) || !$("ini-conf").classList.contains("hidden") || !$("mn-ponto-n").classList.contains("hidden")));
   let s = b.querySelector(".badge"); if (on && !s){ s = document.createElement("span"); s.className = "badge"; b.appendChild(s); } if (!on && s) s.remove();
 }
 function preencheUsuario(){
@@ -3768,12 +3793,333 @@ async function pdfConferencia(G){
 }
 
 /* =========================================================
+   PONTO — local da loja + digital/rosto do celular + escala. A assinatura do celular é conferida no banco.
+   ========================================================= */
+let PONTO = null, PT_G = null, PT_ABA = "hoje", PT_PER = null;
+const PT_TIPOS = ["entrada", "int_ini", "int_fim", "saida"];
+const PT_NOME = { entrada:"Entrada", int_ini:"Início do intervalo", int_fim:"Volta do intervalo", saida:"Saída" };
+const PT_ACAO = { entrada:"a entrada", int_ini:"o início do intervalo", int_fim:"a volta do intervalo", saida:"a saída" };
+const hm = m => m == null ? "–" : `${m < 0 ? "-" : ""}${Math.floor(Math.abs(m) / 60)}h${String(Math.abs(m) % 60).padStart(2, "0")}`;
+const minTxt = m => m < 60 ? `${m} min` : hm(m);
+
+/* um dia: compara o que foi batido com a escala. Usado no Início, na conferência e nos relatórios */
+function diaPonto(e, bats, tol, passou, agora){
+  const b = {}; (bats || []).forEach(x => { if (x.status === "ok" || x.status === "pendente") b[x.tipo] = x; });
+  const folga = !!(e && e.folga), tem = !!(e && e.entrada && !folga), tipos = tem && !e.int_ini ? ["entrada", "saida"] : PT_TIPOS;
+  const marcas = PT_TIPOS.filter(t => tipos.includes(t) || b[t]).map(t => {
+    const prev = tem ? paraMin(e[t]) : null, x = b[t], real = x ? paraMin(x.hora) : null, dif = prev != null && real != null ? real - prev : null; let st = "espera";
+    if (x && x.status === "pendente") st = "pendente"; else if (x) st = dif == null ? "ok" : (t === "entrada" || t === "int_fim") && dif > tol ? "tarde" : t === "saida" && dif < -tol ? "cedo" : "ok";
+    else if (prev != null && (passou || (agora != null && agora > prev + tol))) st = "falta";
+    return { t, prev, real, dif, st, b:x };
+  });
+  const v = t => b[t] && b[t].status === "ok" ? paraMin(b[t].hora) : null, en = v("entrada"), sa = v("saida"), ii = v("int_ini"), fi = v("int_fim");
+  const intervalo = ii != null && fi != null ? fi - ii : ii == null && fi == null && tipos.length === 2 ? 0 : null;
+  const trab = en != null && sa != null && intervalo != null ? sa - en - intervalo : null;
+  const previsto = tem ? paraMin(e.saida) - paraMin(e.entrada) - (e.int_ini ? paraMin(e.int_fim) - paraMin(e.int_ini) : 0) : null;
+  const n = marcas.filter(m => m.b).length, escalado = !!e && !folga;
+  return { folga, escalado, tem, marcas, trab, previsto, n, faltou: escalado && passou && !n, incompleto: n > 0 && passou && trab == null, extra: !escalado && n > 0,
+    atraso: marcas.filter(m => m.st === "tarde").reduce((s, m) => s + m.dif, 0), atrasos: marcas.filter(m => m.st === "tarde").length, cedo: marcas.filter(m => m.st === "cedo").reduce((s, m) => s - m.dif, 0) };
+}
+/* qual batida sugerir agora: a que está mais perto do horário previsto, entre as que ainda cabem */
+function proximaBatida(d, agora){
+  const ult = d.marcas.reduce((u, m, i) => m.b ? i : u, -1), rest = d.marcas.slice(ult + 1); if (!rest.length) return null;
+  const m = rest[0].prev == null ? rest[0] : rest.reduce((b, x) => Math.abs(x.prev - agora) < Math.abs(b.prev - agora) ? x : b);
+  return { ...m, perdidas:d.marcas.slice(0, d.marcas.indexOf(m)).filter(x => !x.b) };
+}
+function avisoPonto(P, agora){
+  if (!P || !P.bate) return null;
+  const e = P.escala.find(x => x.dia === P.hoje); if (!e || e.folga) return null;
+  const d = diaPonto(e, P.batidas.filter(b => b.dia === P.hoje), P.tolerancia, false, agora), p = proximaBatida(d, agora);
+  if (!p) return null;
+  if (p.prev == null) return { t:"Bater ponto", s:`Próxima batida: ${PT_NOME[p.t].toLowerCase()}.`, tipo:p.t };
+  const dif = agora - p.prev, hora = P.escala.find(x => x.dia === P.hoje)[p.t];
+  if (dif > P.tolerancia) return { urg:true, t:`Você ainda não bateu ${PT_ACAO[p.t]}`, s:`Era às ${hora}. Toque para bater agora.`, tipo:p.t };
+  if (dif >= -5) return { urg:true, t:`Hora de bater ${PT_ACAO[p.t]}`, s:`Seu horário: ${hora}.`, tipo:p.t };
+  if (p.perdidas.length) return { urg:true, t:`Faltou bater ${PT_ACAO[p.perdidas[0].t]}`, s:"Peça o registro manual em Menu › Ponto.", ir:true };
+  return { t:`Próximo ponto: ${PT_NOME[p.t].toLowerCase()} às ${hora}`, s:d.n ? "Última batida registrada." : "O app avisa quando estiver na hora.", tipo:p.t };
+}
+function renderPontoAviso(){
+  const a = avisoPonto(PONTO, agoraMin()), P = PONTO || {}, n = P.pendentes || 0;
+  $("ini-ponto").classList.toggle("hidden", !a);
+  if (a){ $("ini-ponto-t").textContent = a.t; $("ini-ponto-s").textContent = a.s; $("ini-ponto-ic").classList.toggle("urg", !!a.urg); }
+  $("ini-ponto").onclick = () => a && a.tipo && a.urg ? sheetPonto(a.tipo) : ir("ponto");
+  $("mn-ponto").classList.toggle("hidden", !(P.bate || P.ve_tudo));
+  $("mn-ponto-s").textContent = P.ve_tudo ? "Conferir horários, pedidos e relatório" : "Bater e conferir seus horários";
+  $("mn-ponto-n").classList.toggle("hidden", !n); $("mn-ponto-n").textContent = n;
+  pintaBadgeMenu();
+}
+async function carregaPonto(){
+  if (!SESSAO || DEMO) return;
+  try{ PONTO = await rpc("ponto_meu", { p_token:SESSAO.token, p_periodo:null }); renderPontoAviso(); }catch(e){}
+}
+setInterval(() => { if (!document.hidden && SESSAO && PONTO) renderPontoAviso(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && SESSAO && PONTO) carregaPonto(); });
+
+/* ---------- localização e digital/rosto ---------- */
+const hexDe = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+const bytesHex = h => new Uint8Array(h.match(/../g).map(x => parseInt(x, 16)));
+const b64uDe = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const bytesB64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+/* lê por alguns segundos e fica com a leitura mais precisa */
+function pegaLocal(boa, seg, aoLer){
+  return new Promise((ok, erro) => {
+    if (!navigator.geolocation) return erro(new Error("Este aparelho não informa a localização."));
+    let melhor = null, id = null, fim = false;
+    const acaba = e => { if (fim) return; fim = true; clearTimeout(t); navigator.geolocation.clearWatch(id); melhor ? ok(melhor) : erro(e || new Error("Não consegui achar sua localização. Ligue o GPS e tente de novo.")); };
+    const t = setTimeout(() => acaba(), seg * 1000);
+    id = navigator.geolocation.watchPosition(p => { const c = { lat:p.coords.latitude, lon:p.coords.longitude, prec:p.coords.accuracy }; if (!melhor || c.prec < melhor.prec) melhor = c; if (aoLer) aoLer(melhor); if (melhor.prec <= boa) acaba(); },
+      e => { if (e.code === 1){ melhor = null; acaba(new Error("A localização está bloqueada. Libere nos ajustes do celular para este app e tente de novo.")); } }, { enableHighAccuracy:true, maximumAge:0, timeout:seg * 1000 });
+    if (fim) navigator.geolocation.clearWatch(id);
+  });
+}
+const temBiometria = async () => { try{ return !!window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable(); }catch(e){ return false; } };
+const erroBio = e => e && e.name === "NotAllowedError" ? "A digital ou o rosto não foi confirmado. Tente de novo. Se você trocou de celular, cadastre o novo em Menu › Ponto." : e && (e.name === "InvalidStateError" || e.name === "NotSupportedError" || e.name === "SecurityError") ? "Este celular não aceitou a digital ou o rosto pelo app. Confira se o bloqueio de tela está ligado e se o app foi instalado pelo Safari ou pelo Chrome." : msgErro(e);
+const nomeAparelho = () => { const u = navigator.userAgent, m = u.match(/Android [\d.]+; ([^;)]+)/); return /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : m ? (m[1].trim() === "K" ? "Android" : m[1].trim()) : /Windows/.test(u) ? "Computador" : "Celular"; };
+/* chave pública (x, y) do celular, do jeito novo ou direto do attestationObject */
+function chavePublica(resp){
+  const spki = resp.getPublicKey && resp.getPublicKey(); if (spki){ const u = new Uint8Array(spki); if (u.length === 91) return [hexDe(u.slice(27, 59)), hexDe(u.slice(59, 91))]; }
+  const m = hexDe(resp.attestationObject).match(/2001215820([0-9a-f]{64})225820([0-9a-f]{64})/); if (!m) throw new Error("Não consegui cadastrar este celular."); return [m[1], m[2]];
+}
+async function cadastraCelular(){
+  const c = await navigator.credentials.create({ publicKey:{ challenge:crypto.getRandomValues(new Uint8Array(32)), rp:{ name:"Lilac&Co", id:location.hostname },
+    user:{ id:new TextEncoder().encode("lilac-ponto-" + SESSAO.id), name:SESSAO.usuario, displayName:SESSAO.nome }, pubKeyCredParams:[{ type:"public-key", alg:-7 }],
+    authenticatorSelection:{ authenticatorAttachment:"platform", userVerification:"required", residentKey:"discouraged", requireResidentKey:false }, attestation:"none", timeout:60000 } });
+  const [x, y] = chavePublica(c.response);
+  return rpc("ponto_aparelho_cadastrar", { p_token:SESSAO.token, p_cred:b64uDe(c.rawId), p_x:x, p_y:y, p_nome:nomeAparelho() });
+}
+async function sheetCelular(depois){
+  const at = PONTO.aparelhos.find(a => a.status === "ativo"), pe = PONTO.aparelhos.find(a => a.status === "pendente"), bio = await temBiometria();
+  abrirModal(`<b style="font-size:18px">${at ? "Trocar de celular" : "Preparar este celular"}</b><div id="pcMsg"></div>
+    ${!bio ? '<div class="msg err">Este aparelho não tem digital ou rosto disponível para o app. Use o app instalado pelo Safari (iPhone) ou pelo Chrome (Android), com o bloqueio de tela ligado.</div>' : `
+    <p class="muted" style="margin:0;font-size:14.5px">O celular vai pedir sua digital ou seu rosto para cadastrar. <b>Eles não saem do celular:</b> o app só recebe a confirmação.</p>
+    ${at ? `<div class="msg">Hoje vale o ${esc(at.nome)}. A troca só vale depois que a administradora aprovar.</div>` : '<div class="msg">Use sempre o seu próprio celular. Depois, trocar de aparelho precisa de aprovação.</div>'}`}
+    ${pe ? `<div class="msg">Já existe um pedido de troca esperando aprovação (${esc(pe.nome)}).</div>` : ""}
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button>${bio ? `<button class="btn btn-pri" style="flex:1" id="pcOk">${ic("digital", 18)}Cadastrar</button>` : ""}</div>`);
+  if ($("pcOk")) $("pcOk").onclick = async () => {
+    $("pcOk").disabled = true;
+    try{ const st = await cadastraCelular(); await carregaPonto(); fecharModal(); toast(st === "ativo" ? "Celular cadastrado." : "Pedido de troca enviado. Espere a aprovação."); if (ABA === "ponto") carregaTelaPonto(); if (st === "ativo" && depois) depois(); }
+    catch(e){ if ($("pcOk")){ $("pcOk").disabled = false; $("pcMsg").innerHTML = `<div class="msg err">${esc(erroBio(e))}</div>`; } }
+  };
+}
+/* bater: primeiro o local, depois um toque para a digital ou o rosto (o iPhone exige o toque) */
+async function sheetPonto(tipo){
+  if (!PONTO || !PONTO.bate) return;
+  if (!PONTO.aparelhos.some(a => a.status === "ativo")) return sheetCelular(() => sheetPonto(tipo));
+  const e = PONTO.escala.find(x => x.dia === PONTO.hoje), d = diaPonto(e, PONTO.batidas.filter(b => b.dia === PONTO.hoje), PONTO.tolerancia, false, agoraMin());
+  const ult = d.marcas.reduce((u, m, i) => m.b ? i : u, -1), pode = d.marcas.slice(ult + 1); if (!pode.length) return toast("Todas as batidas de hoje já foram feitas.");
+  const sug = tipo && pode.some(m => m.t === tipo) ? tipo : proximaBatida(d, agoraMin()).t; let ini = null;
+  abrirModal(`<b style="font-size:18px">Bater ponto</b>${d.folga ? '<div class="msg">Hoje é sua folga na escala.</div>' : ""}
+    <label class="f">Qual batida?<select class="inp" id="pbTipo">${pode.map(m => `<option value="${m.t}" ${m.t === sug ? "selected" : ""}>${PT_NOME[m.t]}${m.prev != null ? " · previsto " + e[m.t] : ""}</option>`).join("")}</select></label>
+    <div id="pbLocal" aria-live="polite"></div><div id="pbMsg" aria-live="polite"></div>
+    <button class="btn btn-pri" type="button" id="pbOk" disabled>${ic("digital", 20)}Confirmar com digital ou rosto</button>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-sec" style="flex:1" id="pbMan">Registro manual</button></div>`);
+  const diz = (cls, h) => { if ($("pbLocal")) $("pbLocal").innerHTML = `<div class="msg ${cls}">${h}</div>`; }, denovo = ' <button class="link" type="button" id="pbDeNovo">Tentar de novo</button>';
+  const local = async () => {
+    ini = null; if ($("pbOk")) $("pbOk").disabled = true; diz("", "Procurando sua localização…");
+    try{
+      const p = await pegaLocal(Math.min(12, PONTO.raio / 2), 15, x => diz("", `Procurando sua localização… precisão de ${Math.round(x.prec)} m`)); if (!$("pbLocal")) return;
+      const r = await rpc("ponto_iniciar", { p_token:SESSAO.token, p_lat:p.lat, p_lon:p.lon, p_precisao:p.prec }); if (!$("pbLocal")) return;
+      if (r.situacao === "ok"){ ini = r; $("pbOk").disabled = false; diz("ok", "Você está na loja."); }
+      else if (r.situacao === "sinal_fraco") diz("err", `O sinal está fraco (erro de ${Math.round(p.prec)} m). Chegue perto da porta ou ligue a localização precisa.${denovo}`);
+      else diz("err", `Você está a cerca de ${r.distancia} m da loja. O limite é ${r.raio} m.${r.distancia <= r.raio + p.prec ? " O GPS pode estar errando: chegue perto da porta." : ""}${denovo}`);
+    }catch(x){ diz("err", esc(msgErro(x)) + denovo); }
+    if ($("pbDeNovo")) $("pbDeNovo").onclick = local;
+  };
+  $("pbMan").onclick = () => sheetManual($("pbTipo").value);
+  $("pbOk").onclick = async () => {
+    if (!ini) return; const t = $("pbTipo").value; $("pbOk").disabled = true; $("pbMsg").innerHTML = "";
+    try{
+      const a = await navigator.credentials.get({ publicKey:{ challenge:bytesHex(ini.desafio), rpId:location.hostname, allowCredentials:[{ type:"public-key", id:bytesB64u(ini.cred), transports:["internal"] }], userVerification:"required", timeout:60000 } });
+      const b = await rpc("ponto_bater", { p_token:SESSAO.token, p_tipo:t, p_cred:b64uDe(a.rawId), p_auth:hexDe(a.response.authenticatorData), p_cliente:hexDe(a.response.clientDataJSON), p_assinatura:hexDe(a.response.signature) });
+      await carregaPonto(); if (ABA === "ponto") carregaTelaPonto();
+      const px = proximaBatida(diaPonto(e, PONTO.batidas.filter(x => x.dia === PONTO.hoje), PONTO.tolerancia, false, agoraMin()), agoraMin());
+      abrirModal(`<div style="text-align:center;display:flex;flex-direction:column;gap:8px;align-items:center"><span class="cf-ic" aria-hidden="true">${ic("check", 24)}</span><b style="font-size:20px">${PT_NOME[t]} registrada às ${esc(b.hora)}</b><span class="muted">${px && px.prev != null ? `Próxima: ${PT_NOME[px.t].toLowerCase()} às ${e[px.t]}.` : px ? `Próxima: ${PT_NOME[px.t].toLowerCase()}.` : "Ponto de hoje completo. Bom descanso!"}</span></div><button class="btn btn-pri" data-fechar>Fechar</button>`.replace("Início do intervalo registrada", "Início do intervalo registrado"));
+    }catch(x){
+      if (!$("pbMsg")) return; $("pbMsg").innerHTML = `<div class="msg err">${esc(erroBio(x))}</div>`;
+      if (/DESAFIO_VENCIDO|ASSINATURA_INVALIDA/.test(String(x && (x.code || x.message)))) local(); else $("pbOk").disabled = false;
+    }
+  };
+  local();
+}
+function sheetManual(tipo, dia){
+  const h = PONTO.hoje, min = [somaDias(h, -3), PONTO.inicio].sort().pop();
+  abrirModal(`<b style="font-size:18px">Pedir registro manual</b><div class="muted" style="font-size:14px;margin-top:-6px">Use se esqueceu, se a localização falhou ou se a digital não funcionou. Só vale depois que a administradora aprovar.</div><div id="pmMsg" aria-live="polite"></div>
+    <label class="f">Qual batida?<select class="inp" id="pmTipo">${PT_TIPOS.map(t => `<option value="${t}" ${t === tipo ? "selected" : ""}>${PT_NOME[t]}</option>`).join("")}</select></label>
+    <div class="grid2"><label class="f">Dia<input class="inp" id="pmDia" type="date" min="${min}" max="${h}" value="${dia || h}"></label><label class="f">Hora<input class="inp" id="pmHora" type="time" value="${dia && dia !== h ? "" : `${String(Math.floor(agoraMin() / 60)).padStart(2, "0")}:${String(agoraMin() % 60).padStart(2, "0")}`}"></label></div>
+    <label class="f">Motivo<input class="inp" id="pmMot" maxlength="200" placeholder="Ex.: esqueci de bater" autocomplete="off"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="pmOk">Enviar pedido</button></div>`);
+  $("pmOk").onclick = async () => {
+    const erro = t => { $("pmMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`; };
+    if (!$("pmDia").value || !$("pmHora").value) return erro("Preencha o dia e a hora."); if ($("pmMot").value.trim().length < 3) return erro("Escreva o motivo.");
+    $("pmOk").disabled = true;
+    try{ await rpc("ponto_pedir", { p_token:SESSAO.token, p_dia:$("pmDia").value, p_tipo:$("pmTipo").value, p_hora:$("pmHora").value, p_motivo:$("pmMot").value }); fecharModal(); toast("Pedido enviado para aprovação."); await carregaPonto(); if (ABA === "ponto") carregaTelaPonto(); }
+    catch(e){ $("pmOk").disabled = false; erro(msgErro(e)); }
+  };
+}
+
+/* ---------- tela Ponto ---------- */
+const mudaMes = (p, n) => { const [a, m] = p.split("-").map(Number), d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; };
+const chipMarca = m => m.st === "tarde" ? `<span class="chip gold">${minTxt(m.dif)} depois</span>` : m.st === "cedo" ? `<span class="chip gold">${minTxt(-m.dif)} antes</span>` : m.st === "falta" ? '<span class="chip err">Faltou bater</span>' : m.st === "pendente" ? '<span class="chip lil">Em análise</span>' : m.b ? '<span class="chip ok">Certo</span>' : "";
+const diasMes = (P, esc_, bats) => { const f = [P.hoje, somaDias(mudaMes(P.periodo, 1) + "-01", -1)].sort()[0], out = []; for (let d = [P.periodo + "-01", P.inicio || "9999"].sort()[1]; d <= f; d = somaDias(d, 1)) out.push({ dia:d, e:esc_.find(x => x.dia === d) || null, bats:bats.filter(b => b.dia === d) }); 
+  bats.filter(b => !out.some(o => o.dia === b.dia)).forEach(b => { const x = out.find(o => o.dia === b.dia); x ? x.bats.push(b) : out.push({ dia:b.dia, e:esc_.find(x => x.dia === b.dia) || null, bats:bats.filter(z => z.dia === b.dia) }); }); return out.sort((a, b) => a.dia.localeCompare(b.dia)); };
+const navMes = p => `<div class="g card" style="display:flex;align-items:center;gap:10px;padding:10px"><button class="icon-btn g" type="button" data-ptmes="-1" aria-label="Mês anterior"><span data-icon="back"></span></button><b style="flex:1;text-align:center;font-size:16px">${esc(nomeMesAno(p))}</b><button class="icon-btn g" type="button" data-ptmes="1" aria-label="Próximo mês" style="transform:scaleX(-1)"><span data-icon="back"></span></button></div>`;
+const horasDia = d => PT_TIPOS.map(t => { const m = d.marcas.find(x => x.t === t); return m && m.b ? m.b.hora + (m.st === "pendente" ? "*" : "") : m && (m.st === "falta") ? "–:–" : null; }).filter(Boolean).join(" · ");
+const situacaoDia = (d, hoje) => d.faltou ? '<span class="chip err">Sem ponto</span>' : d.folga && !d.n ? '<span class="chip lil">Folga</span>' : d.incompleto ? '<span class="chip err">Incompleto</span>' : d.atraso || d.cedo ? `<span class="chip gold">${d.atraso ? minTxt(d.atraso) + " depois" : minTxt(d.cedo) + " antes"}</span>` : d.extra ? '<span class="chip lil">Fora da escala</span>' : d.n && !hoje ? '<span class="chip ok">Certo</span>' : "";
+async function carregaTelaPonto(){
+  if (!SESSAO || DEMO) return; const box = $("ptBox"), gestao = veConf();
+  $("ptAbas").classList.toggle("hidden", !gestao); $("ptAbas").querySelector('[data-pt="ajustes"]').classList.toggle("hidden", !SESSAO.admin); if (PT_ABA === "ajustes" && !SESSAO.admin) PT_ABA = "hoje";
+  if (!box.innerHTML) box.innerHTML = '<div class="msg">Carregando…</div>';
+  try{
+    if (gestao){ PT_G = await rpc("ponto_gestao", { p_token:SESSAO.token, p_periodo:PT_ABA === "hoje" ? null : PT_PER }); renderGestaoPonto(); }
+    else { const P = await rpc("ponto_meu", { p_token:SESSAO.token, p_periodo:PT_PER }); if (!PT_PER || !PONTO) PONTO = P; renderMeuPonto(P); }
+  }catch(e){ box.innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+}
+function renderMeuPonto(P){
+  const box = $("ptBox"); if (!P.bate){ box.innerHTML = '<div class="empty g"><div class="ic" data-icon="digital"></div><b style="font-size:18px">O ponto ainda não está ligado para você</b><p>Quando começar a valer, ele aparece aqui e no Início.</p></div>'; pintaIcones(box); return; }
+  const h = diaPonto(P.escala.find(x => x.dia === P.hoje), P.batidas.filter(b => b.dia === P.hoje), P.tolerancia, false, agoraMin()), at = P.aparelhos.find(a => a.status === "ativo"), pe = P.aparelhos.find(a => a.status === "pendente");
+  const dias = diasMes(P, P.escala.filter(e => e.dia.startsWith(P.periodo)), P.batidas.filter(b => b.dia.startsWith(P.periodo) && b.status !== "recusada")).reverse(), rec = P.batidas.filter(b => b.status === "recusada" && b.dia.startsWith(P.periodo));
+  box.innerHTML = `<div class="g card" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><b style="font-size:17px">Hoje, ${esc(diaCurto(P.hoje))}</b>${h.folga ? '<span class="chip lil">Folga</span>' : ""}</div>
+      ${h.folga && !h.n ? "" : `<div class="list" style="padding:0">${h.marcas.map(m => `<div class="row" style="min-height:46px"><span class="grow"><span class="t" style="display:block;font-size:14.5px">${PT_NOME[m.t]}</span>${m.prev != null ? `<span class="s">Previsto ${hhmm(m.prev)}</span>` : ""}</span>${m.b ? `<b>${esc(m.b.hora)}</b>` : ""}${chipMarca(m)}</div>`).join("")}</div>`}
+      <button class="btn btn-pri" type="button" id="ptBate">${ic("digital", 20)}Bater ponto</button><button class="btn btn-sec" type="button" id="ptMan">Pedir registro manual</button></div>
+    <div class="g list"><button class="row" type="button" id="ptCel"><span class="ic" data-icon="phone"></span><span class="grow"><span class="t" style="display:block">${at ? "Celular cadastrado" : "Cadastrar este celular"}</span><span class="s">${at ? esc(at.nome) + (pe ? " · troca esperando aprovação" : " · toque para trocar") : "Necessário para bater ponto"}</span></span><span data-icon="chev"></span></button></div>
+    ${navMes(P.periodo)}
+    ${rec.length ? `<div class="msg err">Pedido recusado: ${rec.map(b => `${PT_NOME[b.tipo].toLowerCase()} de ${dataBR(b.dia).slice(0, 5)}`).join("; ")}.</div>` : ""}
+    ${dias.length ? `<div class="g list">${dias.map(x => { const d = diaPonto(x.e, x.bats, P.tolerancia, x.dia < P.hoje, x.dia === P.hoje ? agoraMin() : null); return `<div class="row"><span class="grow"><span class="t" style="display:block;font-size:14.5px">${esc(diaCurto(x.dia))}</span><span class="s">${horasDia(d) || (d.folga ? "Folga" : d.escalado ? "Nenhuma batida" : "Fora da escala")}${d.trab != null ? " · " + hm(d.trab) : ""}</span></span>${situacaoDia(d, x.dia === P.hoje)}</div>`; }).join("")}</div>` : '<div class="msg">Nenhum registro nesse mês.</div>'}
+    <div class="muted" style="font-size:12.5px">A localização só é lida quando você toca em bater ponto. Sua digital e seu rosto não saem do celular.</div>`;
+  pintaIcones(box); $("ptBate").onclick = () => sheetPonto(); $("ptMan").onclick = () => sheetManual("entrada"); $("ptCel").onclick = () => sheetCelular();
+}
+const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+$("ptBox").addEventListener("click", e => {
+  const m = e.target.closest("[data-ptmes]"), c = e.target.closest("[data-ptcor]"), ap = e.target.closest("[data-ptdec]"), ce = e.target.closest("[data-ptcel]"), pe = e.target.closest("[data-ptpes]");
+  if (m){ PT_PER = mudaMes(PT_PER || hojeISO().slice(0, 7), +m.dataset.ptmes); carregaTelaPonto(); }
+  else if (c && SESSAO.admin){ const [id, dia] = c.dataset.ptcor.split("|"); sheetCorrige(+id, dia); }
+  else if (ap || ce){ const [id, sim] = (ap || ce).dataset[ap ? "ptdec" : "ptcel"].split("|"); (ap || ce).disabled = true;
+    rpc(ap ? "admin_ponto_decidir" : "admin_ponto_aparelho", { p_token:SESSAO.token, p_id:+id, p_aprovar:sim === "1" }).then(() => { toast(sim === "1" ? "Aprovado." : "Recusado."); carregaTelaPonto(); carregaPonto(); }).catch(x => { toast(msgErro(x)); carregaTelaPonto(); }); }
+  else if (pe) sheetPessoaPonto(+pe.dataset.ptpes);
+});
+$("ptAbas").onclick = e => { const b = e.target.closest("[data-pt]"); if (!b) return; PT_ABA = b.dataset.pt; carregaTelaPonto(); };
+/* tudo do mês, pessoa por pessoa: base da conferência, do Excel e do PDF */
+function resumoPonto(G){
+  const P = { hoje:G.hoje, periodo:G.periodo, inicio:G.config.inicio }, [h, mi] = G.agora.split(":").map(Number), agora = h * 60 + mi;
+  return G.pessoas.filter(p => p.bate || G.batidas.some(b => b.colab_id === p.id)).map(p => {
+    const dias = diasMes(P, p.escala, G.batidas.filter(b => b.colab_id === p.id && b.status !== "anulada" && b.status !== "recusada")).map(x => ({ ...x, d:diaPonto(x.e, x.bats, G.config.tolerancia, x.dia < G.hoje, x.dia === G.hoje ? agora : null) }));
+    const comp = dias.filter(x => x.d.trab != null), s = f => dias.reduce((t, x) => t + f(x.d), 0);
+    return { p, dias, trabalhados:s(d => d.n ? 1 : 0), faltas:s(d => d.faltou ? 1 : 0), incompletos:s(d => d.incompleto ? 1 : 0), atrasos:s(d => d.atrasos), atraso:s(d => d.atraso), cedo:s(d => d.cedo), trab:comp.reduce((t, x) => t + x.d.trab, 0),
+      dif:comp.filter(x => x.d.previsto != null).reduce((t, x) => t + x.d.trab - x.d.previsto, 0) };
+  });
+}
+function renderGestaoPonto(){
+  const G = PT_G, box = $("ptBox"), n = G.pedidos.length + G.aparelhos.length, cfg = G.config;
+  document.querySelectorAll("#ptAbas button").forEach(b => { const on = b.dataset.pt === PT_ABA; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); $("ptAbas").querySelector('[data-pt="pedidos"]').textContent = n ? `Pedidos (${n})` : "Pedidos";
+  const desl = !cfg.inicio || cfg.inicio > G.hoje ? `<div class="msg">${!cfg.tem_local ? "Falta gravar o local da loja" : !cfg.inicio ? "O ponto está desligado" : `O ponto começa em ${dataBR(cfg.inicio)}`}.${SESSAO.admin && !cfg.inicio ? " Veja em Ajustes." : ""}</div>` : "";
+  if (PT_ABA === "hoje"){
+    const R = desl ? [] : resumoPonto(G).map(r => ({ r, x:r.dias.find(x => x.dia === G.hoje) })).filter(o => o.x);
+    box.innerHTML = desl + (R.length ? R.map(({ r, x }) => `<button class="g card" type="button" data-ptcor="${r.p.id}|${G.hoje}" style="text-align:left;display:flex;flex-direction:column;gap:8px;color:var(--ink);width:100%;cursor:${SESSAO.admin ? "pointer" : "default"}"><span style="display:flex;justify-content:space-between;gap:10px;width:100%"><b>${esc(r.p.nome)}</b>${x.d.folga ? '<span class="chip lil">Folga</span>' : ""}</span>
+      ${x.d.folga && !x.d.n ? "" : x.d.marcas.map(m => `<span style="display:flex;align-items:center;gap:8px;font-size:14px;width:100%"><span style="flex:1">${PT_NOME[m.t]}${m.prev != null ? `<span class="muted"> · ${hhmm(m.prev)}</span>` : ""}</span>${m.b ? `<b>${esc(m.b.hora)}</b>` : ""}${chipMarca(m)}</span>`).join("")}</button>`).join("") : desl ? "" : '<div class="msg">Ninguém na lista do ponto hoje.</div>');
+  } else if (PT_ABA === "mes"){
+    const R = resumoPonto(G);
+    box.innerHTML = navMes(G.periodo) + (R.length ? `<div class="g list">${R.map(r => `<button class="row" type="button" data-ptpes="${r.p.id}"><span class="grow"><span class="t" style="display:block">${esc(r.p.nome)}</span><span class="s">${r.trabalhados} dia${r.trabalhados === 1 ? "" : "s"} com ponto · ${hm(r.trab)}${r.atrasos ? ` · ${r.atrasos} atraso${r.atrasos > 1 ? "s" : ""}` : ""}</span></span>${r.faltas ? `<span class="chip err" style="white-space:nowrap">${r.faltas} sem ponto</span>` : r.incompletos ? `<span class="chip err" style="white-space:nowrap">${r.incompletos} incompleto${r.incompletos > 1 ? "s" : ""}</span>` : ""}${ic("chev", 20)}</button>`).join("")}</div>
+      <div style="display:flex;gap:10px"><button class="btn btn-pri" style="flex:1" type="button" id="ptPdf">${ic("share", 18)}PDF</button><button class="btn btn-sec" style="flex:1" type="button" id="ptXls">${ic("share", 18)}Excel</button></div>` : '<div class="msg">Nenhum registro nesse mês.</div>');
+    const exp = (id, f, nome, tit) => { if ($(id)) $(id).onclick = async () => { toast("Montando o arquivo…"); try{ compartilhaArquivo(await f(G), nome, tit); }catch(e){ toast("Não consegui montar o arquivo: " + msgErro(e)); } }; };
+    exp("ptPdf", pdfPonto, `ponto-lilac-${G.periodo}.pdf`, "PDF do ponto"); exp("ptXls", xlsPonto, `ponto-lilac-${G.periodo}.xlsx`, "Planilha do ponto");
+  } else if (PT_ABA === "pedidos"){
+    const bot = (k, id) => SESSAO.admin ? `<span style="display:flex;gap:8px;margin-top:8px"><button class="btn btn-sec btn-sm" type="button" data-${k}="${id}|0">Recusar</button><button class="btn btn-pri btn-sm" type="button" data-${k}="${id}|1">Aprovar</button></span>` : "";
+    box.innerHTML = !n ? '<div class="empty g"><div class="ic" data-icon="check"></div><b style="font-size:18px">Nenhum pedido esperando</b><p>Registros manuais e trocas de celular aparecem aqui.</p></div>' : (SESSAO.admin ? "" : '<div class="msg">Só as administradoras aprovam.</div>') + `<div class="g list">${G.pedidos.map(b => `<div class="row"><span class="grow"><span class="t" style="display:block">${esc(b.colab)}</span><span class="s">${PT_NOME[b.tipo]} em ${esc(diaCurto(b.dia))} às ${b.hora}</span><span style="display:block;font-size:13.5px">${esc(b.motivo || "")}</span>${bot("ptdec", b.id)}</span></div>`).join("")}${G.aparelhos.map(a => `<div class="row"><span class="grow"><span class="t" style="display:block">${esc(a.colab)}</span><span class="s">Quer trocar para outro celular: ${esc(a.nome)}</span>${bot("ptcel", a.id)}</span></div>`).join("")}</div>`;
+  } else renderAjustesPonto();
+  pintaIcones(box);
+}
+function sheetPessoaPonto(id){
+  const r = resumoPonto(PT_G).find(x => x.p.id === id); if (!r) return;
+  abrirModal(`<b style="font-size:18px">${esc(r.p.nome)}</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(nomeMesAno(PT_G.periodo))}</div>
+    <div class="stat"><div style="background:var(--soft)"><b>${hm(r.trab)}</b><span>trabalhadas</span></div><div style="background:var(--soft)"><b>${r.dif > 0 ? "+" : ""}${hm(r.dif)}</b><span>sobre a escala</span></div><div style="background:var(--soft)"><b>${r.faltas}</b><span>sem ponto</span></div></div>
+    <div class="list" style="padding:0;max-height:46vh;overflow:auto">${[...r.dias].reverse().map(x => `<button class="row" type="button" ${SESSAO.admin ? `data-dia="${x.dia}"` : "disabled"} style="min-height:48px"><span class="grow"><span class="t" style="display:block;font-size:14px">${esc(diaCurto(x.dia))}</span><span class="s">${horasDia(x.d) || (x.d.folga ? "Folga" : x.d.escalado ? "Nenhuma batida" : "Fora da escala")}${x.d.trab != null ? " · " + hm(x.d.trab) : ""}${x.bats.some(b => b.ajustes.length) ? " · corrigido" : ""}</span></span>${situacaoDia(x.d, x.dia === PT_G.hoje)}</button>`).join("") || '<div class="msg">Nenhum registro.</div>'}</div>
+    <button class="btn btn-sec" data-fechar>Fechar</button>`);
+  $("modalBox").querySelectorAll("[data-dia]").forEach(b => { b.onclick = () => sheetCorrige(id, b.dataset.dia); });
+}
+function sheetCorrige(id, dia){
+  const p = PT_G.pessoas.find(x => x.id === id), bs = PT_G.batidas.filter(b => b.colab_id === id && b.dia === dia), at = t => bs.find(b => b.tipo === t && (b.status === "ok" || b.status === "pendente")), e = p.escala.find(x => x.dia === dia);
+  const hist = bs.flatMap(b => b.ajustes.map(a => `${PT_NOME[b.tipo]}: ${a.antes || "sem batida"} → ${a.depois || "anulada"} por ${primeiroNome(a.por)}. ${a.motivo}`));
+  abrirModal(`<b style="font-size:18px">Corrigir ponto</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(p.nome)} · ${esc(diaCurto(dia))}${e && e.entrada ? " · escala " + horarioTxt(e) : ""}</div><div id="pgMsg" aria-live="polite"></div>
+    <label class="f">Batida<select class="inp" id="pgTipo">${PT_TIPOS.map(t => `<option value="${t}">${PT_NOME[t]}${at(t) ? " · " + at(t).hora : " · sem batida"}</option>`).join("")}</select></label>
+    <div id="pgInfo" class="muted" style="font-size:13px"></div>
+    <label class="f">Hora certa<input class="inp" id="pgHora" type="time"></label><label class="f">Motivo<input class="inp" id="pgMot" maxlength="200" autocomplete="off"></label>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="pgOk">Salvar</button></div><button class="link hidden" type="button" id="pgAnula" style="padding:8px;color:var(--err)">Anular esta batida</button>
+    ${hist.length ? `<div class="msg" style="font-size:13px"><b>Correções deste dia</b><br>${hist.map(esc).join("<br>")}</div>` : ""}`);
+  const pinta = () => { const b = at($("pgTipo").value); $("pgHora").value = b ? b.hora : ""; $("pgAnula").classList.toggle("hidden", !b); $("pgInfo").textContent = !b ? "" : b.origem === "celular" ? `Batida pelo celular, a ${Math.round(b.distancia)} m da loja (precisão de ${Math.round(b.precisao)} m).` : b.origem === "pedido" ? `Registro manual: ${b.motivo}` : "Lançada pela administradora."; };
+  $("pgTipo").onchange = pinta; pinta();
+  const salva = async h => {
+    const erro = t => { $("pgMsg").innerHTML = `<div class="msg err">${esc(t)}</div>`; }; if (h === "") return erro("Digite a hora."); if ($("pgMot").value.trim().length < 3) return erro("Escreva o motivo.");
+    try{ await rpc("admin_ponto_corrigir", { p_token:SESSAO.token, p_colab_id:id, p_dia:dia, p_tipo:$("pgTipo").value, p_hora:h, p_motivo:$("pgMot").value }); fecharModal(); toast(h ? "Ponto corrigido." : "Batida anulada."); carregaTelaPonto(); }catch(x){ erro(msgErro(x)); }
+  };
+  $("pgOk").onclick = () => salva($("pgHora").value); $("pgAnula").onclick = () => salva(null);
+}
+function renderAjustesPonto(){
+  const c = PT_G.config, todas = !c.participantes;
+  $("ptBox").innerHTML = `
+    <div class="g card" style="display:flex;flex-direction:column;gap:10px"><b style="font-size:16px">Local da loja</b><div class="muted" style="font-size:13.5px">${c.tem_local ? `Gravado por ${esc(primeiroNome(c.gravado_por))} em ${new Date(c.gravado_em).toLocaleDateString("pt-BR")}, com precisão de ${Math.round(c.precisao)} m. <a class="link" target="_blank" rel="noopener" href="https://www.google.com/maps?q=${+c.lat},${+c.lon}">Ver no mapa</a>` : "Fique no meio da loja, com o GPS do celular ligado, e toque no botão."}</div><div id="pjMsg" aria-live="polite"></div><button class="btn ${c.tem_local ? "btn-sec" : "btn-pri"}" type="button" id="pjLocal">${c.tem_local ? "Gravar de novo" : "Gravar local da loja"}</button></div>
+    <div class="g card" style="display:flex;flex-direction:column;gap:12px"><b style="font-size:16px">Regras</b>
+      <div class="grid2"><label class="f">Raio (metros)<input class="inp" id="pjRaio" type="number" inputmode="numeric" min="10" max="300" value="${c.raio}"></label><label class="f">Tolerância (min)<input class="inp" id="pjTol" type="number" inputmode="numeric" min="0" max="60" value="${c.tolerancia}"></label></div>
+      <label class="f">Começa a valer em<input class="inp" id="pjIni" type="date" value="${c.inicio || ""}"></label><div class="muted" style="font-size:12.5px">Sem data, o ponto fica desligado e ninguém vê nada.</div>
+      <b style="font-size:14px">Quem bate ponto</b><label style="display:flex;gap:10px;align-items:center;font-size:14.5px"><input type="checkbox" id="pjTodas" ${todas ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--brand)">Todas as vendedoras, inclusive as novas</label>
+      <div id="pjQuem" class="${todas ? "hidden" : ""}" style="display:flex;flex-direction:column;gap:8px">${PT_G.pessoas.map(p => `<label style="display:flex;gap:10px;align-items:center;font-size:14.5px"><input type="checkbox" data-paq="${p.id}" ${c.participantes && c.participantes.includes(p.id) ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--brand)">${esc(p.nome)}</label>`).join("")}</div>
+      <div id="pjMsg2" aria-live="polite"></div><button class="btn btn-pri" type="button" id="pjOk">Salvar regras</button></div>
+    <div class="g card" style="display:flex;flex-direction:column;gap:8px"><b style="font-size:16px">Celulares cadastrados</b>${PT_G.pessoas.map(p => `<div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>${esc(p.nome)}</span><span class="muted">${p.aparelho ? esc(p.aparelho.nome) : "nenhum"}</span></div>`).join("")}</div>`;
+  $("pjQuem").style.display = todas ? "none" : "flex"; $("pjTodas").onchange = () => { $("pjQuem").classList.toggle("hidden", $("pjTodas").checked); $("pjQuem").style.display = $("pjTodas").checked ? "none" : "flex"; };
+  $("pjLocal").onclick = async () => {
+    const diz = (k, t) => { if ($("pjMsg")) $("pjMsg").innerHTML = `<div class="msg ${k}">${esc(t)}</div>`; }; $("pjLocal").disabled = true; diz("", "Lendo o GPS por até 25 segundos. Fique parada no meio da loja.");
+    try{ const p = await pegaLocal(6, 25, x => diz("", `Lendo o GPS… precisão de ${Math.round(x.prec)} m`)); await rpc("admin_ponto_local", { p_token:SESSAO.token, p_lat:p.lat, p_lon:p.lon, p_precisao:p.prec }); toast(`Local gravado, com precisão de ${Math.round(p.prec)} m.`); carregaTelaPonto(); }
+    catch(e){ if ($("pjLocal")) $("pjLocal").disabled = false; diz("err", msgErro(e)); }
+  };
+  $("pjOk").onclick = async () => {
+    const quem = $("pjTodas").checked ? null : [...document.querySelectorAll("[data-paq]:checked")].map(x => +x.dataset.paq);
+    try{ await rpc("admin_ponto_regras", { p_token:SESSAO.token, p_raio:Math.round(+$("pjRaio").value), p_tolerancia:Math.round(+$("pjTol").value), p_inicio:$("pjIni").value || null, p_participantes:quem }); toast("Regras salvas."); carregaTelaPonto(); }
+    catch(e){ $("pjMsg2").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+
+/* ---------- relatórios ---------- */
+const obsDia = x => [x.d.folga ? "Folga" : "", x.d.faltou ? "Sem ponto" : "", x.d.incompleto ? "Incompleto" : "", x.d.extra ? "Fora da escala" : "", x.d.atraso ? `Atraso ${minTxt(x.d.atraso)}` : "", x.d.cedo ? `Saída ${minTxt(x.d.cedo)} antes` : "",
+  x.bats.some(b => b.status === "pendente") ? "Pedido em análise" : "", x.bats.some(b => b.origem === "pedido" && b.status === "ok") ? "Registro manual" : "", x.bats.some(b => b.ajustes.length) ? "Corrigido" : ""].filter(Boolean).join(", ");
+const horaDia = (x, t) => { const m = x.d.marcas.find(k => k.t === t); return m && m.b ? m.b.hora : ""; };
+const correcoes = r => r.dias.flatMap(x => x.bats.flatMap(b => b.ajustes.map(a => ({ dia:x.dia, tipo:b.tipo, ...a }))));
+async function xlsPonto(G){
+  if (!window.XLSX) await carregaScript(XLSX_URL);
+  const R = resumoPonto(G), wb = XLSX.utils.book_new(), h = m => m == null ? "" : hm(m), poe = (n, l, w) => { const ws = XLSX.utils.aoa_to_sheet(l); ws["!cols"] = w.map(wch => ({ wch })); XLSX.utils.book_append_sheet(wb, ws, n); };
+  poe("Resumo", [["Colaboradora", "Dias com ponto", "Dias sem ponto", "Dias incompletos", "Atrasos", "Tempo de atraso", "Saída antecipada", "Horas trabalhadas", "Diferença sobre a escala"], ...R.map(r => [r.p.nome, r.trabalhados, r.faltas, r.incompletos, r.atrasos, h(r.atraso), h(r.cedo), h(r.trab), h(r.dif)])], [30, 15, 15, 16, 9, 16, 17, 18, 24]);
+  poe("Dia a dia", [["Colaboradora", "Dia", "Escala", "Entrada", "Início do intervalo", "Volta", "Saída", "Trabalhadas", "Previstas", "Observação"], ...R.flatMap(r => r.dias.map(x => [r.p.nome, dataBR(x.dia), x.d.folga ? "Folga" : x.e ? horarioTxt(x.e) : "", ...PT_TIPOS.map(t => horaDia(x, t)), h(x.d.trab), h(x.d.previsto), obsDia(x)]))], [30, 12, 28, 9, 18, 9, 9, 12, 10, 34]);
+  poe("Correções", [["Colaboradora", "Dia", "Batida", "Antes", "Depois", "Motivo", "Quem corrigiu"], ...R.flatMap(r => correcoes(r).map(a => [r.p.nome, dataBR(a.dia), PT_NOME[a.tipo], a.antes || "sem batida", a.depois || "anulada", a.motivo, a.por]))], [30, 12, 20, 11, 11, 40, 24]);
+  return new Blob([XLSX.write(wb, { bookType:"xlsx", type:"array" })], { type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+async function pdfPonto(G){
+  if (!window.jspdf) await carregaScript(JSPDF_URL);
+  const doc = new window.jspdf.jsPDF({ unit:"mm", format:"a4" }), W = 210, M = 14, logo = await imgDataURL("img/logo-branco.png"), R = resumoPonto(G); let y = 0;
+  const tinta = () => doc.setTextColor(36, 26, 54), cinza = () => doc.setTextColor(107, 96, 126), negr = on => doc.setFont("helvetica", on ? "bold" : "normal"), corta = (t, w) => { t = String(t); if (doc.getTextWidth(t) <= w) return t; while (t.length > 3 && doc.getTextWidth(t + "...") > w) t = t.slice(0, -1); return t.trim() + "..."; };
+  const topo = r => { doc.setFillColor(106, 91, 192); doc.rect(0, 0, W, 28, "F"); if (logo) doc.addImage(logo, "JPEG", M, 5, 43, 17.8); doc.setTextColor(255); negr(true); doc.setFontSize(14); doc.text("Controle interno de ponto", W - M, 12, { align:"right" }); negr(false); doc.setFontSize(9); doc.text(nomeMesAno(G.periodo), W - M, 18, { align:"right" }); doc.text("Gerado em " + new Date().toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" }), W - M, 23, { align:"right" }); tinta(); negr(true); doc.setFontSize(12.5); doc.text(corta(r.p.nome, 180), M, 38); negr(false); y = 45; };
+  const X = [M, 34, 82, 99, 116, 133, 147, 163], cab = () => { doc.setFontSize(8); cinza(); ["Dia", "Escala", "Entrada", "Intervalo", "Volta", "Saída", "Horas", "Observação"].forEach((t, i) => doc.text(t, X[i], y)); tinta(); y += 5; };
+  R.forEach((r, k) => {
+    if (k) doc.addPage(); topo(r); doc.setFontSize(9.5);
+    doc.text(`${r.trabalhados} dias com ponto · ${r.faltas} sem ponto · ${r.incompletos} incompletos · ${r.atrasos} atrasos (${hm(r.atraso)}) · saídas antecipadas ${hm(r.cedo)}`, M, y); y += 5;
+    doc.text(`Horas trabalhadas: ${hm(r.trab)} · diferença sobre a escala nos dias completos: ${r.dif > 0 ? "+" : ""}${hm(r.dif)}`, M, y); y += 8; cab();
+    for (const x of r.dias){
+      if (y > 274){ doc.addPage(); topo(r); cab(); }
+      doc.setFontSize(8.5); doc.text(diaCurto(x.dia), X[0], y); doc.setFontSize(7.5); cinza(); doc.text(x.d.folga ? "Folga" : x.e ? horarioTxt(x.e).replace(/–/g, "-") : "-", X[1], y); tinta(); doc.setFontSize(8.5);
+      PT_TIPOS.forEach((t, i) => { const m = x.d.marcas.find(z => z.t === t); if (m && (m.st === "tarde" || m.st === "cedo")){ doc.setTextColor(161, 44, 64); negr(true); } doc.text(horaDia(x, t) || "-", X[2 + i], y); negr(false); tinta(); });
+      doc.text(x.d.trab != null ? hm(x.d.trab) : "-", X[6], y); doc.setFontSize(7); doc.text(corta(obsDia(x).replace(/^Folga$/, ""), W - M - X[7]), X[7], y); doc.setDrawColor(235, 228, 245); doc.line(M, y + 1.8, W - M, y + 1.8); y += 5.9;
+    }
+    const cs = correcoes(r); if (cs.length){ y += 3; if (y > 262){ doc.addPage(); topo(r); } negr(true); doc.setFontSize(9); doc.text("Correções", M, y); negr(false); y += 5; doc.setFontSize(8); cs.forEach(a => { if (y > 280){ doc.addPage(); topo(r); doc.setFontSize(8); } doc.text(corta(`${dataBR(a.dia).slice(0, 5)} · ${PT_NOME[a.tipo]}: ${a.antes || "sem batida"} para ${a.depois || "anulada"} · ${a.motivo} · ${a.por}`, W - 2 * M), M, y); y += 4.6; }); }
+    y += 16; if (y > 278){ doc.addPage(); topo(r); y += 14; } doc.setDrawColor(107, 96, 126); doc.line(M, y, M + 84, y); doc.line(W - M - 84, y, W - M, y); doc.setFontSize(8.5); doc.text(corta(r.p.nome, 84), M, y + 4.5); doc.text("Responsável", W - M - 84, y + 4.5);
+  });
+  const n = doc.getNumberOfPages(); for (let k = 1; k <= n; k++){ doc.setPage(k); doc.setFontSize(8); cinza(); doc.text(`Lilac&Co · página ${k} de ${n}`, W / 2, 291, { align:"center" }); }
+  return doc.output("blob");
+}
+
+/* =========================================================
    INÍCIO DO APP
    ========================================================= */
 async function entrarNoApp(){
   $("viewLogin").classList.add("hidden"); $("appShell").classList.remove("hidden");
-  CONF = null; CF_LISTA = []; CF_G = null; CF_ABA = "sistema"; CF_SEM = null; CF_ESC.clear(); $("ceBox").innerHTML = ""; TURNO = null;
-  preencheUsuario(); renderConfAviso();
+  CONF = null; CF_LISTA = []; CF_G = null; CF_ABA = "sistema"; CF_SEM = null; CF_ESC.clear(); $("ceBox").innerHTML = ""; TURNO = null; PONTO = null; PT_G = null; PT_ABA = "hoje"; PT_PER = null; $("ptBox").innerHTML = "";
+  preencheUsuario(); renderConfAviso(); renderPontoAviso(); carregaPonto();
   atualizaBadgeSacola();
   await carregaBaseLocal();
   ir(location.hash.slice(1) || "inicio", true);

@@ -86,6 +86,14 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - Avisos no Início (`avisoConf`) pelo horário da `escala`; só com o app aberto. Dia sem horário (sábados) = aviso o dia todo. Cada mês precisa da escala importada.
    - Cuidado com ids repetidos no `index.html`: tela escondida com o mesmo id de um modal quebra o modal (aconteceu com `esLista`).
 
+11. Ponto (controle interno, 25/12/2026). **(SQL `013_ponto.sql` aplicado em 25/12/2026)**
+   - Decisões do Romeu: raio de 20 m; a gerente não bate (cargo de confiança), só confere e baixa o relatório; administradoras também não batem, mas gravam o local, aprovam e corrigem. Quatro batidas comparadas com a `escala`, tolerância de 10 min.
+   - Digital/rosto = WebAuthn do próprio celular (só ES256). O celular assina um desafio de uso único e o banco confere a assinatura em `_p256_confere` (conta P-256 em plpgsql, sem Edge Function). Só aceita as origens em `ponto_config.origens`; se o endereço do site mudar, atualize ali e todas recadastram o celular.
+   - Um celular por pessoa: o primeiro vale na hora, a troca precisa de aprovação. O APK não serve para o ponto (WebView sem WebAuthn): instalar pelo Safari ou Chrome.
+   - Nada é apagado: correção exige motivo e o horário original fica em `ponto_ajustes`. Guardamos distância e precisão, nunca as coordenadas da colaboradora. As coordenadas da loja ficam só no banco.
+   - Desligado enquanto `ponto_config.inicio` for vazio; `participantes` limita a quem está testando. Regra única na tela: `diaPonto()`.
+   - Avisos só com o app aberto. Próxima etapa: notificação com o app fechado (web push).
+
 ## Visual
 - Liquid Glass: fundo com luzes lilás e rosa-nude, cartões de vidro fosco, cartão escuro de destaque, barra de atalhos flutuante (celular) e menu lateral (computador, a partir de 900 px).
 - Cores provisórias até chegar o logo: lilás `#5B3FB0`/`#8B6CD9`, rosa-nude `#F5CDBF`, dourado `#C9A24D`. Fontes: DM Serif Display (títulos) e DM Sans.
