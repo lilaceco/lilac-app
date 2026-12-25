@@ -787,7 +787,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 5 · v4";
+const VERSAO = "Fase 5 · v5";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -2716,7 +2716,7 @@ async function itensDoPdf(file){
   if (!window.pdfjsLib) await carregaScript(PDFJS_URL);
   pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
   const pdf = await pdfjsLib.getDocument({ data:await file.arrayBuffer() }).promise, out = [];
-  for (let n = 1; n <= pdf.numPages; n++) for (const i of (await (await pdf.getPage(n)).getTextContent()).items) if (i.str.trim()) out.push({ p:n, x:i.transform[4], y:i.transform[5], s:i.str.trim() });
+  for (let n = 1; n <= pdf.numPages; n++) for (const i of (await (await pdf.getPage(n)).getTextContent()).items) if (i.str.trim()) out.push({ p:n, x:i.transform[4], y:i.transform[5], w:i.width || 0, s:i.str.trim() });
   return out;
 }
 const isoData = (a, m, d) => `${a}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
@@ -2765,27 +2765,132 @@ async function importaTabloide(f){
   };
 }
 
-/* escala: tabelas por semana, colunas de segunda a sexta */
-const DIAS_SEM = { segunda:0, "terça":1, terca:1, quarta:2, quinta:3, sexta:4, "sábado":5, sabado:5, domingo:6 };
-function lerEscala(itens){
-  const tit = itens.map(i => i.s).join(" ").match(/Escala de (\w+)\s+(\d{4})/i);
-  if (!tit) throw new Error("Não achei o título “Escala de <mês> <ano>”.");
-  const mesDoc = mesDoNome(tit[1]), anoDoc = +tit[2]; if (!mesDoc) throw new Error("Não entendi o mês da escala.");
-  const out = [], semanas = itens.filter(i => /^\d{2}\/\d{2} a \d{2}\/\d{2}$/.test(i.s)), cab = itens.filter(i => DIAS_SEM[i.s.toLowerCase()] != null);
-  const turno = /(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})\s*\/\s*(\d{2}:\d{2})\s*[–-]\s*(\d{2}:\d{2})/;
-  for (const row of itens.filter(i => turno.test(i.s))){
-    const sem = semanas.filter(w => w.p === row.p && w.y > row.y).sort((a, b) => a.y - b.y)[0]; if (!sem) continue;
-    const cols = cab.filter(c => c.p === row.p && c.y < sem.y && c.y > row.y); if (!cols.length) continue;
-    const [, d0, m0] = sem.s.match(/^(\d{2})\/(\d{2})/), a0 = (+m0 > mesDoc && mesDoc === 1) ? anoDoc - 1 : (+m0 < mesDoc && mesDoc === 12 && +m0 === 1 ? anoDoc + 1 : anoDoc);
-    const ini = isoData(a0, +m0, +d0), [, e, ii, fi, s] = row.s.match(turno);
-    for (const cel of itens.filter(i => i.p === row.p && Math.abs(i.y - row.y) < 3 && i !== row)){
-      const col = cols.reduce((b, c) => Math.abs(c.x - cel.x) < Math.abs(b.x - cel.x) ? c : b), dia = addDias(ini, DIAS_SEM[col.s.toLowerCase()]);
-      if (+dia.slice(5, 7) !== mesDoc) continue;
-      cel.s.split(/,|\s+e\s+/).map(n => n.trim()).filter(n => n && !/^[—–-]+$/.test(n)).forEach(nome => out.push({ nome, dia, folga:false, entrada:e, int_ini:ii, int_fim:fi, saida:s }));
-    }
+/* escala: lida pelo contexto. O app reconhece o que cada texto é (nome, data, dia da semana, horário, folga, aviso)
+   e descobre sozinho se as colunas são pessoas ou dias. Não depende do título nem da posição exata. */
+const ESC_MES = "janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro";
+const ESC_NAO_NOME = /\b(data|dia|dias|horarios?|turnos?|semana|escala|folgas?|ferias|feriado|segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom|total|observac\w*|obs|loja|mes|entrada|saida|intervalo|trabalha\w*|nome|colaborador\w*|funcionari\w*|vendedoras?|gerente|manha|tarde|noite|todas|lilac|atestado|off|dsr|janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)\b/;
+const escHoras = s => [...String(s).matchAll(/(?<!\d)([01]?\d|2[0-3])(?::([0-5]\d)|h([0-5]\d)?)(?!\d)/gi)].map(m => `${m[1].padStart(2, "0")}:${m[2] || m[3] || "00"}`);
+const escSemana = s => { const m = strip(s).match(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)\b/); return m ? ["seg", "ter", "qua", "qui", "sex", "sab", "dom"].indexOf(m[1].slice(0, 3)) : null; };
+const escFolga = s => /^(folga\w*|off|dsr|descanso|ferias|feriado|compensa\w*|atestado|licenca)\b/.test(strip(s));
+const diaSemana = iso => (new Date(iso + "T12:00:00").getDay() + 6) % 7;   // 0 = segunda
+/* junta pedaços de texto que o PDF separou dentro da mesma palavra ou frase */
+function juntaItens(itens){
+  const out = [];
+  for (const i of [...itens].sort((a, b) => a.p - b.p || (Math.abs(b.y - a.y) < 1.5 ? a.x - b.x : b.y - a.y))){
+    const u = out[out.length - 1], gap = u ? i.x - (u.x + (u.w || 0)) : 99;
+    if (u && u.w && u.p === i.p && Math.abs(u.y - i.y) < 1.5 && gap > -1 && gap < 4){ u.s += (gap > .6 ? " " : "") + i.s; u.w = i.x + (i.w || 0) - u.x; }
+    else out.push({ ...i });
   }
-  if (!out.length) throw new Error("Não achei horários nessa escala.");
-  return { periodo:`${anoDoc}-${String(mesDoc).padStart(2, "0")}`, itens:out };
+  return out.map(i => ({ ...i, cx:i.x + (i.w || 0) / 2 }));
+}
+function lerEscala(brutos, conhecidos = [], arquivo = ""){
+  const itens = juntaItens(brutos), txt = strip(itens.map(i => i.s).join(" ") + " " + arquivo.replace(/[_\-.]+/g, " ")), alertas = [];
+  /* mês e ano: o par que mais aparece; sem ele, pelas datas da tabela */
+  const pares = {}; for (const m of txt.matchAll(new RegExp(`\\b(${ESC_MES})\\s*(?:de|/|-)?\\s*(20\\d{2})\\b`, "g"))) pares[m[1] + " " + m[2]] = (pares[m[1] + " " + m[2]] || 0) + 1;
+  let [mesDoc, anoDoc] = (Object.entries(pares).sort((a, b) => b[1] - a[1])[0] || ["0 0"])[0].split(" ").map((v, k) => k ? +v : mesDoNome(v));
+  if (!mesDoc){
+    const q = {}; for (const m of txt.matchAll(/(?<!\d)\d{1,2}\/(\d{1,2})(?!\d)/g)) if (+m[1] >= 1 && +m[1] <= 12) q[+m[1]] = (q[+m[1]] || 0) + 1;
+    const soMes = txt.match(new RegExp(`\\b(${ESC_MES})\\b`)), top = Object.entries(q).sort((a, b) => b[1] - a[1])[0]; mesDoc = soMes ? mesDoNome(soMes[1]) : top ? +top[0] : 0;
+    if (!mesDoc) throw new Error("Não achei o mês dessa escala. Confira se o arquivo é a escala de horários.");
+    const ano = txt.match(/\b20\d{2}\b/), [ah, mh] = hojeISO().split("-").map(Number); anoDoc = ano ? +ano[0] : mesDoc < mh - 6 ? ah + 1 : mesDoc > mh + 6 ? ah - 1 : ah;
+  }
+  const faz = (d, m, a) => { m = +m || mesDoc; a = a ? (+a < 100 ? 2000 + +a : +a) : anoDoc + (mesDoc === 1 && m === 12 ? -1 : mesDoc === 12 && m === 1 ? 1 : 0); return +d >= 1 && m >= 1 && m <= 12 && +d <= new Date(a, m, 0).getDate() ? isoData(a, m, +d) : null; };
+  const data = s => { const t = strip(s); let m = t.match(/(?<!\d)(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}|\d{2}))?(?!\d)/); if (m) return faz(m[1], m[2], m[3]); m = t.match(new RegExp(`(?<!\\d)(\\d{1,2})(?:\\s*de\\s*|\\s*/\\s*|\\s+)(${ESC_MES})\\b`)); return m ? faz(m[1], mesDoNome(m[2])) : null; };
+  const periodo = s => {   // "30/11 a 04/12", "04 a 09 de janeiro", "04 a 09/01"
+    const m = strip(s).match(new RegExp(`(?<!\\d)(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})|\\s*de\\s*(${ESC_MES}))?(?:\\s*/\\s*\\d{2,4})?\\s*(?:a|ate|-|–)\\s*(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})|\\s*(?:de\\s*)?(${ESC_MES}))?(?![\\d:h])`)); if (!m) return null;
+    const m2 = +m[5] || mesDoNome(m[6] || "") || mesDoc, m1 = +m[2] || mesDoNome(m[3] || "") || (+m[1] > +m[4] ? (m2 + 10) % 12 + 1 : m2), a = faz(m[1], m1), b = faz(m[4], m2); return a && b && a <= b ? [a, b] : null;
+  };
+  const conh = conhecidos.map(n => ({ n, s:strip(n) }));
+  const nome = s => { const l = String(s).replace(/\(.*?\)/g, "").replace(/[:*]+$/, "").trim(), t = strip(l); if (!/^[a-z][a-z .'-]{1,40}$/.test(t) || t.split(/\s+/).length > 4) return null;
+    const ex = conh.find(c => c.s === t); if (ex) return ex.n; if (ESC_NAO_NOME.test(t)) return null;
+    const pt = conh.filter(c => t.split(/\s+/).includes(c.s) || c.s.split(/\s+/)[0] === t); return pt.length === 1 ? pt[0].n : l === l.toUpperCase() ? l.toLowerCase().replace(/(^|\s)\S/g, x => x.toUpperCase()) : l; };
+  const soDia = s => { const t = strip(s), r = t.replace(/\d{1,2}\s*\/\s*\d{1,2}(\s*\/\s*\d{2,4})?/, "").replace(/\b(segunda|terca|quarta|quinta|sexta|sabado|domingo|seg|ter|qua|qui|sex|sab|dom)\b/, "").replace(/feira/, ""); return (escSemana(t) != null || /\d\s*\/\s*\d/.test(t)) && /^[\s().,–-]*(\d{1,2})?[\s().,–-]*$/.test(r); };
+
+  /* linhas do documento e cabeçalhos: uma linha só de dias, ou uma linha só de nomes com datas embaixo */
+  const linhas = []; for (const i of itens){ const l = linhas[linhas.length - 1]; if (l && l.p === i.p && Math.abs(l.y - i.y) < 3) l.it.push(i); else linhas.push({ p:i.p, y:i.y, it:[i] }); }
+  linhas.forEach(l => l.it.sort((a, b) => a.x - b.x));
+  const cabs = [];
+  linhas.forEach((l, k) => {
+    const dias = l.it.filter(i => soDia(i.s)), ult = cabs[cabs.length - 1];
+    if (dias.length >= 3){
+      if (ult && ult.tipo === "dia" && ult.p === l.p && ult.y - l.y < 30 && !linhas.slice(ult.k + 1, k).some(x => x.it.some(i => escHoras(i.s).length))){   // datas logo abaixo dos dias
+        dias.forEach(d => { const c = ult.cols.reduce((b, c) => Math.abs(c.cx - d.cx) < Math.abs(b.cx - d.cx) ? c : b); c.s += " " + d.s; }); ult.y = l.y; ult.k = k; return; }
+      cabs.push({ tipo:"dia", p:l.p, y:l.y, y0:l.y, k, cols:dias.map(d => ({ cx:d.cx, s:d.s })) }); return;
+    }
+    if (l.it.some(i => escHoras(i.s).length || escFolga(i.s) || /,/.test(i.s))) return;
+    const rot = /^(data|dia|dias|dia da semana)$/.test(strip(l.it[0].s)) ? l.it[0] : null, cand = l.it.filter(i => i !== rot), ns = cand.map(i => nome(i.s));
+    if (!cand.length || ns.some(n => !n) || new Set(ns).size < ns.length || (!rot && ns.length < 2)) return;
+    const prox = linhas.slice(k + 1, k + 4).filter(x => x.p === l.p); if (!prox.some(x => x.it[0].cx < cand[0].cx && soDia(x.it[0].s))) return;
+    cabs.push({ tipo:"pessoa", p:l.p, y:l.y, y0:l.y, k, rot, cols:cand.map((i, j) => ({ cx:i.cx, nome:ns[j] })) });
+  });
+  /* tabela que continua na página seguinte sem repetir o cabeçalho */
+  for (const p of [...new Set(itens.map(i => i.p))]) if (!cabs.some(c => c.p === p)){ const a = cabs.filter(c => c.p < p).pop(); if (a && a.tipo === "pessoa") cabs.push({ ...a, p, y:1e5, y0:1e5 }); }
+  cabs.sort((a, b) => a.p - b.p || b.y - a.y);
+
+  const mapa = new Map(), usados = new Set();
+  const poe = (n, dia, v, onde) => { if (!dia || +dia.slice(5, 7) !== mesDoc || +dia.slice(0, 4) !== anoDoc) return; const k = n + "|" + dia, x = { nome:n, dia, ...v }, a = mapa.get(k); if (a && JSON.stringify(a) !== JSON.stringify(x)) alertas.push(`${n} aparece duas vezes em ${dataBR(dia).slice(0, 5)}, com horários diferentes. Vale o último.`); mapa.set(k, x); };
+  const turno = h => (h.length === 2 || h.length === 4) && h.every((x, i) => !i || x > h[i - 1]) ? (h.length === 2 ? { folga:false, entrada:h[0], int_ini:null, int_fim:null, saida:h[1] } : { folga:false, entrada:h[0], int_ini:h[1], int_fim:h[2], saida:h[3] }) : null;
+  cabs.forEach((c, k) => {
+    const prox = cabs[k + 1], fim = prox && prox.p === c.p ? prox.y0 : -1e5, corpo = itens.filter(i => i.p === c.p && i.y < c.y - 3 && i.y > fim + 3);
+    const cx = c.cols.map(x => x.cx), vao = cx.length > 1 ? Math.min(...cx.slice(1).map((v, i) => v - cx[i])) : (c.rot ? cx[0] - c.rot.cx : 120), lim = cx[0] - vao / 2;
+    /* linhas da tabela, pelo que está na primeira coluna */
+    const anc = []; let a = null;
+    for (const i of corpo.filter(i => i.cx < lim)){
+      if (c.tipo === "pessoa"){ if (periodo(i.s) || !(soDia(i.s) || /^\d{1,2}$/.test(i.s))) continue; const d = data(i.s) || (/^\d{1,2}$/.test(i.s) ? faz(i.s) : null), w = escSemana(i.s);
+        if (!a || (d && a.d) || (w != null && a.w != null)){ a = { ys:[], d:null, w:null }; anc.push(a); } if (d) a.d = d; if (w != null) a.w = w; a.ys.push(i.y); }
+      else { if (periodo(i.s) && !escHoras(i.s).length) continue; const h = escHoras(i.s), n = h.length ? null : nome(i.s); if (!h.length && !n) continue;
+        if (!a || n || a.n || a.h.length >= 4 || a.h.length + h.length > 4){ a = { ys:[], h:[], n:null }; anc.push(a); } if (n) a.n = n; a.h.push(...h); a.ys.push(i.y); }
+      usados.add(i);
+    }
+    if (!anc.length) return; anc.forEach(x => { x.y = x.ys.reduce((s, v) => s + v, 0) / x.ys.length; });
+    const difs = anc.slice(1).map((x, i) => anc[i].y - x.y).sort((x, y) => x - y), passo = difs.length ? difs[difs.length >> 1] : 40;
+    /* a data de cada dia: a do próprio documento ou a semana escrita acima da tabela */
+    const ant = cabs[k - 1], sem = itens.filter(i => i.p === c.p && i.y > c.y0 && (!ant || ant.p !== c.p || i.y < ant.y)).sort((x, y) => x.y - y.y).map(i => { const p = periodo(i.s); return p ? p[0] : /semana/i.test(i.s) ? data(i.s) : null; }).find(Boolean);
+    const porSemana = w => sem && w != null ? addDias(sem, w - diaSemana(sem)) : null;
+    const checa = (d, w) => { if (d && w != null && diaSemana(d) !== w) alertas.push(`${dataBR(d).slice(0, 5)} não cai no dia da semana escrito no arquivo. Confira esse dia.`); return d || porSemana(w); };
+    if (c.tipo === "pessoa") anc.forEach(x => { x.dia = checa(x.d, x.w); }); else c.cols.forEach(x => { x.dia = checa(data(x.s), escSemana(x.s)); });
+    if (c.tipo === "pessoa" ? anc.some(x => !x.dia) : c.cols.some(x => !x.dia)) alertas.push("Uma das tabelas está sem a data da semana, e parte dela não entrou.");
+    /* cada texto vai para a linha e a coluna mais próximas */
+    const cel = new Map();
+    for (const i of corpo.filter(i => i.cx >= lim)){
+      const l = anc.reduce((b, x) => Math.abs(x.y - i.y) < Math.abs(b.y - i.y) ? x : b); if (Math.abs(l.y - i.y) > Math.max(9, passo * .62)) continue;
+      const q = c.cols.reduce((b, x) => Math.abs(x.cx - i.cx) < Math.abs(b.cx - i.cx) ? x : b); if (Math.abs(q.cx - i.cx) > vao * .75) continue;
+      const m = cel.get(l) || new Map(); cel.set(l, m); m.set(q, [...(m.get(q) || []), i]); usados.add(i);
+    }
+    for (const l of anc) for (const q of c.cols){
+      const its = (cel.get(l) && cel.get(l).get(q)) || [], s = its.map(i => i.s).join(" ").trim(), dia = c.tipo === "pessoa" ? l.dia : q.dia, quem = c.tipo === "pessoa" ? q.nome : l.n; if (!dia) continue;
+      const vazio = !s || /^[—–\-xX.\s]+$/.test(s), doMes = +dia.slice(5, 7) === mesDoc, qd = dataBR(dia).slice(0, 5);
+      if (quem){
+        if (vazio){ if (doMes) alertas.push(`${quem} está sem horário em ${qd}.`); continue; }
+        const h = escHoras(s), v = h.length ? turno(h) : escFolga(s) ? { folga:true } : null;
+        if (v) poe(quem, dia, v); else if (doMes) alertas.push(`Não entendi o horário de ${quem} em ${qd}: “${s}”.`);
+      } else {
+        if (vazio) continue; const v = turno(l.h); if (!v){ if (doMes) alertas.push(`Não entendi um dos horários da semana de ${qd}.`); continue; }
+        its.flatMap(i => i.s.replace(/\(.*?\)/g, "").split(/[,;/+&]|\s+e\s+/)).map(x => x.trim()).filter(x => x && !/^[—–-]+$/.test(x)).forEach(x => { const n = nome(x); if (n) poe(n, dia, v); else if (doMes) alertas.push(`Não entendi “${x}” em ${qd}.`); });
+      }
+    }
+  });
+  if (!mapa.size) throw new Error("Não achei nomes, dias e horários numa tabela desse PDF.");
+
+  /* avisos escritos fora das tabelas: férias, feriado, loja fechada, domingos de folga, compensação */
+  const base = [...mapa.values()], equipe = [...new Set(base.map(i => i.nome))], avisos = new Map(), ultimo = new Date(anoDoc, mesDoc, 0).getDate(), p2 = v => String(v).padStart(2, "0");
+  const datasDe = s => {
+    const t = strip(s).replace(/\d{1,2}(:\d{2}|h(\d{2})?)/g, " "), out = [], r = periodo(t); if (r && !/,/.test(t)){ for (let d = r[0]; d <= r[1]; d = addDias(d, 1)) out.push(d); return out; }
+    const n = [...t.matchAll(new RegExp(`(?<!\\d)(\\d{1,2})(?:\\s*/\\s*(\\d{1,2})|\\s*de\\s*(${ESC_MES}))?(?![\\dªº])`, "g"))]; let m = 0;
+    for (const x of n.reverse()){ m = +x[2] || mesDoNome(x[3] || "") || m; const d = m ? faz(x[1], m) : null; if (d) out.unshift(d); } return out;
+  };
+  for (const l of linhas) for (const seg of l.it.filter(i => !usados.has(i)).map(i => i.s).join(" | ").split(/[|•;·]|\.\s+(?=[A-ZÀ-Ú])/)){
+    const s = seg.trim().replace(/\.$/, ""), t = strip(s); if (!/\b(ferias|feriado|fechad[ao]|recesso|folga\w*|compensa\w*)\b/.test(t) || /\bnao\s+(inclui\w*|ha)\b/.test(t)) continue;
+    const pes = [...new Set([...equipe, ...conhecidos])].filter(n => new RegExp(`\\b${strip(n).replace(/[^a-z ]/g, ".")}\\b`).test(t)), fer = /\bferias\b/.test(t), ds = datasDe(s).filter(d => +d.slice(5, 7) === mesDoc);
+    if (fer && !pes.length){ const n = nome(s.split(/[:–-]|\bde\b|\bem\b/i)[0]); if (n) pes.push(n); }
+    if (fer && !pes.length) continue;
+    const dias = ds.length ? ds : fer ? Array.from({ length:ultimo }, (_, i) => isoData(anoDoc, mesDoc, i + 1)) : /\bdomingos?\b/.test(t) ? Array.from({ length:ultimo }, (_, i) => isoData(anoDoc, mesDoc, i + 1)).filter(d => diaSemana(d) === 6) : [];
+    if (dias.length) avisos.set(t, { texto:s, pessoas:pes, dias });
+  }
+  /* quem só aparece nos avisos (de férias, por exemplo) também entra nas folgas de todas */
+  const todas = [...new Set([...equipe, ...[...avisos.values()].flatMap(a => a.pessoas)])];
+  return { tipo:"escala", periodo:`${anoDoc}-${p2(mesDoc)}`, itens:base, alertas:[...new Set(alertas)],
+    avisos:[...avisos.values()].map(a => ({ texto:a.texto, dias:a.dias, itens:(a.pessoas.length ? a.pessoas : todas).flatMap(n => a.dias.filter(d => !mapa.has(n + "|" + d)).map(d => ({ nome:n, dia:d, folga:true }))) })).filter(a => a.itens.length) };
 }
 /* calendário de folgas: grade do mês com os nomes dentro de cada dia */
 function lerFolgas(itens){
@@ -2829,18 +2934,36 @@ function lerMeta(itens){
   return { periodo:per, loja, semanas:[...semanas.values()], pessoasMes };
 }
 async function previaPessoas(nomes){ try{ const ps = await rpc("pessoas_listar", { p_token:SESSAO.token }); const ex = new Set(ps.map(p => strip(p.nome))); return [...new Set(nomes)].filter(n => !ex.has(strip(n))); }catch(e){ return []; } }
-async function importaEscalaOuFolgas(f, tipo){
-  const r = (tipo === "escala" ? lerEscala : lerFolgas)(await itensDoPdf(f)), novos = await previaPessoas(r.itens.map(i => i.nome));
-  const porNome = {}; r.itens.forEach(i => { porNome[i.nome] = (porNome[i.nome] || 0) + 1; });
-  abrirModal(`<b style="font-size:18px">${tipo === "escala" ? "Importar escala" : "Importar folgas"} · ${esc(nomeMesAno(r.periodo))}</b><div id="ieMsg"></div>
-    <div class="list" style="padding:0">${Object.entries(porNome).sort().map(([n, q]) => `<div class="row" style="min-height:44px"><span class="grow t">${esc(n)}</span><span class="muted">${q} ${tipo === "escala" ? "dia" + (q > 1 ? "s" : "") + " de trabalho" : "folga" + (q > 1 ? "s" : "")}</span></div>`).join("")}</div>
-    ${novos.length ? `<div class="msg" style="font-size:13px">Nomes novos (vão ser criados na escala): ${novos.map(esc).join(", ")}.</div>` : ""}
-    <div class="muted" style="font-size:12.5px">${tipo === "escala" ? "Dias já cadastrados para essas pessoas são atualizados com os horários do arquivo." : "Os dias marcados viram folga, mesmo que já houvesse horário."}</div>
-    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ieOk">Importar ${r.itens.length}</button></div>`);
+/* lê o PDF e descobre se é a escala de horários ou o calendário de folgas, mesmo que venha no cartão trocado */
+async function leEscalaOuFolgas(f, tipo){
+  const itens = await itensDoPdf(f); let conhecidos = []; try{ conhecidos = (await rpc("pessoas_listar", { p_token:SESSAO.token })).map(p => p.nome); }catch(e){}
+  const le = { escala:() => lerEscala(itens, conhecidos, f.name), folgas:() => ({ tipo:"folgas", avisos:[], alertas:[], ...lerFolgas(itens) }) };
+  try{ return { conhecidos, ...le[tipo]() }; }catch(e){ try{ return { conhecidos, ...le[tipo === "escala" ? "folgas" : "escala"]() }; }catch(e2){ throw e; } }
+}
+async function importaEscalaOuFolgas(f, pedido){
+  const r = await leEscalaOuFolgas(f, pedido), tipo = r.tipo, esc1 = tipo === "escala", ex = new Set(r.conhecidos.map(strip));
+  const escolhidos = () => { const m = new Map(r.itens.map(i => [i.nome + "|" + i.dia, i])); r.avisos.forEach((a, k) => { const c = $("ieAv" + k); if (!c || c.checked) a.itens.forEach(i => { if (!m.has(i.nome + "|" + i.dia)) m.set(i.nome + "|" + i.dia, i); }); }); return [...m.values()]; };
+  const s1 = (n, a, b) => `${n} ${n === 1 ? a : b}`;
+  abrirModal(`<b style="font-size:18px">${esc1 ? "Importar escala" : "Importar folgas"} · ${esc(nomeMesAno(r.periodo))}</b><div id="ieMsg"></div>
+    ${r.alertas.length ? `<div class="msg err" style="font-size:13px"><b>Confira antes de importar:</b><br>${r.alertas.slice(0, 8).map(esc).join("<br>")}${r.alertas.length > 8 ? `<br>e mais ${r.alertas.length - 8}.` : ""}</div>` : ""}
+    <div class="list" style="padding:0" id="ieLista"></div>
+    ${r.avisos.length ? `<div><div class="h3">Avisos do arquivo que viram folga</div>${r.avisos.map((a, k) => `<label style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;font-size:14px;cursor:pointer"><input type="checkbox" id="ieAv${k}" checked style="width:20px;height:20px;flex-shrink:0;accent-color:var(--brand)"><span>${esc(a.texto)}</span></label>`).join("")}</div>` : ""}
+    <div id="ieNovos"></div>
+    <details><summary style="cursor:pointer;font-weight:600;font-size:14px;padding:6px 0">Conferir dia a dia</summary><div id="ieDias" style="font-size:13px;max-height:40vh;overflow:auto"></div></details>
+    <div class="muted" style="font-size:12.5px">${esc1 ? "Dias já cadastrados para essas pessoas são trocados pelos do arquivo." : "Os dias marcados viram folga, mesmo que já houvesse horário."}</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ieOk"></button></div>`);
+  const pinta = () => {
+    const l = escolhidos(), q = {}, dias = {}; l.forEach(i => { const p = q[i.nome] = q[i.nome] || { t:0, f:0 }; i.folga ? p.f++ : p.t++; (dias[i.dia] = dias[i.dia] || []).push(i); });
+    $("ieLista").innerHTML = Object.entries(q).sort((a, b) => a[0].localeCompare(b[0])).map(([n, p]) => `<div class="row" style="min-height:44px"><span class="grow t">${esc(n)}</span><span class="muted" style="font-size:13.5px;text-align:right">${[p.t ? s1(p.t, "dia de trabalho", "dias de trabalho") : "", p.f ? s1(p.f, "folga", "folgas") : ""].filter(Boolean).join(" · ")}</span></div>`).join("");
+    const novos = Object.keys(q).filter(n => r.conhecidos.length && !ex.has(strip(n))); $("ieNovos").innerHTML = novos.length ? `<div class="msg" style="font-size:13px">Nomes novos (vão ser criados na escala): ${novos.map(esc).join(", ")}.</div>` : "";
+    $("ieDias").innerHTML = Object.keys(dias).sort().map(d => `<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>${esc(diaCurto(d))}</b>${dias[d].sort((a, b) => a.nome.localeCompare(b.nome)).map(i => `<div style="display:flex;gap:10px"><span style="flex:1">${esc(i.nome)}</span><span class="muted">${i.folga ? "Folga" : horarioTxt(i)}</span></div>`).join("")}</div>`).join("");
+    $("ieOk").textContent = `Importar ${l.length}`;
+  };
+  pinta(); r.avisos.forEach((a, k) => { $("ieAv" + k).onchange = pinta; });
   $("ieOk").onclick = async () => {
-    $("ieOk").disabled = true;
-    try{ const x = await rpc("admin_importar_escala", { p_token:SESSAO.token, p_itens:r.itens }); fecharModal(); toast(tipo === "escala" ? `Escala importada: ${x.trabalho} dias de trabalho.` : `Folgas importadas: ${x.folgas}.`);
-      logImport(tipo === "escala" ? "Escala" : "Folgas", f.name, `${nomeMesAno(r.periodo)} · ${r.itens.length} registros`); renderImportar(); carregaTurno(); }
+    const l = escolhidos(); $("ieOk").disabled = true;
+    try{ const x = await rpc("admin_importar_escala", { p_token:SESSAO.token, p_itens:l }); fecharModal(); toast(esc1 ? `Escala importada: ${s1(x.trabalho, "dia de trabalho", "dias de trabalho")} e ${s1(x.folgas, "folga", "folgas")}.` : `Folgas importadas: ${x.folgas}.`);
+      logImport(esc1 ? "Escala" : "Folgas", f.name, `${nomeMesAno(r.periodo)} · ${l.length} registros`); renderImportar(); carregaTurno(); }
     catch(e){ $("ieOk").disabled = false; $("ieMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
   };
 }
@@ -2946,7 +3069,7 @@ const IMPORTS = [
   { k:"vendas", icon:"chart", t:"Vendas do Softcom", s:"PDF “Gerente Vendas - Vendedor”, do dia 01 até hoje. Importe no fim de cada dia.", ac:".pdf,application/pdf", fn:f => disparaArquivo("arqVendas", f) },
   { k:"produtos", icon:"tag", t:"Lista de produtos", s:"Relatório “Exibir Estoque” do Softcom em Excel, CSV ou .md.", ac:".xlsx,.xls,.csv,.txt,.md", fn:f => { ir("produtos"); disparaArquivo("arqLista", f); } },
   { k:"tabloide", icon:"tag", t:"Tabloide de promoção", s:"PDF das etiquetas De/Por. O app pergunta o nome e as datas.", ac:".pdf,application/pdf", fn:importaTabloide },
-  { k:"escala", icon:"calendar", t:"Escala do mês", s:"PDF da escala de horários (segunda a sexta).", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "escala") },
+  { k:"escala", icon:"calendar", t:"Escala do mês", s:"PDF da escala de horários. O app entende nomes, dias, folgas e férias mesmo se o modelo mudar.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "escala") },
   { k:"folgas", icon:"sun", t:"Calendário de folgas", s:"PDF do calendário de folgas do mês.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "folgas") },
   { k:"meta", icon:"chart", t:"Meta do mês", s:"PDF da meta: loja, semanas e cada vendedora.", ac:".pdf,application/pdf", fn:importaMeta },
   { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"PDF “Clientes Listagem” (nome, CPF, endereço e telefone). Os aniversários vêm no cartão abaixo.", ac:".pdf,application/pdf", fn:importaClientes },
