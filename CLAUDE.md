@@ -83,6 +83,7 @@ Contexto para o Claude trabalhar neste projeto. Leia antes de qualquer alteraç�
    - O filtro é no banco: `conf_minha` não devolve recontagem nem diferença; `_conf_json` só devolve o físico depois do sistema preenchido. Não mandar esses dados "para a tela esconder".
    - `_conf_gerar` monta as listas no primeiro acesso (sem cron), a partir de `config.conf_inicio` (28/12/2026). Conta quem está ativa e não é `_ve_tudo`; de folga até sábado fica de fora. Ordem: menos contados, já deram diferença, promoção, mais caros. Não contado no prazo = `encerrado = 'prazo'` e volta para a fila.
    - Diferença gera recontagem para outra pessoa (sem avisar que é). `conf_liberar` refaz a contagem e guarda os números antigos em `conf_liberacoes`.
+   - Editar contagem (SQL `014_corrigir_conferencia.sql`, pedido em 28/12/2026): só administradoras corrigem físico e sistema, depois do sistema preenchido (`admin_conf_corrigir`). Os números antigos ficam em `conf_correcoes`. Passou a bater = recontagem não feita é cancelada; passou a dar diferença = `_conf_recontar` pede uma.
    - Avisos no Início (`avisoConf`) pelo horário da `escala`; só com o app aberto. Dia sem horário (sábados) = aviso o dia todo. Cada mês precisa da escala importada.
    - Cuidado com ids repetidos no `index.html`: tela escondida com o mesmo id de um modal quebra o modal (aconteceu com `esLista`).
 

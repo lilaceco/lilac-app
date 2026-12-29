@@ -806,7 +806,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 6 · v1";
+const VERSAO = "Fase 6 · v2";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -910,7 +910,7 @@ const ERROS = {
   MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado.",
   HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída.",
   ITEM_NAO_ENCONTRADO:"Esse produto não está mais na lista. Atualize a tela.", JA_CONTADO:"Esse produto já foi contado.", PRAZO_VENCIDO:"O prazo dessa contagem acabou.",
-  CONTAGEM_PENDENTE:"Esse produto ainda não foi contado.", SISTEMA_PREENCHIDO:"Alguém já preencheu o sistema desse produto.", JA_RECONTADO:"Outra pessoa já recontou esse produto.",
+  CONTAGEM_PENDENTE:"Esse produto ainda não foi contado.", FALTA_SISTEMA:"Preencha primeiro o número do sistema.", SISTEMA_PREENCHIDO:"Alguém já preencheu o sistema desse produto.", JA_RECONTADO:"Outra pessoa já recontou esse produto.",
   PRODUTO_EM_LISTA:"Esse produto já está numa lista aberta.", PESSOA_INDISPONIVEL:"Essa pessoa não pode receber contagem.", PRAZO_INVALIDO:"Confira o prazo: de hoje até 60 dias.", LISTA_GRANDE:"Escolha no máximo 200 produtos por vez.",
   PONTO_DESLIGADO:"O ponto não está ligado para você.", APARELHO_INVALIDO:"Não consegui cadastrar este celular. Tente de novo.", APARELHO_NAO_CADASTRADO:"Este celular não está cadastrado. Veja em Menu › Ponto.",
   LOCAL_INVALIDO:"Não consegui ler sua localização. Tente de novo.", SINAL_FRACO:"O sinal do GPS está fraco. Chegue perto da porta e tente de novo.", DESAFIO_VENCIDO:"Demorou um pouco e a confirmação venceu. Tente de novo.",
@@ -3649,10 +3649,12 @@ function sheetItemConf(i, acabou){
     ${tem ? `<div class="stat"><div style="background:var(--soft)"><b>${i.fisico}</b><span>físico</span></div><div style="background:var(--soft)"><b>${i.sistema}</b><span>sistema</span></div><div style="background:var(--${d === 0 ? "ok" : d < 0 ? "err" : "gold"}-soft)"><b>${d > 0 ? "+" : ""}${d}</b><span>${difTxt(d)}</span></div></div>
       ${d && i.preco != null ? `<div class="muted" style="font-size:13px">Diferença pelo preço de venda: ${fmt(Math.abs(d) * i.preco)}</div>` : ""}`
       : `<div class="msg">${i.contado ? "Contado. Falta o número do sistema." : i.encerrado ? "Não foi contado no prazo. O produto voltou para a fila." : `Ainda não foi contado. Prazo: ${ateTxt(i.prazo)}.`}</div>`}
-    ${rc ? `<div class="msg">Recontagem com ${esc(primeiroNome(rc.colab))}: ${rc.sistema != null ? `físico ${rc.fisico}, sistema ${rc.sistema} (${difTxt(rc.fisico - rc.sistema).toLowerCase()})` : rc.contado ? "contada, falta o sistema" : rc.encerrado ? "não foi feita" : "aguardando"}</div>` : ""}
+    ${rc ? `<div class="msg">Recontagem com ${esc(primeiroNome(rc.colab))}: ${rc.sistema != null ? `físico ${rc.fisico}, sistema ${rc.sistema} (${difTxt(rc.fisico - rc.sistema).toLowerCase()})` : rc.contado ? "contada, falta o sistema" : rc.encerrado === "retirado" ? "cancelada" : rc.encerrado ? "não foi feita" : "aguardando"}</div>` : ""}
     ${tem && d ? `<label class="f">Motivo da diferença<select class="inp" id="siMot"><option value="">Ainda não sei</option>${CF_MOT.map(([k, n]) => `<option value="${k}" ${i.motivo === k ? "selected" : ""}>${n}</option>`).join("")}</select></label>
       <label class="f">Observação<input class="inp" id="siObs" maxlength="300" value="${esc(i.obs || "")}" autocomplete="off"></label>` : ""}
     ${i.liberacoes ? `<div class="muted" style="font-size:12.5px">Contagem liberada de novo ${i.liberacoes} vez${i.liberacoes > 1 ? "es" : ""}.</div>` : ""}
+    ${i.correcao ? `<div class="muted" style="font-size:12.5px">Corrigido por ${esc(primeiroNome(i.correcao.por))}, ${quandoTxt(i.correcao.em)}. Antes: físico ${i.correcao.fisico}, sistema ${i.correcao.sistema}.</div>` : ""}
+    ${tem && SESSAO.admin ? `<button class="btn btn-sec" type="button" id="siEdita">${ic("edit", 18)}Editar contagem</button>` : ""}
     <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" id="siFecha">Fechar</button>${tem && d ? '<button class="btn btn-pri" style="flex:1" id="siSalva">Salvar</button>' : prox ? '<button class="btn btn-pri" style="flex:1" id="siProx">Próximo</button>' : ""}</div>
     ${i.contado && !(rc && rc.contado) ? '<button class="link" type="button" id="siLib" style="padding:8px">Lançaram errado: liberar nova contagem</button>' : ""}
     ${!i.contado && !i.encerrado && SESSAO.admin ? '<button class="link" type="button" id="siTira" style="padding:8px;color:var(--err)">Tirar da lista</button>' : ""}`);
@@ -3662,12 +3664,36 @@ function sheetItemConf(i, acabou){
   if ($("siSalva")) $("siSalva").onclick = async () => {
     try{ await rpc("conf_motivo", { p_token:SESSAO.token, p_id:i.id, p_motivo:$("siMot").value || null, p_obs:$("siObs").value }); if (prox) sheetSistema(prox); else fecharModal(); toast("Salvo."); carregaConferencia(); }catch(e){ erro(e); }
   };
+  if ($("siEdita")) $("siEdita").onclick = () => sheetEditaConf(i, acabou);
   if ($("siLib")) $("siLib").onclick = () => {
     abrirModal(`<b style="font-size:18px">Liberar nova contagem?</b><p class="muted" style="margin:0">${esc(primeiroNome(i.colab))} vai contar “${esc(nomeBonito(i.descricao))}” de novo. Os números atuais ficam guardados no registro.</p><div id="siMsg"></div>
       <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="lbOk">Liberar</button></div>`);
     $("lbOk").onclick = async () => { $("lbOk").disabled = true; try{ await rpc("conf_liberar", { p_token:SESSAO.token, p_id:i.id }); fecharModal(); toast("Nova contagem liberada."); carregaConferencia(); }catch(e){ $("lbOk").disabled = false; erro(e); } };
   };
   if ($("siTira")) $("siTira").onclick = async () => { try{ await rpc("admin_conf_retirar", { p_token:SESSAO.token, p_id:i.id }); fecharModal(); toast("Produto tirado da lista."); carregaConferencia(); }catch(e){ erro(e); } };
+}
+/* só administradoras: corrige número lançado errado; o banco guarda os antigos e acerta a recontagem */
+function sheetEditaConf(i, acabou){
+  abrirModal(`<b style="font-size:18px">Editar contagem</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(nomeBonito(i.descricao))}</div>
+    <div style="display:flex;gap:10px"><label class="f" style="flex:1;min-width:0">Físico<input class="inp cf-num" id="edF" type="text" inputmode="numeric" maxlength="5" autocomplete="off" value="${i.fisico}"></label>
+      <label class="f" style="flex:1;min-width:0">Sistema<input class="inp cf-num" id="edS" type="text" inputmode="numeric" maxlength="6" autocomplete="off" value="${i.sistema}"></label></div>
+    <div id="edRes" aria-live="polite"></div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" id="edVolta">Cancelar</button><button class="btn btn-pri" style="flex:1" id="edOk">Salvar</button></div>`);
+  const le = () => { const f = $("edF").value.trim(), s = $("edS").value.trim(); return /^\d{1,5}$/.test(f) && /^-?\d{1,5}$/.test(s) ? [+f, +s] : null; };
+  const mostra = () => {
+    const v = le(), d = v && v[0] - v[1];
+    $("edRes").innerHTML = !v ? '<div class="msg err">Digite os dois números.</div>' : `<div class="msg ${d ? "" : "ok"}">Vai ficar: ${difTxt(d).toLowerCase()}</div>`;
+  };
+  $("edF").oninput = $("edS").oninput = mostra; mostra();
+  $("edVolta").onclick = () => sheetItemConf(i, acabou);
+  const salva = async () => {
+    const v = le(); if (!v){ mostra(); return; }
+    if (v[0] === i.fisico && v[1] === i.sistema){ $("edRes").innerHTML = '<div class="msg err">Os números não mudaram.</div>'; return; }
+    $("edOk").disabled = true;
+    try{ const r = await rpc("admin_conf_corrigir", { p_token:SESSAO.token, p_id:i.id, p_fisico:v[0], p_sistema:v[1] }); sheetItemConf(r, acabou); toast("Contagem corrigida."); carregaConferencia(); }
+    catch(e){ $("edOk").disabled = false; $("edRes").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  $("edOk").onclick = salva; $("edF").onkeydown = $("edS").onkeydown = e => { if (e.key === "Enter") salva(); };
 }
 /* números da semana: a recontagem não soma no total, ela confirma a primeira contagem */
 function resumoConf(itens){
@@ -3769,7 +3795,7 @@ async function pdfConferencia(G){
     for (const i of l){
       const d = i.sistema != null ? i.fisico - i.sistema : null;
       const nota = [i.origem === "recontagem" ? "Recontagem" : i.origem === "escolhida" ? "Lista escolhida" : "", !i.contado ? (i.encerrado ? "Não contado no prazo" : "Ainda não contado") : i.sistema == null ? "Falta o sistema" : "", i.motivo ? CF_NMOT[i.motivo] : "", i.obs || "",
-        i.sistema_em && diaDe(i.sistema_em) !== diaDe(i.contado_em) ? `Sistema preenchido em ${dataBR(diaDe(i.sistema_em)).slice(0, 5)}` : "", i.liberacoes ? "Contagem refeita" : ""].filter(Boolean).join(" · ");
+        i.sistema_em && diaDe(i.sistema_em) !== diaDe(i.contado_em) ? `Sistema preenchido em ${dataBR(diaDe(i.sistema_em)).slice(0, 5)}` : "", i.liberacoes ? "Contagem refeita" : "", i.correcao ? "Números corrigidos" : ""].filter(Boolean).join(" · ");
       if (y + (nota ? 4 : 0) > 280){ doc.addPage(); y = topo(); cab(); }
       doc.setFontSize(9); doc.text(corta(i.codigo, 14), M, y); doc.text(corta(nomeBonito(i.descricao), 72), M + 15, y);
       if (i.contado_em){ doc.setFontSize(8); doc.text(`${dataBR(diaDe(i.contado_em)).slice(0, 5)} ${horaDe(i.contado_em)}`, 104, y); doc.setFontSize(9); }
