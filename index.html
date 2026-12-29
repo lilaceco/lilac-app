@@ -579,6 +579,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
           <button class="icon-btn" type="button" id="anProx" aria-label="Próximo mês" style="transform:scaleX(-1)"><span data-icon="back"></span></button>
         </div>
         <div id="anCfg"></div>
+        <div id="anRet" class="hidden"></div>
         <div id="anLista"></div>
       </div>
     </div>
@@ -806,7 +807,7 @@ textarea.inp{height:auto;min-height:84px;padding:12px 16px;resize:vertical;font:
    ========================================================= */
 const SUPA_URL = "https://jvblgajairmfnkcoeidp.supabase.co";     // projeto lilac-app (organização Lilac&Co)
 const SUPA_KEY = "sb_publishable_gLkAu28X1rYfsqwE52Yttw_lJ9dTIiI";  // chave pública (pode ficar no site)
-const VERSAO = "Fase 6 · v2";
+const VERSAO = "Fase 6 · v3";
 const LS_SESSAO = "lilac_sessao_v1";
 const LS_TEMA = "lilac_tema";
 const DEMO = !SUPA_URL || !SUPA_KEY;
@@ -905,7 +906,9 @@ const ERROS = {
   WHATSAPP_EXISTE:"Já existe uma cliente com esse WhatsApp.", ANIVERSARIO_INVALIDO:"Confira o dia e o mês do aniversário.",
   CLIENTE_NAO_ENCONTRADA:"Cliente não encontrada.", ENCOMENDA_NAO_ENCONTRADA:"Encomenda não encontrada.",
   PRODUTO_INVALIDO:"Digite o produto da encomenda.", STATUS_INVALIDO:"Situação inválida.", PAGAMENTO_INVALIDO:"Forma de pagamento inválida.",
-  PERIODO_INVALIDO:"Mês inválido.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos.",
+  PERIODO_INVALIDO:"Mês inválido.",
+  CLIENTE_FORA_DO_MES:"Essa cliente não faz aniversário nesse mês.", ACAO_INVALIDA:"Não consegui registrar. Atualize a tela.", NAO_QUER_CONTATO:"Essa cliente pediu para não receber mensagens.", CUPOM_USADO:"Essa cliente já usou o cupom.",
+  LIMITE_CHAMADAS:"Essa cliente já foi chamada 2 vezes.", CUPOM_VENCIDO:"O cupom já venceu. Mude o prazo antes de chamar.", PRAZO_CUPOM_INVALIDO:"Confira a data do cupom.", RELATORIO_ANTIGO:"Já existe um relatório mais novo desse mês no app.", DATA_INVALIDA:"Não dá para fechar o caixa de um dia que ainda não chegou.", VALOR_INVALIDO:"Os valores não podem ser negativos.",
   QTD_INVALIDA:"Confira a quantidade.", VALIDADE_INVALIDA:"Confira a validade (mês/ano, ex.: 03/2027).", VALIDADE_NAO_ENCONTRADA:"Lançamento não encontrado.",
   MOTIVO_INVALIDO:"Escolha o motivo da baixa.", TEM_BAIXAS:"Esse lançamento já teve baixa e não pode ser apagado.",
   HORARIO_INVALIDO:"Confira os horários: entrada antes do intervalo, intervalo antes da saída.",
@@ -1370,7 +1373,7 @@ function renderBaseInfo(){
 $("btnAtualizaBase").onclick = () => sincronizaBase(true);
 async function apagaDadosLocais(){
   BASE = { baseAt:null, itens:[] }; indexa(); PROD = null;
-  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; PAINEL = null; CAIXA = null; TURNO = null; AN_CFG = null; AN_LISTA = []; AN_PER = null; CL_ABA = "todas"; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
+  CLIENTES = []; CLIENTE = null; ENC = []; VAL = []; PAINEL = null; CAIXA = null; TURNO = null; AN_CFG = null; AN_LISTA = []; AN_PER = null; AN_RET = null; AN_FIL = "todas"; CL_ABA = "todas"; SACOLA = sacolaNova(); try{ localStorage.removeItem(LS_SACOLA); }catch(e){}
   atualizaBadgeSacola();
   await idbLimpa();
 }
@@ -2648,6 +2651,7 @@ async function carregaAniv(){
   if (!AN_PER) AN_PER = periodoAtual();
   $("anMes").textContent = nomeMesAno(AN_PER);
   $("anLista").innerHTML = '<div class="msg">Carregando…</div>';
+  $("anRet").classList.add("hidden");
   try{
     AN_CFG = await rpc("aniv_config", { p_token:SESSAO.token, p_periodo:AN_PER });
     if (!AN_CFG.pode_ver){ $("anCfg").innerHTML = ""; $("anLista").innerHTML = `<div class="msg">A lista de ${esc(nomeMesAno(AN_PER).toLowerCase())} fica com a responsável do mês, a gerente e as administradoras.</div>`; return; }
@@ -2658,7 +2662,8 @@ async function carregaAniv(){
       <div style="font-size:14px">${AN_CFG.mimo ? "🎁 " + esc(AN_CFG.mimo) : '<span class="muted">Nenhum mimo ou desconto definido para este mês.</span>'}</div></div>`;
     if ($("anEditar")) $("anEditar").onclick = () => editarAnivMes(AN_PER, () => carregaAniv());
     AN_LISTA = await rpc("aniv_listar", { p_token:SESSAO.token, p_periodo:AN_PER });
-    renderAniv();
+    await carregaRetorno().catch(e => { AN_RET = null; toast(msgErro(e)); });
+    pintaAniv();
   }catch(e){ $("anLista").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
 }
 function renderAniv(){
@@ -2686,9 +2691,94 @@ $("anLista").addEventListener("click", async e => {
   if (wa) abreWhats(c.whatsapp, textoAniv(c));
   const marcar = wa ? true : !c.contatada_em;
   if (wa && c.contatada_em) return;
-  try{ await rpc("aniv_marcar", { p_token:SESSAO.token, p_periodo:AN_PER, p_cliente_id:id, p_contatada:marcar }); c.contatada_em = marcar ? new Date().toISOString() : null; c.contatada_por = marcar ? SESSAO.nome : null; renderAniv(); carregaResumo(); }
+  try{ await rpc("aniv_marcar", { p_token:SESSAO.token, p_periodo:AN_PER, p_cliente_id:id, p_contatada:marcar }); c.contatada_em = marcar ? new Date().toISOString() : null; c.contatada_por = marcar ? SESSAO.nome : null; const t = AN_RET && AN_RET.itens.find(x => x.id === id); if (t) Object.assign(t, { contatada_em:c.contatada_em, contatada_por:c.contatada_por }); renderAniv(); carregaResumo(); }
   catch(err){ toast(msgErro(err)); }
 });
+/* ---------- só administradoras: chamar de novo quem não veio (o banco recusa a gerente e a responsável) ---------- */
+let AN_RET = null, AN_FIL = "todas";
+const MESVEZ = n => n === 1 ? "1 vez" : `${n} vezes`;
+/* em que grupo a aniversariante está: veio, naoquer, sem (telefone), futura (ainda não fez) ou chamar */
+function sitAniv(c, per, hoje){
+  if (c.comprou || c.usou_em) return "veio";
+  if (c.nao_quer) return "naoquer";
+  if (!c.whatsapp) return "sem";
+  return `${per}-${String(c.dia).padStart(2, "0")}` >= hoje ? "futura" : "chamar";
+}
+const cupomVencido = () => !!(AN_RET && AN_RET.cupom_ate && AN_RET.cupom_ate < AN_RET.hoje);
+function textoChamar(c){
+  const mimo = AN_CFG && (AN_CFG.mimo || "").trim().replace(/^(\d+([.,]\d+)?) ?%$/, "$1% de desconto"), ate = AN_RET.cupom_ate;
+  return `Oi, ${primeiroNome(c.nome)}! 💜 Aqui é da Lilac&Co.\nSeu ${mimo ? "presente" : "cupom"} de aniversário ainda está esperando por você${mimo ? `: ${mimo}` : ""}.${ate ? `\nVale até ${dataBR(ate).slice(0, 5)}.` : ""}\nQuer passar na loja para usar?`;
+}
+async function carregaRetorno(){
+  if (!SESSAO.admin){ AN_RET = null; return; }
+  const per = AN_PER, r = await rpc("admin_aniv_retorno", { p_token:SESSAO.token, p_periodo:per });
+  if (per === AN_PER) AN_RET = r;
+}
+function pintaAniv(){
+  const box = $("anRet");
+  box.classList.toggle("hidden", !AN_RET || !AN_RET.itens.length);
+  if (!AN_RET || !AN_RET.itens.length) return renderAniv();
+  const g = { veio:[], chamar:[], sem:[], futura:[], naoquer:[] };
+  AN_RET.itens.forEach(c => g[sitAniv(c, AN_PER, AN_RET.hoje)].push(c));
+  if (AN_FIL !== "todas" && !["chamar", "veio", "sem"].includes(AN_FIL) && !g[AN_FIL].length) AN_FIL = "chamar";
+  const abas = [["todas", "Lista do mês"], ["chamar", `Chamar de novo (${g.chamar.length})`], ["veio", `Já vieram (${g.veio.length})`], ["sem", `Sem telefone (${g.sem.length})`]];
+  if (g.futura.length) abas.push(["futura", `Ainda vão fazer (${g.futura.length})`]);
+  if (g.naoquer.length) abas.push(["naoquer", `Não quer contato (${g.naoquer.length})`]);
+  box.innerHTML = `<div class="chips" role="group" aria-label="Filtrar aniversariantes">${abas.map(([k, t]) => `<button type="button" data-fil="${k}" class="${k === AN_FIL ? "on" : ""}" aria-pressed="${k === AN_FIL}">${t}</button>`).join("")}</div>`;
+  if (AN_FIL === "todas") return renderAniv();
+  const l = g[AN_FIL].slice().sort((a, b) => AN_FIL === "chamar" ? a.chamadas - b.chamadas || a.dia - b.dia : a.dia - b.dia);
+  const mesAbr = new Date(AN_PER + "-15T12:00:00").toLocaleDateString("pt-BR", { month:"short" }).replace(".", "").toUpperCase();
+  const linha = c => `<div class="row"><span class="an-dia">${c.dia}<small>${mesAbr}</small></span>
+      <button class="grow" type="button" data-ret="${c.id}" style="border:0;background:none;text-align:left;cursor:pointer;color:var(--ink);padding:0">
+        <span class="t" style="display:block">${esc(c.nome)}</span>
+        <span class="s">${c.usou_em ? "Usou o cupom" : c.comprou ? "Comprou no mês · cupom não confirmado" : c.chamadas ? `Chamada de novo ${MESVEZ(c.chamadas)}, a última em ${dataCurta(c.ultima_em).slice(0, 5)}` : c.contatada_em ? `1ª mensagem em ${dataCurta(c.contatada_em).slice(0, 5)}` : "Ainda não recebeu mensagem"}</span></button>
+      ${AN_FIL === "chamar" && c.chamadas < 2 ? `<button class="btn btn-pri btn-sm" type="button" data-ret="${c.id}" aria-label="Chamar ${esc(c.nome)}">Chamar</button>` : ic("chev", 18)}</div>`;
+  const vazio = { chamar:"Ninguém para chamar de novo.", veio:"Ninguém veio ainda.", sem:"Todas têm WhatsApp.", futura:"", naoquer:"" }[AN_FIL];
+  $("anLista").innerHTML = `<div style="display:flex;flex-direction:column;gap:12px">
+    ${AN_FIL === "chamar" ? `<div class="g card" style="display:flex;align-items:center;gap:10px"><span style="flex:1"><span class="muted" style="font-size:12.5px;display:block">Cupom vale até</span><b>${AN_RET.cupom_ate ? dataBR(AN_RET.cupom_ate) : "Sem prazo definido"}</b></span><button class="link" type="button" id="anPrazo" style="padding:4px">Mudar</button></div>
+      ${cupomVencido() ? '<div class="msg err">O cupom já venceu. Mude o prazo antes de chamar.</div>' : ""}` : ""}
+    ${AN_FIL === "chamar" || AN_FIL === "veio" ? `<div class="muted" style="font-size:13px">${AN_RET.compras_ate ? `Compras conferidas até ${dataBR(AN_RET.compras_ate).slice(0, 5)}. ` : "O relatório de compras deste mês ainda não foi importado. "}Atualize em Menu › Importar arquivos › Compras por cliente.${AN_FIL === "veio" ? " Venda lançada como CONSUMIDOR não aparece aqui." : ""}</div>` : AN_FIL === "sem" ? '<div class="muted" style="font-size:13px">Toque na cliente para abrir a ficha e pôr o WhatsApp.</div>' : ""}
+    ${l.length ? `<div class="g list">${l.map(linha).join("")}</div>` : `<div class="msg ok">${vazio}</div>`}</div>`;
+}
+$("anRet").addEventListener("click", e => { const b = e.target.closest("[data-fil]"); if (b){ AN_FIL = b.dataset.fil; pintaAniv(); } });
+$("anLista").addEventListener("click", e => {
+  if (e.target.closest("#anPrazo")) return sheetPrazoCupom();
+  const b = e.target.closest("[data-ret]"); if (!b) return;
+  const c = AN_RET.itens.find(x => x.id === +b.dataset.ret); if (c) AN_FIL === "sem" ? abreCliente(c.id) : sheetRetorno(c);
+});
+async function atualizaRetorno(){ await carregaRetorno(); if (CL_ABA === "aniv") pintaAniv(); }
+function sheetPrazoCupom(){
+  abrirModal(`<b style="font-size:18px">Até quando vale o cupom?</b><div class="muted" style="font-size:14px;margin-top:-6px">Aniversariantes de ${esc(nomeMesAno(AN_PER).toLowerCase())}. A data entra na mensagem.</div><div id="pcMsg"></div>
+    <label class="f">Vale até<input class="inp" id="pcData" type="date" min="${AN_PER}-01" value="${AN_RET.cupom_ate || ""}"></label>
+    <div class="muted" style="font-size:12.5px">Vazio = mensagem sem prazo.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="pcOk">Salvar</button></div>`);
+  $("pcOk").onclick = async () => {
+    $("pcOk").disabled = true;
+    try{ await rpc("admin_aniv_prazo", { p_token:SESSAO.token, p_periodo:AN_PER, p_ate:$("pcData").value || null }); await atualizaRetorno(); fecharModal(); toast("Prazo salvo."); }
+    catch(e){ $("pcOk").disabled = false; $("pcMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
+function sheetRetorno(c){
+  const per = AN_PER, sit = sitAniv(c, per, AN_RET.hoje), pode = sit === "chamar" && c.chamadas < 2 && !cupomVencido();
+  const hist = [c.contatada_em ? `1ª mensagem em ${dataCurta(c.contatada_em).slice(0, 5)}${c.contatada_por ? ", por " + esc(primeiroNome(c.contatada_por)) : ""}` : "", c.chamadas ? `Chamada de novo ${MESVEZ(c.chamadas)}${c.ultima_em ? `, a última em ${dataCurta(c.ultima_em).slice(0, 5)}, por ${esc(primeiroNome(c.ultima_por))}` : ""}` : "",
+    c.comprou ? "Comprou no mês" : "", c.usou_em ? `Cupom usado, marcado em ${dataCurta(c.usou_em).slice(0, 5)} por ${esc(primeiroNome(c.usou_por))}` : ""].filter(Boolean);
+  abrirModal(`<b style="font-size:18px">${esc(c.nome)}</b><div class="muted" style="font-size:14px;margin-top:-6px">Aniversário ${String(c.dia).padStart(2, "0")}/${per.slice(5)}${c.whatsapp ? " · " + esc(fmtWhats(c.whatsapp)) : ""}</div><div id="rtMsg"></div>
+    ${pode ? `<label class="f">Mensagem<textarea class="inp" id="rtTxt" style="min-height:130px">${esc(textoChamar(c))}</textarea></label><button class="btn btn-pri" type="button" id="rtWa">${ic("whats", 20)}Abrir WhatsApp</button>`
+      : sit === "chamar" ? `<div class="msg ${c.chamadas < 2 ? "err" : ""}">${c.chamadas < 2 ? "O cupom já venceu. Mude o prazo antes de chamar." : "Já foi chamada 2 vezes. Melhor não insistir."}</div>` : sit === "naoquer" ? '<div class="msg">Pediu para não receber mensagens de aniversário.</div>' : ""}
+    ${hist.length ? `<div class="muted" style="font-size:13px">${hist.join("<br>")}</div>` : ""}
+    <div style="display:flex;gap:10px">${c.usou_em ? '<button class="btn btn-sec" style="flex:1" type="button" data-ac="nao_usou">Desmarcar cupom</button>' : '<button class="btn btn-sec" style="flex:1" type="button" data-ac="usou">Usou o cupom</button>'}<button class="btn btn-sec" style="flex:1" type="button" id="rtFicha">Abrir ficha</button></div>
+    ${c.nao_quer ? '<button class="link" type="button" data-ac="quer" style="padding:8px">Pode receber mensagens de novo</button>' : '<button class="link" type="button" data-ac="nao_quer" style="padding:8px;color:var(--err)">Não quer contato</button>'}
+    ${c.chamadas ? '<button class="link" type="button" data-ac="desfazer" style="padding:8px">Não enviei: tirar uma chamada</button>' : ""}`);
+  const faz = async (acao, ok) => {
+    $("modalBox").querySelectorAll("button").forEach(b => b.disabled = true);
+    try{ await rpc("admin_aniv_acao", { p_token:SESSAO.token, p_periodo:per, p_cliente_id:c.id, p_acao:acao }); await atualizaRetorno(); fecharModal(); toast(ok); }
+    catch(e){ $("modalBox").querySelectorAll("button").forEach(b => b.disabled = false); $("rtMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+  const TX = { usou:"Cupom marcado como usado.", nao_usou:"Cupom desmarcado.", nao_quer:"Ela não entra mais na lista de chamar.", quer:"Ela pode ser chamada de novo.", desfazer:"Chamada retirada." };
+  $("modalBox").querySelectorAll("[data-ac]").forEach(b => b.onclick = () => faz(b.dataset.ac, TX[b.dataset.ac]));
+  $("rtFicha").onclick = () => { fecharModal(); abreCliente(c.id); };
+  if ($("rtWa")) $("rtWa").onclick = () => { abreWhats(c.whatsapp, $("rtTxt").value.trim() || textoChamar(c)); faz("chamar", "Chamada registrada."); };
+}
 async function editarAnivMes(per, depois){
   let cfg; try{ cfg = await rpc("aniv_config", { p_token:SESSAO.token, p_periodo:per }); }catch(e){ return toast(msgErro(e)); }
   if (!cfg.pode_editar) return toast("Só administradoras e a gerente definem a responsável.");
@@ -3090,6 +3180,36 @@ async function importaAniversarios(f){
     }catch(e){ $("iaOk").disabled = false; $("iaOk").textContent = `Importar ${L.length}`; $("iaMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
   };
 }
+/* compras do mês por cliente: "Gerente Vendas - Clientes". Só guarda quem comprou, sem os valores */
+function lerCompras(itens){
+  if (!itens.some(i => /Gerente Vendas - Clientes/i.test(i.s))) throw new Error("Esse PDF não é o relatório “Gerente Vendas - Clientes” do Softcom.");
+  const perto = (a, f) => itens.filter(i => i.p === a.p && Math.abs(i.y - a.y) < 3 && f(i)).sort((x, y) => x.x - y.x);
+  const data = rot => { const a = itens.find(i => rot.test(i.s)); if (!a) return null; const m = (a.s + " " + perto(a, i => i.x > a.x).map(i => i.s).join(" ")).match(/(\d{2})\/(\d{2})\/(\d{4})/); return m ? `${m[3]}-${m[2]}-${m[1]}` : null; };
+  const ini = data(/^Data Inicial/i), fim = data(/^Data Final/i), emi = data(/^Emiss[ãa]o/i);
+  if (!ini || !fim) throw new Error("Não achei a data inicial e a data final do relatório.");
+  if (ini.slice(0, 7) !== fim.slice(0, 7)) throw new Error("O relatório precisa ser de um mês só. Tire de novo com Data Inicial e Data Final no mesmo mês.");
+  const out = itens.filter(i => i.x < 60 && /^\d+$/.test(i.s)).map(c => ({ cod:c.s, nome:perto(c, i => i.x >= 60 && i.x < 255).map(i => i.s).join(" ").replace(/\s+/g, " ").trim() })).filter(c => c.nome.length > 1);
+  if (!out.length) throw new Error("Não achei clientes nesse relatório.");
+  const t = itens.find(i => /^N[ºo°] Clientes/i.test(i.s)), tot = t ? ((t.s + " " + perto(t, i => i.x > t.x).map(i => i.s).join(" ")).match(/\d+/) || [null])[0] : null;
+  return { itens:out, total:tot ? +tot : null, periodo:ini.slice(0, 7), ini, ate:emi && emi >= ini && emi < fim ? emi : fim };
+}
+async function importaCompras(f){
+  const r = lerCompras(await itensDoPdf(f)), L = r.itens.filter(c => !/^consumidor$/i.test(c.nome));
+  abrirModal(`<b style="font-size:18px">Importar compras por cliente</b><div class="muted" style="font-size:14px;margin-top:-6px">${esc(f.name)}</div><div id="ccMsg"></div>
+    <div class="stat"><div style="background:var(--soft)"><b>${L.length}</b><span>clientes compraram</span></div><div style="background:var(--soft)"><b>${dataBR(r.ini).slice(0, 5)}</b><span>de</span></div><div style="background:var(--soft)"><b>${dataBR(r.ate).slice(0, 5)}</b><span>até</span></div></div>
+    <div class="msg ${r.total == null || r.total === r.itens.length ? "ok" : "err"}">${r.total == null ? "O relatório não informa o total." : r.total === r.itens.length ? `Confere com o total do relatório (${r.total}${r.itens.length > L.length ? ", contando CONSUMIDOR" : ""}).` : `O relatório diz ${r.total} clientes, mas li ${r.itens.length}. Confira antes de importar.`}</div>
+    ${r.ini.slice(8) !== "01" ? '<div class="msg err">O relatório não começa no dia 01. Quem comprou antes fica de fora.</div>' : ""}
+    <div class="muted" style="font-size:12.5px">Serve para separar as aniversariantes que já vieram. O app não guarda os valores. O relatório novo do mês substitui o anterior.</div>
+    <div style="display:flex;gap:10px"><button class="btn btn-sec" style="flex:1" data-fechar>Cancelar</button><button class="btn btn-pri" style="flex:1" id="ccOk">Importar</button></div>`);
+  $("ccOk").onclick = async () => {
+    $("ccOk").disabled = true;
+    try{
+      const x = await rpc("admin_importar_compras", { p_token:SESSAO.token, p_periodo:r.periodo, p_ate:r.ate, p_itens:L });
+      fecharModal(); toast(`${x.aniversariantes} aniversariante${x.aniversariantes === 1 ? "" : "s"} do mês já ${x.aniversariantes === 1 ? "comprou" : "compraram"}.`);
+      logImport("Compras por cliente", f.name, `${nomeMesAno(r.periodo)} até ${dataBR(r.ate).slice(0, 5)} · ${x.gravados} clientes · ${x.aniversariantes} aniversariantes`); renderImportar();
+    }catch(e){ $("ccOk").disabled = false; $("ccMsg").innerHTML = `<div class="msg err">${esc(msgErro(e))}</div>`; }
+  };
+}
 const IMPORTS = [
   { k:"vendas", icon:"chart", t:"Vendas do Softcom", s:"PDF “Gerente Vendas - Vendedor”, do dia 01 até hoje. Importe no fim de cada dia.", ac:".pdf,application/pdf", fn:f => disparaArquivo("arqVendas", f) },
   { k:"produtos", icon:"tag", t:"Lista de produtos", s:"Relatório “Exibir Estoque” do Softcom em Excel, CSV ou .md.", ac:".xlsx,.xls,.csv,.txt,.md", fn:f => { ir("produtos"); disparaArquivo("arqLista", f); } },
@@ -3098,7 +3218,8 @@ const IMPORTS = [
   { k:"folgas", icon:"sun", t:"Calendário de folgas", s:"PDF do calendário de folgas do mês.", ac:".pdf,application/pdf", fn:f => importaEscalaOuFolgas(f, "folgas") },
   { k:"meta", icon:"chart", t:"Meta do mês", s:"PDF da meta: loja, semanas e cada vendedora.", ac:".pdf,application/pdf", fn:importaMeta },
   { k:"clientes", icon:"users", t:"Clientes do Softcom", s:"PDF “Clientes Listagem” (nome, CPF, endereço e telefone). Os aniversários vêm no cartão abaixo.", ac:".pdf,application/pdf", fn:importaClientes },
-  { k:"aniversarios", icon:"cake", t:"Aniversários do Softcom", s:"PDF “Clientes Data Nascimento” (Mês: TODOS). Preenche o aniversário das clientes e monta a lista de aniversariantes.", ac:".pdf,application/pdf", fn:importaAniversarios }
+  { k:"aniversarios", icon:"cake", t:"Aniversários do Softcom", s:"PDF “Clientes Data Nascimento” (Mês: TODOS). Preenche o aniversário das clientes e monta a lista de aniversariantes.", ac:".pdf,application/pdf", fn:importaAniversarios },
+  { k:"compras", icon:"bag", t:"Compras por cliente", s:"PDF “Gerente Vendas - Clientes”, do dia 01 até hoje. Separa as aniversariantes que já vieram.", ac:".pdf,application/pdf", fn:importaCompras }
 ];
 let IMP_K = null;
 async function rodaImport(k, f){
